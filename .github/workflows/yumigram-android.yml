@@ -123,7 +123,11 @@ jobs:
           text = build.read_text()
           original = 'abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"'
           if original not in text: raise SystemExit('ABI configuration changed')
-          build.write_text(text.replace(original, 'abiFilters "arm64-v8a"', 1))
+          text = text.replace(original, 'abiFilters "arm64-v8a"', 1)
+          # R8 exceeds the standard runner's memory; a non-debuggable, unminified APK is valid.
+          text = text.replace('minifyEnabled true', 'minifyEnabled false')
+          text = text.replace('shrinkResources true', 'shrinkResources false')
+          build.write_text(text)
           # The native library is a separate Gradle module; constrain it as well.
           library = Path('TMessagesProj/build.gradle')
           text = library.read_text()
@@ -138,9 +142,9 @@ jobs:
           ulimit -c 0
           chmod +x gradlew
           if [ "$COMPILE_ONLY" = "true" ]; then
-            ./gradlew :TMessagesProj_AppStandalone:assembleAfatDebug --no-daemon --stacktrace
+            ./gradlew :TMessagesProj_AppStandalone:assembleAfatDebug --no-daemon --max-workers=2 -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs=-Xmx4g --stacktrace
           else
-            ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --no-daemon --stacktrace
+            ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --no-daemon --max-workers=2 -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs=-Xmx4g --stacktrace
           fi
       - uses: actions/upload-artifact@v4
         with:
