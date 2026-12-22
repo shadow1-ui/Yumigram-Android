@@ -92,8 +92,31 @@ jobs:
               debug = debug.replace(old, new, 1)
           p.write_text(s[:a] + debug + s[b:])
           PY
+      - name: Prepare a compact build on the disposable runner
+        shell: bash
+        run: |
+          # These are unused preinstalled tools on this ephemeral GitHub runner.
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path('TMessagesProj/jni/CMakeLists.txt')
+          text = root.read_text()
+          marker = 'cmake_minimum_required(VERSION 3.16)'
+          if marker not in text: raise SystemExit('Native build configuration changed')
+          text = text.replace(marker, marker + '\nadd_compile_options(-g0)', 1)
+          text = text.replace('-flto=full', '-flto=thin')
+          root.write_text(text)
+          if os.environ.get('COMPILE_ONLY') == 'true':
+              build = Path('TMessagesProj_AppStandalone/build.gradle')
+              text = build.read_text()
+              original = 'abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"'
+              if original not in text: raise SystemExit('ABI configuration changed')
+              build.write_text(text.replace(original, 'abiFilters "arm64-v8a"', 1))
+          PY
+          df -h "$GITHUB_WORKSPACE"
       - name: Build test APK
-        run: chmod +x gradlew && ./gradlew :TMessagesProj_AppStandalone:assembleAfatDebug --no-daemon --stacktrace
+        run: ulimit -c 0 && chmod +x gradlew && ./gradlew :TMessagesProj_AppStandalone:assembleAfatDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Yumigram-Android-debug-not-for-distribution
