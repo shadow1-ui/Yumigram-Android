@@ -19,12 +19,13 @@ jobs:
       GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
       ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
       ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+      ARTIFACT_PASSWORD: ${{ secrets.YUMIGRAM_ARTIFACT_PASSWORD }}
     steps:
       - name: Check configuration
         shell: bash
         run: |
           if [ "$COMPILE_ONLY" != "true" ]; then
-            test -n "$TELEGRAM_API_ID" && test -n "$TELEGRAM_API_HASH" && test -n "$GOOGLE_SERVICES_JSON" && test -n "$ANDROID_SIGNING_KEYSTORE_BASE64" && test -n "$ANDROID_SIGNING_PASSWORD" || { echo 'Set TELEGRAM_API_ID, TELEGRAM_API_HASH and GOOGLE_SERVICES_JSON repository secrets.'; exit 1; }
+            test -n "$TELEGRAM_API_ID" && test -n "$TELEGRAM_API_HASH" && test -n "$GOOGLE_SERVICES_JSON" && test -n "$ANDROID_SIGNING_KEYSTORE_BASE64" && test -n "$ANDROID_SIGNING_PASSWORD" && test -n "$ARTIFACT_PASSWORD" || { echo 'Set TELEGRAM_API_ID, TELEGRAM_API_HASH and GOOGLE_SERVICES_JSON repository secrets.'; exit 1; }
           fi
       - uses: actions/checkout@v4
         with:
@@ -142,13 +143,30 @@ jobs:
           ulimit -c 0
           chmod +x gradlew
           if [ "$COMPILE_ONLY" = "true" ]; then
-            ./gradlew :TMessagesProj_AppStandalone:assembleAfatDebug --no-daemon --max-workers=2 -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs=-Xmx4g --stacktrace
+            ./gradlew :TMessagesProj_AppStandalone:assembleAfatDebug --no-daemon --max-workers=4 -Dorg.gradle.parallel=true -Dorg.gradle.jvmargs=-Xmx10g --stacktrace
           else
-            ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --no-daemon --max-workers=2 -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs=-Xmx4g --stacktrace
+            ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --no-daemon --max-workers=4 -Dorg.gradle.parallel=true -Dorg.gradle.jvmargs=-Xmx10g --stacktrace
           fi
+      - name: Protect personal build artifact
+        if: ${{ !inputs.compile_only }}
+        shell: bash
+        run: |
+          command -v 7z >/dev/null
+          shopt -s nullglob
+          apks=(TMessagesProj_AppStandalone/build/outputs/apk/afat/standalone/*.apk)
+          [ "${#apks[@]}" -eq 1 ] || { echo 'Expected exactly one APK'; exit 1; }
+          7z a -t7z -mhe=on "-p$ARTIFACT_PASSWORD" "$RUNNER_TEMP/Yumigram-Android.7z" "${apks[0]}" >/dev/null
       - uses: actions/upload-artifact@v4
+        if: ${{ inputs.compile_only }}
         with:
-          name: ${{ inputs.compile_only && 'Yumigram-Android-test-debug-not-for-use' || 'Yumigram-Android-arm64-signed' }}
-          path: TMessagesProj_AppStandalone/build/outputs/apk/afat/**/*.apk
+          name: Yumigram-Android-test-debug-not-for-use
+          path: TMessagesProj_AppStandalone/build/outputs/apk/afat/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.compile_only }}
+        with:
+          name: Yumigram-Android-arm64-protected
+          path: ${{ runner.temp }}/Yumigram-Android.7z
           if-no-files-found: error
           retention-days: 7
