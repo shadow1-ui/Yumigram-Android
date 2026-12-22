@@ -11,7 +11,7 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       COMPILE_ONLY: ${{ inputs.compile_only }}
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -124,6 +124,12 @@ jobs:
           original = 'abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"'
           if original not in text: raise SystemExit('ABI configuration changed')
           build.write_text(text.replace(original, 'abiFilters "arm64-v8a"', 1))
+          # The native library is a separate Gradle module; constrain it as well.
+          library = Path('TMessagesProj/build.gradle')
+          text = library.read_text()
+          original = '    defaultConfig {\n        minSdk 23'
+          if original not in text: raise SystemExit('Library ABI configuration changed')
+          library.write_text(text.replace(original, '    defaultConfig {\n        ndk { abiFilters "arm64-v8a" }\n        minSdk 23', 1))
           PY
           df -h "$GITHUB_WORKSPACE"
       - name: Build APK
