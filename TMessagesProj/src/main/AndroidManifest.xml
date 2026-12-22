@@ -94,6 +94,9 @@
 
     <application
         android:name="org.telegram.messenger.ApplicationLoader"
+        android:label="@string/yumigram_app_name"
+        android:icon="@mipmap/yumi_cat_launcher"
+        android:roundIcon="@mipmap/yumi_cat_launcher"
         android:allowBackup="true"
         android:restoreAnyVersion="true"
         android:backupAgent=".BackupAgent"
