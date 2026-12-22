@@ -1,0 +1,80 @@
+name: Yumigram Android test build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+    steps:
+      - name: Check configuration
+        shell: bash
+        run: |
+          test -n "$TELEGRAM_API_ID" && test -n "$TELEGRAM_API_HASH" && test -n "$GOOGLE_SERVICES_JSON" || { echo 'Set TELEGRAM_API_ID, TELEGRAM_API_HASH and GOOGLE_SERVICES_JSON repository secrets.'; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      - name: Configure API and Firebase for this build
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          api_id = os.environ['TELEGRAM_API_ID']
+          api_hash = os.environ['TELEGRAM_API_HASH']
+          if not api_id.isdigit() or not re.fullmatch(r'[0-9a-fA-F]{32}', api_hash):
+              raise SystemExit('Invalid Telegram API credentials format')
+          config = json.loads(os.environ['GOOGLE_SERVICES_JSON'])
+          Path('TMessagesProj/google-services.json').write_text(json.dumps(config))
+          for module in ('TMessagesProj_App', 'TMessagesProj_AppStandalone', 'TMessagesProj_AppHuawei'):
+              Path(module, 'google-services.json').write_text(json.dumps(config))
+          path = Path('TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java')
+          text = path.read_text()
+          text, count_id = re.subn(r'(public static int APP_ID = )\d+;', lambda m: m.group(1) + api_id + ';', text)
+          text, count_hash = re.subn(r'(public static String APP_HASH = ")[^"]*(";)', lambda m: m.group(1) + api_hash + m.group(2), text)
+          if count_id != 1 or count_hash != 1:
+              raise SystemExit('API configuration format changed')
+          path.write_text(text)
+          PY
+      - name: Create temporary debug signing key
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -noprompt -keystore "$HOME/.android/yumigram-debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname 'CN=Android Debug,O=Android,C=US' -keyalg RSA -keysize 2048 -validity 7
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('TMessagesProj_AppStandalone/build.gradle')
+          s = p.read_text()
+          a = s.index('    signingConfigs {')
+          b = s.index('        release {', a)
+          debug = s[a:b]
+          replacements = {
+              'storeFile file("../TMessagesProj/config/release.keystore")': 'storeFile file(System.getProperty("user.home") + "/.android/yumigram-debug.keystore")',
+              'storePassword RELEASE_STORE_PASSWORD': 'storePassword "android"',
+              'keyAlias RELEASE_KEY_ALIAS': 'keyAlias "androiddebugkey"',
+              'keyPassword RELEASE_KEY_PASSWORD': 'keyPassword "android"',
+          }
+          for old, new in replacements.items():
+              if old not in debug: raise SystemExit('Debug signing configuration changed')
+              debug = debug.replace(old, new, 1)
+          p.write_text(s[:a] + debug + s[b:])
+          PY
+      - name: Build test APK
+        run: chmod +x gradlew && ./gradlew :TMessagesProj_AppStandalone:assembleAfatDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yumigram-Android-test
+          path: TMessagesProj_AppStandalone/build/outputs/apk/afat/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7

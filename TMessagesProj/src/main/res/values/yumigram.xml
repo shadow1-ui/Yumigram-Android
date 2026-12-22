@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yumigram_app_name" translatable="false">Yumigram</string>
+    <string name="yumigram_icon_cat">Cat</string>
+    <string name="yumigram_icon_sakura">Sakura</string>
+</resources>
