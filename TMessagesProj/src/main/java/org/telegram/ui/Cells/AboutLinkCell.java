@@ -758,7 +758,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
         }
         if (stringBuilder != null && (maxWidth != lastMaxWidth || force)) {
             textLayout = makeTextLayout(stringBuilder, maxWidth);
-            shouldExpand = textLayout.getLineCount() >= 4; // && valueTextView.getVisibility() != View.VISIBLE;
+            shouldExpand = !moreButtonDisabled && textLayout.getLineCount() >= 4;
 
             if (textLayout.getLineCount() >= 3 && shouldExpand) {
                 int end = Math.max(textLayout.getLineStart(2), textLayout.getLineEnd(2));
@@ -881,6 +881,9 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
     }
 
     public void setMoreButtonDisabled(boolean moreButtonDisabled) {
+        if (this.moreButtonDisabled == moreButtonDisabled) return;
         this.moreButtonDisabled = moreButtonDisabled;
+        if (stringBuilder != null && lastMaxWidth > 0) checkTextLayout(lastMaxWidth, true);
+        requestLayout();
     }
 }

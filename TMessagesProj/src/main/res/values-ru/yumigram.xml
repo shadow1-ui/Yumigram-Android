@@ -28,4 +28,7 @@
     <string name="YumiChatAppearanceInfo">Открывает стандартные настройки оформления чатов.</string>
     <string name="YumiForwardHideSender">Скрывать автора при пересылке из чата</string>
     <string name="YumiForwardHideSenderInfo">Начальный выбор в поле пересылки: его можно изменить перед отправкой. Некоторые типы сообщений и другие способы отправки исключены.</string>
+    <string name="YumiProfileHeader">Профиль</string>
+    <string name="YumiExpandProfileBio">Всегда разворачивать описание</string>
+    <string name="YumiExpandProfileBioInfo">Показывать описание пользователя полностью при открытии профиля.</string>
 </resources>
