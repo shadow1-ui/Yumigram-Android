@@ -22,4 +22,8 @@
     <string name="YumiDeletedClearError">Не удалось удалить некоторые локальные копии или файлы. Попробуй очистить ещё раз.</string>
     <string name="YumiMenuStopPoll">Остановить опрос или викторину</string>
     <string name="YumiMenuCopyPhone">Копировать номер телефона</string>
+    <string name="YumiKeepJumpedChats">Оставлять чаты открытыми при переходе</string>
+    <string name="YumiKeepJumpedChatsInfo">Сохранять текущий канал или тему в истории переходов при переходе к следующему.</string>
+    <string name="YumiChatAppearance">Форма пузырей и оформление чата</string>
+    <string name="YumiChatAppearanceInfo">Открывает стандартные настройки оформления чатов.</string>
 </resources>

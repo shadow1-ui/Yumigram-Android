@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39;
 
     private enum Page { HOME, GENERAL, MESSAGES, GHOST }
     private final Page page;
@@ -66,11 +66,15 @@ public class YumigramSettingsActivity extends UniversalFragment {
             return;
         }
         items.add(UItem.asHeader(getString(R.string.YumiMessagesHeader)));
+        items.add(UItem.asButton(OPEN_CHAT_APPEARANCE, getString(R.string.YumiChatAppearance)));
+        items.add(UItem.asShadow(getString(R.string.YumiChatAppearanceInfo)));
         items.add(UItem.asButton(EDITOR_SIZE, getString(R.string.YumiEditorSize), String.valueOf(getMessagesController().getMainSettings().getInt("yumigram_editor_size", 18))));
         items.add(UItem.asShadow(getString(R.string.YumiEditorSizeInfo)));
         items.add(UItem.asCheck(EDIT_PENCIL, getString(R.string.YumiEditPencil)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_edit_pencil", false)));
         items.add(UItem.asShadow(getString(R.string.YumiEditPencilInfo)));
         items.add(UItem.asCheck(NEXT_CHANNEL, getString(R.string.YumiNextChannel)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_next_channel", true)));
+        items.add(UItem.asCheck(KEEP_JUMPED_CHATS, getString(R.string.YumiKeepJumpedChats)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_keep_chats_on_jump", false)));
+        items.add(UItem.asShadow(getString(R.string.YumiKeepJumpedChatsInfo)));
         final int avatarAction = getMessagesController().getMainSettings().getInt("yumigram_avatar_long_press", 0);
         final int[] avatarActionLabels = {R.string.Default, R.string.OpenProfile, R.string.YumiAvatarOpenChat, R.string.Mention, R.string.AvatarPreviewSearchMessages, R.string.None};
         items.add(UItem.asButton(AVATAR_ACTION, getString(R.string.YumiAvatarLongPress), getString(avatarActionLabels[Math.max(0, Math.min(avatarAction, avatarActionLabels.length - 1))])));
@@ -133,6 +137,12 @@ public class YumigramSettingsActivity extends UniversalFragment {
         } else if (item.id == ARCHIVE) {
             boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", true);
             getMessagesController().getMainSettings().edit().putBoolean("yumigram_archive_deleted", !enabled).apply();
+            listView.adapter.update(true);
+        } else if (item.id == OPEN_CHAT_APPEARANCE) {
+            presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
+        } else if (item.id == KEEP_JUMPED_CHATS) {
+            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_keep_chats_on_jump", false);
+            getMessagesController().getMainSettings().edit().putBoolean("yumigram_keep_chats_on_jump", !enabled).apply();
             listView.adapter.update(true);
         } else if (item.id == OPEN_ARCHIVE) {
             presentFragment(new YumigramDeletedActivity());

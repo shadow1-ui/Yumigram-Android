@@ -12030,22 +12030,27 @@ public class ChatActivity extends BaseFragment implements
         if (pullingDownDrawable == null) {
             return;
         }
+        final boolean keepOpen = getMessagesController().getMainSettings().getBoolean("yumigram_keep_chats_on_jump", false);
         if (isTopic) {
             if (pullingDownDrawable.getTopic() != null) {
-                addToPulledTopicsMyself();
-                addToPulledDialogs(currentChat, pullingDownDrawable.nextTopic, dialog_id, dialogFolderId, dialogFilterId);
+                if (!keepOpen) {
+                    addToPulledTopicsMyself();
+                    addToPulledDialogs(currentChat, pullingDownDrawable.nextTopic, dialog_id, dialogFolderId, dialogFilterId);
+                }
                 Bundle bundle = new Bundle();
                 bundle.putInt("dialog_folder_id", pullingDownDrawable.dialogFolderId);
                 bundle.putInt("dialog_filter_id", pullingDownDrawable.dialogFilterId);
                 bundle.putBoolean("pulled", true);
                 ChatActivity chatActivity = ForumUtilities.getChatActivityForTopic(ChatActivity.this, -dialog_id, pullingDownDrawable.getTopic(), 0, bundle);
                 chatActivity.setPullingDownTransition(true);
-                replacingChatActivity = true;
-                presentFragment(chatActivity, true);
+                replacingChatActivity = !keepOpen;
+                presentFragment(chatActivity, !keepOpen);
             }
         } else if (pullingDownDrawable.getChatId() != 0) {
-            addToPulledDialogsMyself();
-            addToPulledDialogs(pullingDownDrawable.nextChat, null, pullingDownDrawable.nextDialogId, pullingDownDrawable.dialogFolderId, pullingDownDrawable.dialogFilterId);
+            if (!keepOpen) {
+                addToPulledDialogsMyself();
+                addToPulledDialogs(pullingDownDrawable.nextChat, null, pullingDownDrawable.nextDialogId, pullingDownDrawable.dialogFolderId, pullingDownDrawable.dialogFilterId);
+            }
             Bundle bundle = new Bundle();
             bundle.putLong("chat_id", pullingDownDrawable.getChatId());
             bundle.putInt("dialog_folder_id", pullingDownDrawable.dialogFolderId);
@@ -12058,8 +12063,8 @@ public class ChatActivity extends BaseFragment implements
                 chatActivity.setNextChannels(new ArrayList<>(nextChannels.subList(1, nextChannels.size())));
             }
             chatActivity.setPullingDownTransition(true);
-            replacingChatActivity = true;
-            presentFragment(chatActivity, true);
+            replacingChatActivity = !keepOpen;
+            presentFragment(chatActivity, !keepOpen);
         }
     }
 

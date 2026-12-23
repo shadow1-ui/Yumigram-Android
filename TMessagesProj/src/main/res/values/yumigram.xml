@@ -23,4 +23,8 @@
     <string name="YumiDeletedClearError">Some local copies or files could not be removed. Try clearing again.</string>
     <string name="YumiMenuStopPoll">Stop poll or quiz</string>
     <string name="YumiMenuCopyPhone">Copy phone number</string>
+    <string name="YumiKeepJumpedChats">Keep chats open after jumping</string>
+    <string name="YumiKeepJumpedChatsInfo">Keep the current channel or topic in the back stack when jumping to the next one.</string>
+    <string name="YumiChatAppearance">Bubble radius and chat appearance</string>
+    <string name="YumiChatAppearanceInfo">Opens the standard chat appearance settings.</string>
 </resources>
