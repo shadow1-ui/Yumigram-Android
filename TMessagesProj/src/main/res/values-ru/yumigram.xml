@@ -40,4 +40,6 @@
     <string name="YumiHeartChecks">Сердечки вместо галочек</string>
     <string name="YumiHeartChecksInfo">Заменить галочки исходящих сообщений сердечками: одно — отправлено, два — прочитано. Переоткройте чат, чтобы обновить.</string>
     <string name="YumiDoubleTapSelectText">Выделить текст для копирования</string>
+    <string name="YumiConfirmMessageLinks">Подтверждать ссылки в сообщениях</string>
+    <string name="YumiConfirmMessageLinksInfo">Спрашивать перед открытием обычных внешних HTTP-ссылок в тексте сообщения. Ссылки Telegram, ссылки авторизации, карточки предпросмотра и другие способы могут обрабатываться отдельно.</string>
 </resources>

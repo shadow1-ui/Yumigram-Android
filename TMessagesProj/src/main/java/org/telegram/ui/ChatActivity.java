@@ -38784,7 +38784,12 @@ public class ChatActivity extends BaseFragment implements
         } catch (Exception e) {
             FileLog.e(e);
         }
-        if (forceAlert || AndroidUtilities.shouldShowUrlInAlert(url)) {
+        // Covers plain HTTP(S) links tapped in message text; authorization links
+        // above and other link surfaces keep Telegram's existing handling.
+        String scheme = url == null ? null : Uri.parse(url).getScheme();
+        boolean confirmYumigramLink = cell != null && ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))
+                && getMessagesController().getMainSettings().getBoolean("yumigram_confirm_message_links", false);
+        if (forceAlert || AndroidUtilities.shouldShowUrlInAlert(url) || confirmYumigramLink) {
             if (type == 0 || type == 2) {
                 boolean forceNotInternalForApps = false;
                 if (span instanceof URLSpanReplacement && ((URLSpanReplacement) span).getTextStyleRun() != null && (((URLSpanReplacement) span).getTextStyleRun().flags & TextStyleSpan.FLAG_STYLE_TEXT_URL) != 0) {
@@ -38792,7 +38797,7 @@ public class ChatActivity extends BaseFragment implements
                 }
                 AlertsCreator.showOpenUrlAlert(ChatActivity.this, url, true, !forceNoIV, true, forceNotInternalForApps, makeProgressForLink(cell, span), themeDelegate);
             } else if (type == 1) {
-                AlertsCreator.showOpenUrlAlert(ChatActivity.this, url, true, !forceNoIV, false, makeProgressForLink(cell, span), themeDelegate);
+                AlertsCreator.showOpenUrlAlert(ChatActivity.this, url, true, !forceNoIV, confirmYumigramLink, makeProgressForLink(cell, span), themeDelegate);
             }
         } else {
             if (type == 0) {
