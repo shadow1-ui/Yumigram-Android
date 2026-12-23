@@ -1970,6 +1970,13 @@ public class ChatActivity extends BaseFragment implements
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 3) {
+                if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed()) return false;
+                MessageObject message = ((ChatMessageCell) view).getPrimaryMessageObject();
+                return message != null && message.messageOwner != null && !message.isSending() && !message.isEditing() && !message.isSponsored()
+                    && (threadMessageObjects == null || !threadMessageObjects.contains(message))
+                    && !(message.messageOwner.action instanceof TLRPC.TL_messageActionTopicCreate) && message.canDeleteMessage(false, currentChat);
+            }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 2) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || chatActivityEnterView == null || chatActivityEnterView.hasAudioToSend()) return false;
                 MessageObject message = ((ChatMessageCell) view).getPrimaryMessageObject();
@@ -2020,6 +2027,16 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             } else {
+                return;
+            }
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 3) {
+                if (!actionBar.isActionModeShowed() && messageObject.messageOwner != null && !messageObject.isSending()
+                        && !messageObject.isEditing() && !messageObject.isSponsored()
+                        && (threadMessageObjects == null || !threadMessageObjects.contains(messageObject))
+                        && !(messageObject.messageOwner.action instanceof TLRPC.TL_messageActionTopicCreate)
+                        && messageObject.canDeleteMessage(false, currentChat)) {
+                    createDeleteMessagesAlert(messageObject, null);
+                }
                 return;
             }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 2) {

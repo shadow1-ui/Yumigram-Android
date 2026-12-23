@@ -12227,4 +12227,6 @@
     <string name="YumiConfirmationsHeader">Confirmations</string>
     <string name="YumiEmojiHeader">Emoji</string>
     <string name="YumiMediaHeader">Media</string>
+    <string name="YumiDoubleTapDelete">Delete message (with confirmation)</string>
+    <string name="YumiConfirmInfo">Applies when sending from the sticker or GIF panel. Other sending paths may not show a confirmation.</string>
 </resources>

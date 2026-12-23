@@ -315,4 +315,6 @@
     <string name="YumiConfirmationsHeader">Подтверждения</string>
     <string name="YumiEmojiHeader">Эмодзи</string>
     <string name="YumiMediaHeader">Медиа</string>
+    <string name="YumiDoubleTapDelete">Удалить сообщение (с подтверждением)</string>
+    <string name="YumiConfirmInfo">Для отправки из панели стикеров или GIF. При других способах отправки подтверждение может не появиться.</string>
 </resources>
