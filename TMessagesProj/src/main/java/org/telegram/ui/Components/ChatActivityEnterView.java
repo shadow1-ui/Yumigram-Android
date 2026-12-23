@@ -820,6 +820,7 @@ public class ChatActivityEnterView extends FrameLayout implements
     private float startedDraggingX = -1;
     private float distCanMove = dp(80);
     private boolean recordingAudioVideo;
+    private boolean yumigramPendingRecordingPreview;
     public int recordingGuid;
     private boolean forceShowSendButton;
     private boolean allowAnimatedEmoji;
@@ -4397,6 +4398,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                         }
                         if (!hasRecordVideo || calledRecordRunnable) {
                             startedDraggingX = -1;
+                            if (prepareYumigramRecordingConfirmation()) {
+                                getParent().requestDisallowInterceptTouchEvent(true);
+                                return true;
+                            }
                             if (hasRecordVideo && isInVideoMode()) {
                                 if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
                                     if (slideText != null) {
@@ -4544,6 +4549,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_CLICKED);
                         } else if (!hasRecordVideo || calledRecordRunnable) {
                             startedDraggingX = -1;
+                            if (prepareYumigramRecordingConfirmation()) return true;
                             if (hasRecordVideo && isInVideoMode()) {
                                 if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
                                     if (slideText != null) {
@@ -11734,6 +11740,24 @@ public class ChatActivityEnterView extends FrameLayout implements
         isRecordingStateChanged();
     }
 
+    // Recording release normally sends immediately. With confirmation enabled,
+    // stop into Telegram's existing preview so cancel never sends or discards it.
+    private boolean prepareYumigramRecordingConfirmation() {
+        if (!recordingAudioVideo || (dictHoldMode && !isInVideoMode()) || delegate == null) return false;
+        final boolean video = hasRecordVideo && isInVideoMode();
+        if (!video && !sendVoiceEnabled) return false;
+        if (!MessagesController.getMainSettings(currentAccount).getBoolean(video ? "yumigram_confirm_round" : "yumigram_confirm_voice", false)) return false;
+        yumigramPendingRecordingPreview = true;
+        if (video) {
+            delegate.needStartRecordVideo(3, true, 0, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, 0);
+        } else {
+            delegate.needStartRecordAudio(0);
+            MediaController.getInstance().stopRecording(2, false, 0, voiceOnce, 0);
+        }
+        messageTransitionIsRunning = false;
+        return true;
+    }
+
     public boolean sendMessage() {
         if (dictation != null && dictation.isBusy()) {
             return false; // [DICTATION] Enhance / style in progress: never send the old text
@@ -11767,6 +11791,30 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {
+        return sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, allowConfirm, false);
+    }
+
+    private boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm, boolean yumigramConfirmed) {
+        final boolean yumigramVideoPreview = videoToSendMessageObject != null;
+        final boolean yumigramVoicePreview = audioToSend != null && !(newVoiceActive && voiceTextMode);
+        if (!yumigramConfirmed && (yumigramVideoPreview || yumigramVoicePreview) && MessagesController.getMainSettings(currentAccount).getBoolean(yumigramVideoPreview ? "yumigram_confirm_round" : "yumigram_confirm_voice", false)) {
+            if (parentActivity == null || parentActivity.isFinishing() || parentActivity.isDestroyed() || destroyed) return true;
+            final Activity expectedActivity = parentActivity;
+            final TLRPC.TL_document expectedAudio = audioToSend;
+            final VideoEditedInfo expectedVideo = videoToSendMessageObject;
+            final long expectedDialog = dialog_id;
+            final int expectedAccount = currentAccount;
+            new AlertDialog.Builder(parentActivity, resourcesProvider)
+                .setTitle(getString(yumigramVideoPreview ? R.string.YumiConfirmRound : R.string.YumiConfirmVoice))
+                .setMessage(getString(yumigramVideoPreview ? R.string.YumiConfirmRoundQuestion : R.string.YumiConfirmVoiceQuestion))
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .setPositiveButton(getString(R.string.Send), (dialog, which) -> {
+                    if (!destroyed && parentActivity == expectedActivity && !expectedActivity.isFinishing() && !expectedActivity.isDestroyed() && currentAccount == expectedAccount && dialog_id == expectedDialog && audioToSend == expectedAudio && videoToSendMessageObject == expectedVideo) {
+                        sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, allowConfirm, true);
+                    }
+                }).show();
+            return true;
+        }
         final boolean allowConfirmFinal = allowConfirm && !animatorEphemeralMessageVisibility.getValue();
 
         final Runnable send = () -> {
@@ -11791,7 +11839,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
             }
             if (allowConfirmFinal && showConfirmAlert(() -> {
-                sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, false);
+                sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, false, yumigramConfirmed);
             })) {
                 return;
             }
@@ -11918,7 +11966,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             updateSendButtonPaid();
         };
         if (allowConfirmFinal) {
-            boolean alertShown = AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, getMessagesCount(), starsPrice -> sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, starsPrice, false), payStars);
+            boolean alertShown = AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, getMessagesCount(), starsPrice -> sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, starsPrice, false, yumigramConfirmed), payStars);
             if (alertShown && sendButtonVisible) {
                 if (isInVideoMode()) {
                     if (delegate.isVideoRecordingPaused())
@@ -18208,6 +18256,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                 return;
             }
             pausePreviewPendingUntil = 0; // [VOICE-PAUSE-FLICKER]
+            if (yumigramPendingRecordingPreview && (id == NotificationCenter.recordStartError || id == NotificationCenter.recordStopped && (Integer) args[1] == 6)) {
+                yumigramPendingRecordingPreview = false;
+                recordingAudioVideo = false;
+                updateRecordInterface(RECORD_STATE_CANCEL, true);
+                return;
+            }
             if (recordingAudioVideo) {
                 recordingAudioVideo = false;
                 if (id == NotificationCenter.recordStopped) {
@@ -18282,6 +18336,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 return;
             }
             pausePreviewPendingUntil = 0; // [VOICE-PAUSE-FLICKER] the preview is here: the button may change again
+            yumigramPendingRecordingPreview = false;
             millisecondsRecorded = 0;
             Object audio = args[1];
             if (audio instanceof VideoEditedInfo) {
@@ -18426,6 +18481,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 updateSlowModeText();
             }
         } else if (id == NotificationCenter.audioRecordTooShort) {
+            yumigramPendingRecordingPreview = false;
             audioToSend = null;
             videoToSendMessageObject = null;
             updateRecordInterface(RECORD_STATE_CANCEL_BY_TIME, true);

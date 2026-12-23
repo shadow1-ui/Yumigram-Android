@@ -15,7 +15,8 @@ class CallConfirmationChecks(unittest.TestCase):
         self.assertIn('getBoolean("yumigram_confirm_call", false)', settings)
         self.assertIn('getBoolean("yumigram_confirm_call", false)', helper)
         self.assertIn('accountInstance != null ? accountInstance : AccountInstance.getInstance(UserConfig.selectedAccount)', helper)
-        self.assertIn('putBoolean("yumigram_confirm_call", !enabled)', settings)
+        self.assertIn('item.id == CONFIRM_CALL ? "yumigram_confirm_call"', settings)
+        self.assertIn('putBoolean(key, !enabled)', settings)
 
     def test_private_confirmation_is_after_permission_check_and_group_is_separate(self):
         helper = (UI / 'Components/voip/VoIPHelper.java').read_text()

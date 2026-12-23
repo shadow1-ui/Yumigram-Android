@@ -14358,7 +14358,7 @@ public class MessagesController extends BaseController implements NotificationCe
             .remove("yumigram_reactions_menu").remove("yumigram_reaction_effects").remove("yumigram_compact_menu")
             .remove("yumigram_menu_copy").remove("yumigram_menu_copy_link").remove("yumigram_menu_forward")
             .remove("yumigram_menu_reply").remove("yumigram_menu_translate").remove("yumigram_menu_report")
-            .remove("yumigram_menu_delete").remove("yumigram_confirm_call")
+            .remove("yumigram_menu_delete").remove("yumigram_confirm_call").remove("yumigram_confirm_voice").remove("yumigram_confirm_round")
             .remove("yumigram_menu_edit").remove("yumigram_menu_pin").remove("yumigram_menu_unpin")
             .remove("yumigram_menu_gallery").remove("yumigram_menu_save_files").remove("yumigram_menu_share")
             .remove("yumigram_menu_save_gif").remove("yumigram_menu_save_stickers")

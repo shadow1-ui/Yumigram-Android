@@ -12,4 +12,8 @@
     <string name="YumiConfirmGroupCallQuestion">Start or join this group call?</string>
     <string name="YumiConfirmVideoCallQuestion">Start this video call?</string>
     <string name="YumiConfirmVoiceCallQuestion">Start this voice call?</string>
+    <string name="YumiConfirmVoice">Confirm voice messages</string>
+    <string name="YumiConfirmRound">Confirm video messages</string>
+    <string name="YumiConfirmVoiceQuestion">Send this voice message?</string>
+    <string name="YumiConfirmRoundQuestion">Send this video message?</string>
 </resources>
