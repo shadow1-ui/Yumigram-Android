@@ -25,6 +25,15 @@ class NotificationIconChecks(unittest.TestCase):
             source = (JAVA / name).read_text()
             self.assertEqual(source.count('.setSmallIcon(R.drawable.notification)'), count)
 
+    def test_grouped_message_summary_uses_base_icon_and_keeps_chat_avatars(self):
+        source = (JAVA / 'NotificationsController.java').read_text()
+        self.assertIn('pushDialogs.size() > 1 && !(lastNotification instanceof StoryNotification)', source)
+        self.assertIn('R.drawable.yumi_notification_app_icon', source)
+        self.assertIn('builder.setLargeIcon(avatarBitmap)', source)
+        self.assertIn('mBuilder.setLargeIcon(largeBitmap)', source)
+        self.assertNotIn('.setColor(0xff11acfa)', source)
+        self.assertEqual((RES / 'drawable-nodpi/yumi_notification_app_icon.png').read_bytes(), (RES / 'mipmap-xxxhdpi/yumi_cat_launcher.png').read_bytes())
+
     def test_default_launcher_remains_cat(self):
         manifest = ET.parse(ROOT / 'TMessagesProj/src/main/AndroidManifest.xml').getroot()
         app = manifest.find('application')

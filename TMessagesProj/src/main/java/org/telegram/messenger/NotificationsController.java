@@ -4670,7 +4670,7 @@ public class NotificationsController extends BaseController implements Notificat
                     .setGroupSummary(true)
                     .setShowWhen(true)
                     .setWhen(((long) lastMessageObject.messageOwner.date) * 1000)
-                    .setColor(0xff11acfa);
+                    .setColor(0xffd69cb7);
 
             long[] vibrationPattern = null;
             Uri sound = null;
@@ -4695,7 +4695,14 @@ public class NotificationsController extends BaseController implements Notificat
                 FileLog.e(e);
             }
 
-            if (largeBitmap != null) {
+            // A grouped message summary represents Yumigram, not an individual chat.
+            // Keep per-chat avatars and story collages intact in their own notifications.
+            if (pushDialogs.size() > 1 && !(lastNotification instanceof StoryNotification)) {
+                try {
+                    Bitmap appIcon = BitmapFactory.decodeResource(ApplicationLoader.applicationContext.getResources(), R.drawable.yumi_notification_app_icon);
+                    if (appIcon != null) mBuilder.setLargeIcon(appIcon);
+                } catch (Exception e) { FileLog.e(e); }
+            } else if (largeBitmap != null) {
                 mBuilder.setLargeIcon(largeBitmap);
             } else if (photoPath != null) {
                 BitmapDrawable img = ImageLoader.getInstance().getImageFromMemory(photoPath, null, "50_50");
@@ -5669,7 +5676,7 @@ public class NotificationsController extends BaseController implements Notificat
                     .setContentText(text.toString())
                     .setAutoCancel(true)
                     .setNumber(dialogKey.story ? storyPushMessages.size() : messageObjects.size())
-                    .setColor(0xff11acfa)
+                    .setColor(0xffd69cb7)
                     .setGroupSummary(false)
                     .setWhen(date)
                     .setShowWhen(true)
