@@ -60,6 +60,14 @@ class AlgorithmChecks(unittest.TestCase):
         self.assertEqual(db.execute('SELECT payload FROM deleted WHERE mid=11').fetchone(), (b'example',))
         db.close()
 
+    def test_hide_local_messages_preserves_real_messages_and_date_rows(self):
+        rows = [('local', 'A', 10), ('real', 'A', 9), ('date', 'A', 0),
+                ('local', 'B', 8), ('date', 'B', 0), ('real', 'C', 7), ('date', 'C', 0)]
+        remaining = [row for row in rows if row[0] != 'local']
+        nonempty_days = {day for kind, day, _ in remaining if kind != 'date'}
+        remaining = [row for row in remaining if row[0] != 'date' or row[1] in nonempty_days]
+        self.assertEqual(remaining, [('real', 'A', 9), ('date', 'A', 0), ('real', 'C', 7), ('date', 'C', 0)])
+
     def test_deleted_notification_order_is_idempotent(self):
         # Either the Telegram deletion or persistence callback can reach the UI first.
         for sequence in [('delete', 'saved'), ('saved', 'delete'), ('saved', 'saved', 'delete')]:

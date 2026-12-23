@@ -28096,6 +28096,33 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
+    private void hideYumigramDeleted() {
+        if (chatAdapter == null) return;
+        boolean changed = false;
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            MessageObject message = messages.get(i);
+            if (!message.yumigramDeleted) continue;
+            messages.remove(i);
+            messagesDict[0].remove(message.getId());
+            ArrayList<MessageObject> day = messagesByDays.get(message.dateKey);
+            if (day != null) {
+                day.remove(message);
+                if (day.isEmpty()) {
+                    messagesByDays.remove(message.dateKey);
+                    messagesByDaysSorted.remove(message.dateKeyInt);
+                }
+            }
+            changed = true;
+        }
+        if (changed) {
+            for (int i = messages.size() - 1; i >= 0; i--) {
+                MessageObject message = messages.get(i);
+                if (message.isDateObject && !messagesByDays.containsKey(message.dateKey)) messages.remove(i);
+            }
+            chatAdapter.notifyDataSetChanged(true);
+        }
+    }
+
     private void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {
         processDeletedMessages(markAsDeletedMessages, channelId, sent, true);
     }
@@ -31675,6 +31702,13 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        if (chatAdapter != null && chatMode == MODE_DEFAULT && threadMessageId == 0 && !isSecretChat()) {
+            if (!getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", true)) {
+                hideYumigramDeleted();
+            } else if (!firstLoading && !loading) {
+                loadYumigramDeletedForVisibleHistory();
+            }
+        }
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -32698,8 +32732,18 @@ public class ChatActivity extends BaseFragment implements
             primaryMessage = null;
             message = null;
         }
-        if (message == null || message.yumigramDeleted) {
-            return false;
+        if (message == null) return false;
+        if (message.yumigramDeleted) {
+            // This is a local-only copy: never offer server reply, edit, or
+            // forwarding actions, but allow copying its already-visible text.
+            final CharSequence text = message.caption != null ? message.caption : message.messageText;
+            if (TextUtils.isEmpty(text)) return false;
+            ItemOptions.makeOptions(ChatActivity.this, v)
+                .add(R.drawable.msg_copy, getString(R.string.Copy), () -> {
+                    AndroidUtilities.addToClipboard(text);
+                    BulletinFactory.of(ChatActivity.this).createCopyBulletin(getString(R.string.TextCopied), getResourceProvider()).show();
+                }).setDrawScrim(false).show();
+            return true;
         }
         if (!single && TlUtils.isInstance(message.messageOwner.action,
                 TLRPC.TL_messageActionChangeCommunity.class,
