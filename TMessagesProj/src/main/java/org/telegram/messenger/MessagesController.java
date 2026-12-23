@@ -1571,6 +1571,19 @@ public class MessagesController extends BaseController implements NotificationCe
         return localInstance;
     }
 
+    // Account-local: never promise invisibility; Telegram and other sessions can still reveal activity.
+    public boolean isYumigramGhostMode() {
+        return mainPreferences.getBoolean("yumigram_ghost_mode", false);
+    }
+
+    public void setYumigramGhostMode(boolean enabled) {
+        mainPreferences.edit().putBoolean("yumigram_ghost_mode", enabled).apply();
+        if (enabled) {
+            // The next status tick cancels an in-flight online update and requests offline.
+            Utilities.stageQueue.postRunnable(() -> offlineSent = false);
+        }
+    }
+
     public SharedPreferences getMainSettings() {
         return mainPreferences;
     }
@@ -8648,7 +8661,7 @@ public class MessagesController extends BaseController implements NotificationCe
         SimBindController.getInstance(currentAccount).onTimerTick();
 
         if (getUserConfig().isClientActivated()) {
-            if (!ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
+            if (!ignoreSetOnline && !isYumigramGhostMode() && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
                 if (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
                     if (statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
                         statusSettingState = 1;
@@ -9519,6 +9532,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean sendTyping(long dialogId, long threadMsgId, int action, String emojicon, int classGuid) {
+        if (isYumigramGhostMode() && !DialogObject.isEncryptedDialog(dialogId)) {
+            return false;
+        }
         if (action < 0 || action >= sendingTypings.length || dialogId == 0) {
             return false;
         }
@@ -12562,6 +12578,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markMessageContentAsRead(MessageObject messageObject) {
+        if (isYumigramGhostMode() && !DialogObject.isEncryptedDialog(messageObject.getDialogId()) && !messageObject.isSecretMedia()) {
+            return;
+        }
         if (messageObject.scheduled) {
             return;
         }
@@ -12600,6 +12619,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markMentionMessageAsRead(int mid, long channelId, long did) {
+        if (isYumigramGhostMode() && !DialogObject.isEncryptedDialog(did)) {
+            return;
+        }
         getMessagesStorage().markMentionMessageAsRead(-channelId, mid, did);
         if (channelId != 0) {
             TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
@@ -12725,6 +12747,10 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void completeReadTask(ReadTask task) {
+        // Secret chats retain Telegram's original read and expiry behavior.
+        if (isYumigramGhostMode() && !DialogObject.isEncryptedDialog(task.dialogId)) {
+            return;
+        }
         if (task.replyId != 0 && task.monoForumPeerId == 0) {
             TLRPC.TL_messages_readDiscussion req = new TLRPC.TL_messages_readDiscussion();
             req.msg_id = (int) task.replyId;
@@ -12827,6 +12853,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markMentionsAsRead(long dialogId, long topicId) {
+        if (isYumigramGhostMode() && !DialogObject.isEncryptedDialog(dialogId)) {
+            return;
+        }
         if (DialogObject.isEncryptedDialog(dialogId) || dialogId == getUserConfig().getClientUserId()) {
             return;
         }

@@ -12175,4 +12175,9 @@
     <string name="AdsInfoCompactLaunchTitle">Easy to Launch</string>
     <string name="AdsInfoCompactLaunchText">Anyone can launch ads — even with minimal budgets.</string>
     <string name="AdsInfoCompactButton">Launch your Ad</string>
+    <string name="YumiSettings">Yumigram settings</string>
+    <string name="YumiSettingsSubtitle">Ghost mode</string>
+    <string name="YumiGhostHeader">Ghost mode</string>
+    <string name="YumiGhostToggle">Private message reading</string>
+    <string name="YumiGhostInfo">Reduces online status updates and suppresses read receipts and typing indicators for regular chats on this device. It does not guarantee invisibility: sending messages, another session, or Telegram may reveal activity. Secret chats and disappearing media keep their original behavior. Stories are not hidden.</string>
 </resources>

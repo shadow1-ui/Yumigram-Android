@@ -263,4 +263,9 @@
     <string name="RemindTodayAt">\'Отправить сегодня в\' HH:mm</string>
     <string name="RemindDayAt">\'Отправить\' d MMM \'в\' HH:mm</string>
     <string name="RemindDayYearAt">\'Напомнить\' d MMM yyyy \'в\' HH:mm</string>
+    <string name="YumiSettings">Настройки Yumigram</string>
+    <string name="YumiSettingsSubtitle">Гост-режим</string>
+    <string name="YumiGhostHeader">Гост-режим</string>
+    <string name="YumiGhostToggle">Скрывать чтение сообщений</string>
+    <string name="YumiGhostInfo">На этом устройстве сокращаются обновления статуса онлайн, а подтверждения прочтения и набор текста в обычных чатах не отправляются. Полная невидимость не гарантируется: активность могут показать отправка сообщений, другие устройства или сам Telegram. Секретные чаты и исчезающие медиа работают как обычно. Просмотр историй не скрывается.</string>
 </resources>
