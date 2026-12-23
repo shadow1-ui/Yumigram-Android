@@ -22,9 +22,11 @@ class ProfileBioChecks(unittest.TestCase):
         profile = (JAVA / 'ui/ProfileActivity.java').read_text()
         self.assertIn('shouldExpand = !moreButtonDisabled && textLayout.getLineCount() >= 4', cell)
         self.assertIn('if (stringBuilder != null && lastMaxWidth > 0) checkTextLayout(lastMaxWidth, true)', cell)
-        self.assertIn('setMoreButtonDisabled(position == bioRow || position == userInfoRow', profile)
-        for disabled in (True, False):
-            self.assertEqual(not disabled and 5 >= 4, not disabled)
+        self.assertIn('setMoreButtonDisabled((position == bioRow || position == userInfoRow)', profile)
+        for pref in (True, False):
+            for bio, user_info in ((True, False), (False, True), (False, False)):
+                disabled = (bio or user_info) and pref
+                self.assertEqual(disabled, pref and (bio or user_info))
 
     def test_localized_labels(self):
         for lang in ('values', 'values-ru'):

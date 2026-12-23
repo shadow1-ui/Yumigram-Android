@@ -14510,7 +14510,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 case VIEW_TYPE_ABOUT_LINK:
                     AboutLinkCell aboutLinkCell = (AboutLinkCell) holder.itemView;
                     // Recycler cells can also display channel descriptions: reset this on every bind.
-                    aboutLinkCell.setMoreButtonDisabled(position == bioRow || position == userInfoRow
+                    aboutLinkCell.setMoreButtonDisabled((position == bioRow || position == userInfoRow)
                             && getMessagesController().getMainSettings().getBoolean("yumigram_expand_profile_bio", false));
                     if (position == userInfoRow) {
                         TLRPC.User user = userInfo.user != null ? userInfo.user : getMessagesController().getUser(userInfo.id);
