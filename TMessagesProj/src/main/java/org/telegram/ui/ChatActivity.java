@@ -1111,6 +1111,7 @@ public class ChatActivity extends BaseFragment implements
     private boolean postponedScrollIsCanceled;
     private ChatActivityTextSelectionHelper textSelectionHelper;
     private View slidingView;
+    private boolean yumigramSlidingForward;
 
     private final float[] tmpOverlayPos = new float[2];
     private float[] computeArticleOverlayPos(View overlay) {
@@ -5345,7 +5346,7 @@ public class ChatActivity extends BaseFragment implements
                 }
 
                 int alpha = (int) (iconProgress * 0xFF);
-                Drawable replyIconDrawable = getThemedDrawable(Theme.key_drawable_replyIcon);
+                Drawable replyIconDrawable = getThemedDrawable(yumigramSlidingForward ? Theme.key_drawable_shareIcon : Theme.key_drawable_replyIcon);
                 replyIconDrawable.setAlpha(alpha);
                 replyIconDrawable.setBounds((int) (x - replyIconDrawable.getIntrinsicWidth() / 2 * scale), (int) (y - replyIconDrawable.getIntrinsicHeight() / 2 * scale), (int) (x + replyIconDrawable.getIntrinsicWidth() / 2 * scale), (int) (y + replyIconDrawable.getIntrinsicHeight() / 2 * scale));
                 replyIconDrawable.draw(canvas);
@@ -5431,7 +5432,8 @@ public class ChatActivity extends BaseFragment implements
                 if (isTopicsSidebarEnabled() && slidingView == null && processTopicsPanelSwipe(e)) {
                     return;
                 }
-                if (e != null && e.getAction() == MotionEvent.ACTION_DOWN && !startedTrackingSlidingView && !maybeStartTrackingSlidingView && slidingView == null && !inPreviewMode && getMessagesController().getMainSettings().getBoolean("yumigram_swipe_reply", true)) {
+                if (e != null && e.getAction() == MotionEvent.ACTION_DOWN && !startedTrackingSlidingView && !maybeStartTrackingSlidingView && slidingView == null && !inPreviewMode && (getMessagesController().getMainSettings().getBoolean("yumigram_swipe_reply", true) || getMessagesController().getMainSettings().getBoolean("yumigram_swipe_forward", false))) {
+                    yumigramSlidingForward = getMessagesController().getMainSettings().getBoolean("yumigram_swipe_forward", false);
                     View view = getPressedChildView();
                     if (view instanceof ChatMessageCell || view instanceof ChatActionCell
                             && ((ChatActionCell) view).canSwipeGramTransferReply(e.getX() - view.getX(), e.getY() - view.getY())) {
@@ -5440,8 +5442,9 @@ public class ChatActivity extends BaseFragment implements
                         }
                         slidingView = view;
                         MessageObject message = getSlidingMessageObject();
-                        boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);
+                        boolean allowReplyOnOpenTopic = message != null && message.messageOwner != null && canSendMessageToTopic(message);
                         if (
+                            message == null || message.messageOwner == null || yumigramSlidingForward && (!(view instanceof ChatMessageCell) || ((ChatMessageCell) view).isWidgetPress() || isSecretChat() || isInScheduleMode() || actionBar.isActionModeShowed() || isReport() || message.getGroupId() != 0 || !canYumigramForwardMessage(message)) ||
                             message.yumigramDeleted ||
                             chatMode != 0 && chatMode != MODE_QUICK_REPLIES && chatMode != MODE_SUGGESTIONS && (chatMode != MODE_SAVED || threadMessageId != getUserConfig().getClientUserId()) ||
                             threadMessageObjects != null && threadMessageObjects.contains(message) ||
@@ -5462,6 +5465,11 @@ public class ChatActivity extends BaseFragment implements
                         startedTrackingY = (int) e.getY();
                     }
                 } else if (slidingView != null && e != null && e.getAction() == MotionEvent.ACTION_MOVE && e.getPointerId(0) == startedTrackingPointerId) {
+                    if (yumigramSlidingForward && !startedTrackingSlidingView && slidingView instanceof ChatMessageCell && ((ChatMessageCell) slidingView).isWidgetPress()) {
+                        maybeStartTrackingSlidingView = false;
+                        slidingView = null;
+                        return;
+                    }
                     int dx = Math.max(AndroidUtilities.dp(-80), Math.min(0, (int) (e.getX() - startedTrackingX)));
                     int dy = Math.abs((int) e.getY() - startedTrackingY);
                     if (getScrollState() == SCROLL_STATE_IDLE && maybeStartTrackingSlidingView && !startedTrackingSlidingView && dx <= -AndroidUtilities.getPixelsInCM(0.4f, true) && Math.abs(dx) / 3 > dy) {
@@ -5502,8 +5510,17 @@ public class ChatActivity extends BaseFragment implements
                 } else if (slidingView != null && (e == null || e.getPointerId(0) == startedTrackingPointerId && (e.getAction() == MotionEvent.ACTION_CANCEL || e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_POINTER_UP))) {
                     if (e != null && e.getAction() != MotionEvent.ACTION_CANCEL && Math.abs(getSlidingNonAnimationTranslationX(false)) >= AndroidUtilities.dp(50)) {
                         MessageObject message = getSlidingMessageObject();
-                        final boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);
-                        if (
+                        final boolean allowReplyOnOpenTopic = message != null && message.messageOwner != null && canSendMessageToTopic(message);
+                        if (message == null || message.messageOwner == null) {
+                            // A recycled cell must never act on an absent message.
+                        } else if (yumigramSlidingForward) {
+                            // The picker is opened only for eligible, single messages; no message is sent here.
+                            if (e.getAction() == MotionEvent.ACTION_UP && !isSecretChat() && !isInScheduleMode() && !actionBar.isActionModeShowed() && !isReport() && message != null && message.getGroupId() == 0 && canYumigramForwardMessage(message)) {
+                                selectedObject = message;
+                                selectedObjectGroup = null;
+                                processSelectedOption(OPTION_FORWARD);
+                            }
+                        } else if (
                             bottomChannelButtonsLayout != null && bottomChannelButtonsLayout.getVisibility() == View.VISIBLE && !(bottomOverlayChatWaitsReply && allowReplyOnOpenTopic || message.wasJustSent) ||
                             currentChat != null && (
                                 ChatObject.isNotInChat(currentChat) && !isThreadChat() ||

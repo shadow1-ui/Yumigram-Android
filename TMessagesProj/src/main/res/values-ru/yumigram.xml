@@ -118,4 +118,6 @@
     <string name="YumiCheckHeart">Сердечки</string>
     <string name="YumiCheckStar">Звёзды</string>
     <string name="YumiCheckSakura">Сакура</string>
+    <string name="YumiGeneralTextSize">Размер текста и оформление чатов</string>
+    <string name="YumiGeneralTextSizeInfo">Открывает настройки оформления Telegram, где можно изменить размер текста и форму пузырей. Они общие для аккаунтов и не входят в резервную копию настроек Yumigram.</string>
 </resources>

@@ -119,4 +119,6 @@
     <string name="YumiCheckHeart">Hearts</string>
     <string name="YumiCheckStar">Stars</string>
     <string name="YumiCheckSakura">Sakura</string>
+    <string name="YumiGeneralTextSize">Chat text size and appearance</string>
+    <string name="YumiGeneralTextSizeInfo">Opens Telegram’s chat appearance settings, including message text size and bubble radius. These settings apply across accounts and are not included in the Yumigram settings backup.</string>
 </resources>

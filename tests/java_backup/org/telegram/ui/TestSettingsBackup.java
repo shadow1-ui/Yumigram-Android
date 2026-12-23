@@ -22,6 +22,8 @@ public class TestSettingsBackup {
         p.data.put("yumigram_confirm_group_call", false);
         check(!new JSONObject(YumigramSettingsBackup.exportJson(p)).getJSONObject("settings").getBoolean("yumigram_confirm_group_call"));
         p.data.put("yumigram_double_tap", 7);
+        p.data.put("yumigram_swipe_forward", true);
+        check(new JSONObject(YumigramSettingsBackup.exportJson(p)).getJSONObject("settings").getBoolean("yumigram_swipe_forward"));
         p.data.put("yumigram_ghost_mode", true);
         p.data.put("yumigram_archive_deleted", false);
         p.data.put("yumigram_saved_drafts", "private");
@@ -30,12 +32,17 @@ public class TestSettingsBackup {
         check(!p.data.containsKey("yumigram_confirm_call"));
         check(!p.data.containsKey("yumigram_confirm_group_call"));
         check(!p.data.containsKey("yumigram_double_tap"));
+        check(!p.data.containsKey("yumigram_swipe_forward"));
         check(p.data.get("yumigram_ghost_mode").equals(true));
         check(p.data.get("yumigram_archive_deleted").equals(false));
         check(p.data.get("yumigram_saved_drafts").equals("private"));
         check(p.data.get("yumigram_saved_tags").equals("private"));
         settings = new JSONObject(YumigramSettingsBackup.exportJson(p)).getJSONObject("settings");
         check(settings.getBoolean("yumigram_cancel_download_on_close"));
+        check(!settings.getBoolean("yumigram_swipe_forward"));
+        var swipe = YumigramSettingsBackup.validate("{\"format\":\"yumigram-settings\",\"version\":1,\"settings\":{\"yumigram_swipe_forward\":true}}");
+        YumigramSettingsBackup.apply(p, swipe);
+        check(p.data.get("yumigram_swipe_forward").equals(true));
         check(!settings.getBoolean("yumigram_confirm_group_call"));
         p.data.put("yumigram_heart_checks", true);
         check(new JSONObject(YumigramSettingsBackup.exportJson(p)).getJSONObject("settings").getInt("yumigram_check_style") == 1);

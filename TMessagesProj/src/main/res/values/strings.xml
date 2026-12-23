@@ -12267,4 +12267,6 @@
     <string name="YumiMenuFactCheck">Add or edit fact check</string>
     <string name="YumiDraftsLimit">Maximum: 50 templates.</string>
     <string name="YumiDraftsActions">Template actions</string>
+    <string name="YumiSwipeForward">Swipe to forward</string>
+    <string name="YumiSwipeForwardInfo">Replaces swipe to reply with a forward-recipient picker. Only eligible individual messages can be forwarded; nothing is sent until you choose a recipient.</string>
 </resources>

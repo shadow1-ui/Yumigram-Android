@@ -355,4 +355,6 @@
     <string name="YumiMenuFactCheck">Добавить или изменить фактчек</string>
     <string name="YumiDraftsLimit">Не более 50 шаблонов.</string>
     <string name="YumiDraftsActions">Действия с шаблоном</string>
+    <string name="YumiSwipeForward">Свайп для пересылки</string>
+    <string name="YumiSwipeForwardInfo">Заменяет ответ свайпом на выбор получателя пересылки. Доступно для подходящих отдельных сообщений; отправка не происходит до выбора получателя.</string>
 </resources>

@@ -278,6 +278,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private Path yumigramHeartPath;
     private Paint yumigramMarkPaint;
     private Path yumigramStarPath;
+    private Path yumigramSakuraPath;
 
     private final static int TIME_APPEAR_MS = 200;
     private final static int UPLOADING_ALLOWABLE_ERROR = 1024 * 1024;
@@ -22657,11 +22658,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             canvas.drawPath(yumigramStarPath, yumigramMarkPaint);
         } else if (style == 3) {
-            for (int i = 0; i < 5; i++) {
-                double angle = -Math.PI / 2 + Math.PI * 2 * i / 5;
-                canvas.drawCircle(.5f + .27f * (float) Math.cos(angle), .5f + .27f * (float) Math.sin(angle), .22f, yumigramMarkPaint);
+            if (yumigramSakuraPath == null) {
+                yumigramSakuraPath = new Path();
+                for (int i = 0; i < 5; i++) {
+                    double angle = -Math.PI / 2 + Math.PI * 2 * i / 5;
+                    yumigramSakuraPath.addCircle(.5f + .27f * (float) Math.cos(angle), .5f + .27f * (float) Math.sin(angle), .22f, Path.Direction.CW);
+                }
+                yumigramSakuraPath.addCircle(.5f, .5f, .16f, Path.Direction.CW);
             }
-            canvas.drawCircle(.5f, .5f, .16f, yumigramMarkPaint);
+            canvas.drawPath(yumigramSakuraPath, yumigramMarkPaint);
         }
         canvas.restore();
     }

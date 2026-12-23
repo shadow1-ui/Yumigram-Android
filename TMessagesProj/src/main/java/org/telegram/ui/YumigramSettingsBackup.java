@@ -82,6 +82,7 @@ final class YumigramSettingsBackup {
         "yumigram_reactions_menu",
         "yumigram_round_back_camera",
         "yumigram_show_drafts_emoji_button",
+        "yumigram_swipe_forward",
         "yumigram_swipe_reply",
         "yumigram_swipe_vibration",
         "yumigram_swipe_voice",

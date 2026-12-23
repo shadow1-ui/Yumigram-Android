@@ -14355,7 +14355,7 @@ public class MessagesController extends BaseController implements NotificationCe
             .remove("yumigram_hide_attach_camera").remove("yumigram_round_back_camera").remove("yumigram_expand_profile_bio").remove("yumigram_loop_videos").remove("yumigram_sticker_size_percent").remove("yumigram_heart_checks").remove("yumigram_check_style").remove("yumigram_confirm_message_links").remove("yumigram_hide_greeting_sticker").remove("yumigram_keep_sticker_tabs").remove("yumigram_keep_emoji_tabs").remove("yumigram_confirm_channel_join").remove("yumigram_confirm_direct_forward").remove("yumigram_keep_selection_after_forward").remove("yumigram_auto_download_gif").remove("yumigram_hide_premium_emoji_tabs").remove("yumigram_contact_avatar_profile").remove("yumigram_show_mutual_contacts")
             .remove("yumigram_no_sent_previews").remove("yumigram_forward_hide_sender").remove("yumigram_confirm_sticker")
             .remove("yumigram_confirm_gif").remove("yumigram_copy_sender")
-            .remove("yumigram_exact_subscribers").remove("yumigram_swipe_reply")
+            .remove("yumigram_exact_subscribers").remove("yumigram_swipe_forward").remove("yumigram_swipe_reply")
             .remove("yumigram_swipe_voice").remove("yumigram_swipe_vibration")
             .remove("yumigram_edit_pencil").remove("yumigram_next_channel").remove("yumigram_keep_chats_on_jump").remove("yumigram_hide_displayed_previews")
             .remove("yumigram_reactions_menu").remove("yumigram_reaction_effects").remove("yumigram_compact_menu")

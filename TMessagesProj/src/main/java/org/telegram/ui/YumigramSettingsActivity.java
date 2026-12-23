@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50, HOME_DIALOGS = 51, DIALOGS_THREE_LINES = 52, DIALOGS_FOLDERS = 53, HOME_CONTACTS = 54, CONTACT_AVATAR_PROFILE = 55, KEEP_EMOJI_TABS = 56, HIDE_PREMIUM_EMOJI_TABS = 57, CONFIRM_CHANNEL_JOIN = 58, KEEP_FORWARD_SELECTION = 59, AUTO_DOWNLOAD_GIF = 60, CONFIRM_DIRECT_FORWARD = 61, SAVED_DRAFTS = 62, DRAFTS_EMOJI_BUTTON = 63, PHOTO_NEXT_TAP = 64, PHOTO_CANCEL_CLOSE = 65, PHOTO_PAUSE_EARLY = 66, CONFIRM_GROUP_CALL = 67, DIALOGS_DOUBLE_BACK = 68, DIALOGS_HIDE_STORIES = 69, SAVED_TAGS = 70, CONTACTS_MUTUAL = 71, GENERAL_ANIMATIONS = 72, PHOTO_MKV = 73;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50, HOME_DIALOGS = 51, DIALOGS_THREE_LINES = 52, DIALOGS_FOLDERS = 53, HOME_CONTACTS = 54, CONTACT_AVATAR_PROFILE = 55, KEEP_EMOJI_TABS = 56, HIDE_PREMIUM_EMOJI_TABS = 57, CONFIRM_CHANNEL_JOIN = 58, KEEP_FORWARD_SELECTION = 59, AUTO_DOWNLOAD_GIF = 60, CONFIRM_DIRECT_FORWARD = 61, SAVED_DRAFTS = 62, DRAFTS_EMOJI_BUTTON = 63, PHOTO_NEXT_TAP = 64, PHOTO_CANCEL_CLOSE = 65, PHOTO_PAUSE_EARLY = 66, CONFIRM_GROUP_CALL = 67, DIALOGS_DOUBLE_BACK = 68, DIALOGS_HIDE_STORIES = 69, SAVED_TAGS = 70, CONTACTS_MUTUAL = 71, GENERAL_ANIMATIONS = 72, PHOTO_MKV = 73, SWIPE_FORWARD = 74;
 
     private enum Page { HOME, GENERAL, DIALOGS, MESSAGES, GHOST, PROFILE, CONTACTS, PHOTO_VIEWER }
     private final Page page;
@@ -106,6 +106,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
             items.add(UItem.asShadow(null));
             items.add(UItem.asButton(OPEN_LANGUAGE, getString(R.string.Language)));
             items.add(UItem.asShadow(getString(R.string.YumiLanguageTranslationInfo)));
+            items.add(UItem.asButton(OPEN_CHAT_APPEARANCE, getString(R.string.YumiGeneralTextSize)));
+            items.add(UItem.asShadow(getString(R.string.YumiGeneralTextSizeInfo)));
             items.add(UItem.asCheck(ARCHIVE, getString(R.string.YumiDeletedToggle)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", true)));
             items.add(UItem.asShadow(getString(R.string.YumiDeletedInfo)));
             items.add(UItem.asButton(OPEN_ARCHIVE, getString(R.string.YumiDeletedArchiveTitle)));
@@ -159,6 +161,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(getString(R.string.YumiGesturesHeader)));
         items.add(UItem.asButton(DOUBLE_TAP, getString(R.string.YumiDoubleTap), getString(getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1 ? R.string.YumiDoubleTapCopy : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 2 ? R.string.YumiDoubleTapEdit : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 3 ? R.string.YumiDoubleTapDelete : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 4 ? R.string.YumiDoubleTapSelect : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 5 ? R.string.YumiDoubleTapNone : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 6 ? R.string.YumiDoubleTapForward : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 7 ? R.string.YumiDoubleTapTranslate : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 8 ? R.string.YumiDoubleTapSave : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 9 ? R.string.Reply : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 10 ? R.string.YumiDoubleTapSelectText : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 11 ? R.string.CopyLink : R.string.YumiDoubleTapReaction)));
         items.add(UItem.asCheck(SWIPE_REPLY, getString(R.string.YumiSwipeReply)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_reply", true)));
+        items.add(UItem.asCheck(SWIPE_FORWARD, getString(R.string.YumiSwipeForward)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_forward", false)));
+        items.add(UItem.asShadow(getString(R.string.YumiSwipeForwardInfo)));
         items.add(UItem.asCheck(SWIPE_VOICE, getString(R.string.YumiSwipeVoice)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_voice", true)));
         items.add(UItem.asCheck(SWIPE_VIBRATION, getString(R.string.YumiSwipeVibration)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_vibration", true)));
         items.add(UItem.asHeader(getString(R.string.YumiConfirmationsHeader)));
@@ -198,7 +202,11 @@ public class YumigramSettingsActivity extends UniversalFragment {
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == DRAFTS_EMOJI_BUTTON) {
+        if (item.id == SWIPE_FORWARD) {
+            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_swipe_forward", false);
+            getMessagesController().getMainSettings().edit().putBoolean("yumigram_swipe_forward", !enabled).apply();
+            listView.adapter.update(true);
+        } else if (item.id == DRAFTS_EMOJI_BUTTON) {
             boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_show_drafts_emoji_button", false);
             getMessagesController().getMainSettings().edit().putBoolean("yumigram_show_drafts_emoji_button", !enabled).apply();
             listView.adapter.update(true);
