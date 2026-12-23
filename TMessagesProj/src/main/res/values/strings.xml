@@ -12232,4 +12232,6 @@
     <string name="YumiEditPencil">Use ✎ instead of “edited”</string>
     <string name="YumiNextChannel">Swipe to next channel</string>
     <string name="YumiEditPencilInfo">Applies to the standard edited label; detailed edit dates remain unchanged. Reopen the chat to refresh existing messages.</string>
+    <string name="YumiDoubleTapSelect">Select message</string>
+    <string name="YumiDoubleTapNone">Do nothing</string>
 </resources>

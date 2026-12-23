@@ -37,7 +37,7 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(NO_LINK_PREVIEWS, getString(R.string.YumiNoLinkPreviews)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_no_sent_previews", false)));
         items.add(UItem.asShadow(getString(R.string.YumiNoLinkPreviewsInfo)));
         items.add(UItem.asHeader(getString(R.string.YumiGesturesHeader)));
-        items.add(UItem.asButton(DOUBLE_TAP, getString(R.string.YumiDoubleTap), getString(getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1 ? R.string.YumiDoubleTapCopy : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 2 ? R.string.YumiDoubleTapEdit : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 3 ? R.string.YumiDoubleTapDelete : R.string.YumiDoubleTapReaction)));
+        items.add(UItem.asButton(DOUBLE_TAP, getString(R.string.YumiDoubleTap), getString(getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1 ? R.string.YumiDoubleTapCopy : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 2 ? R.string.YumiDoubleTapEdit : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 3 ? R.string.YumiDoubleTapDelete : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 4 ? R.string.YumiDoubleTapSelect : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 5 ? R.string.YumiDoubleTapNone : R.string.YumiDoubleTapReaction)));
         items.add(UItem.asCheck(SWIPE_REPLY, getString(R.string.YumiSwipeReply)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_reply", true)));
         items.add(UItem.asCheck(SWIPE_VOICE, getString(R.string.YumiSwipeVoice)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_voice", true)));
         items.add(UItem.asCheck(SWIPE_VIBRATION, getString(R.string.YumiSwipeVibration)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_vibration", true)));
@@ -87,7 +87,7 @@ public class YumigramSettingsActivity extends UniversalFragment {
             getMessagesController().getMainSettings().edit().putBoolean(key, !value).apply();
             listView.adapter.update(true);
         } else if (item.id == DOUBLE_TAP) {
-            CharSequence[] choices = {getString(R.string.YumiDoubleTapReaction), getString(R.string.YumiDoubleTapCopy), getString(R.string.YumiDoubleTapEdit), getString(R.string.YumiDoubleTapDelete)};
+            CharSequence[] choices = {getString(R.string.YumiDoubleTapReaction), getString(R.string.YumiDoubleTapCopy), getString(R.string.YumiDoubleTapEdit), getString(R.string.YumiDoubleTapDelete), getString(R.string.YumiDoubleTapSelect), getString(R.string.YumiDoubleTapNone)};
             new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider())
                 .setTitle(getString(R.string.YumiDoubleTap))
                 .setItems(choices, (dialog, index) -> {

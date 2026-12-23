@@ -1970,6 +1970,16 @@ public class ChatActivity extends BaseFragment implements
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 5) return false;
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 4) {
+                if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
+                MessageObject message = ((ChatMessageCell) view).getMessageObject();
+                if (message == null || message.messageOwner == null || message.isSponsored() || message.isEphemeral() || message.isSending() || message.isEditing()) return false;
+                int type = getMessageType(message);
+                return type >= 2 && type != 20 && message.type != MessageObject.TYPE_JOINED_CHANNEL && message.type != MessageObject.TYPE_GIFT_STARS
+                    && message.type != MessageObject.TYPE_SUGGEST_PHOTO && !message.isWallpaperAction() && !message.isAnyGift()
+                    && (threadMessageObjects == null || !threadMessageObjects.contains(message) || isThreadChat());
+            }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 3) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed()) return false;
                 MessageObject message = ((ChatMessageCell) view).getPrimaryMessageObject();
@@ -2029,6 +2039,13 @@ public class ChatActivity extends BaseFragment implements
             } else {
                 return;
             }
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 4) {
+                if (view instanceof ChatMessageCell && !actionBar.isActionModeShowed() && !isReport()) {
+                    createMenu(view, false, false, x, y, false);
+                }
+                return;
+            }
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 5) return;
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 3) {
                 if (!actionBar.isActionModeShowed() && messageObject.messageOwner != null && !messageObject.isSending()
                         && !messageObject.isEditing() && !messageObject.isSponsored()
