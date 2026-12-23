@@ -73,4 +73,7 @@
     <string name="YumiKeepForwardSelectionInfo">Keeps selected messages in this chat after a direct send, such as forwarding to Saved Messages or multiple chats. Opening a destination preview clears the selection as usual.</string>
     <string name="YumiAutoDownloadGif">Auto-download GIFs in messages</string>
     <string name="YumiAutoDownloadGifInfo">When enabled, GIFs follow Telegram’s network and size limits. Turning this off blocks new automatic GIF downloads in messages, not downloads already in progress or manual downloads. Reopen the chat to apply.</string>
+    <string name="YumiConfirmDirectForward">Confirm direct forwarding</string>
+    <string name="YumiConfirmDirectForwardQuestion">Forward the selected messages now?</string>
+    <string name="YumiConfirmDirectForwardInfo">Ask before direct sending from the chat’s forward chooser, including Saved Messages and multiple recipients. The regular destination preview is unchanged.</string>
 </resources>

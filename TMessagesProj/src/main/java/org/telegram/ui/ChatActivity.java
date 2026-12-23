@@ -36683,52 +36683,27 @@ public class ChatActivity extends BaseFragment implements
         }
 
         if (!fragment.isQuote && (dids.size() > 1 || dids.get(0).dialogId == getUserConfig().getClientUserId() || message != null || scheduleDate != 0 || !notify)) {
-            return !AlertsCreator.ensurePaidMessagesMultiConfirmationTopicKeys(currentAccount, dids, fmessages.size() + (TextUtils.isEmpty(message) ? 0 : 1), prices -> {
-                if (fragment.resetDelegate) {
-                    fragment.setDelegate(null);
-                }
-
-                if (forwardingMessage != null) {
-                    forwardingMessage = null;
-                    forwardingMessageGroup = null;
-                } else if (!getMessagesController().getMainSettings().getBoolean("yumigram_keep_selection_after_forward", false)) {
-                    for (int a = 1; a >= 0; a--) {
-                        selectedMessagesCanCopyIds[a].clear();
-                        selectedMessagesCanStarIds[a].clear();
-                        selectedMessagesIds[a].clear();
-                    }
-                    hideActionMode();
-                    updatePinnedMessageView(true);
-                    updateVisibleRows();
-                }
-
-                messagePreviewParams = null;
-                hideFieldPanel(false);
-                for (int a = 0; a < dids.size(); a++) {
-                    final long did = dids.get(a).dialogId;
-                    final Long price = prices == null ? (Long) 0L : prices.get(did);
-                    if (message != null) {
-                        final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(message.toString(), did, null, null, null, true, null, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
-                        params.sendMessageChatArguments = getMessageChatSendParams();
-                        params.payStars = price == null ? 0 : price;
-                        params.monoForumPeer = getSendMonoForumPeerId();
-                        params.suggestionParams = messageSuggestionParams;
-                        getSendMessagesHelper().sendMessage(params);
-                    }
-                    getSendMessagesHelper().sendMessage(fmessages, did, false, false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
-                }
-                fragment.finishFragment();
-                createUndoView();
-                if (undoView != null) {
-                    if (dids.size() == 1) {
-                        if (!BulletinFactory.of(ChatActivity.this).showForwardedBulletinWithTag(dids.get(0).dialogId, fmessages.size())) {
-                            undoView.showWithAction(dids.get(0).dialogId, UndoView.ACTION_FWD_MESSAGES, fmessages.size());
+            if (getMessagesController().getMainSettings().getBoolean("yumigram_confirm_direct_forward", false)) {
+                final Activity activity = fragment.getParentActivity();
+                final long expectedUserId = getUserConfig().getClientUserId();
+                if (activity == null || expectedUserId == 0) return false;
+                final ArrayList<MessagesStorage.TopicKey> targets = new ArrayList<>(dids);
+                final ArrayList<MessageObject> copies = new ArrayList<>(fmessages);
+                final String forwardComment = message == null ? null : message.toString();
+                fragment.showDialog(new AlertDialog.Builder(activity, fragment.getResourceProvider())
+                    .setTitle(getString(R.string.YumiConfirmDirectForward))
+                    .setMessage(getString(R.string.YumiConfirmDirectForwardQuestion))
+                    .setNegativeButton(getString(R.string.Cancel), null)
+                    .setPositiveButton(getString(R.string.Forward), (dialog, which) -> {
+                        if (!isFinishing() && getParentActivity() == activity && fragment.getParentActivity() == activity
+                                && getUserConfig().getClientUserId() == expectedUserId) {
+                            performDirectForward(fragment, targets, copies, forwardComment, notify, scheduleDate, scheduleRepeatPeriod);
                         }
-                    } else {
-                        undoView.showWithAction(0, UndoView.ACTION_FWD_MESSAGES, fmessages.size(), dids.size(), null, null);
-                    }
-                }
-            });
+                    }).create());
+                // The chooser must keep its delegate if confirmation is cancelled.
+                return false;
+            }
+            return performDirectForward(fragment, dids, fmessages, message, notify, scheduleDate, scheduleRepeatPeriod);
         } else {
             if (forwardingMessage != null) {
                 forwardingMessage = null;
@@ -36845,6 +36820,56 @@ public class ChatActivity extends BaseFragment implements
             }
         }
         return true;
+    }
+
+    private boolean performDirectForward(DialogsActivity fragment, ArrayList<MessagesStorage.TopicKey> dids,
+            ArrayList<MessageObject> fmessages, CharSequence message, boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
+        return !AlertsCreator.ensurePaidMessagesMultiConfirmationTopicKeys(currentAccount, dids, fmessages.size() + (TextUtils.isEmpty(message) ? 0 : 1), prices -> {
+                if (fragment.resetDelegate) {
+                    fragment.setDelegate(null);
+                }
+
+                if (forwardingMessage != null) {
+                    forwardingMessage = null;
+                    forwardingMessageGroup = null;
+                } else if (!getMessagesController().getMainSettings().getBoolean("yumigram_keep_selection_after_forward", false)) {
+                    for (int a = 1; a >= 0; a--) {
+                        selectedMessagesCanCopyIds[a].clear();
+                        selectedMessagesCanStarIds[a].clear();
+                        selectedMessagesIds[a].clear();
+                    }
+                    hideActionMode();
+                    updatePinnedMessageView(true);
+                    updateVisibleRows();
+                }
+
+                messagePreviewParams = null;
+                hideFieldPanel(false);
+                for (int a = 0; a < dids.size(); a++) {
+                    final long did = dids.get(a).dialogId;
+                    final Long price = prices == null ? (Long) 0L : prices.get(did);
+                    if (message != null) {
+                        final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(message.toString(), did, null, null, null, true, null, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
+                        params.sendMessageChatArguments = getMessageChatSendParams();
+                        params.payStars = price == null ? 0 : price;
+                        params.monoForumPeer = getSendMonoForumPeerId();
+                        params.suggestionParams = messageSuggestionParams;
+                        getSendMessagesHelper().sendMessage(params);
+                    }
+                    getSendMessagesHelper().sendMessage(fmessages, did, false, false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+                }
+                fragment.finishFragment();
+                createUndoView();
+                if (undoView != null) {
+                    if (dids.size() == 1) {
+                        if (!BulletinFactory.of(ChatActivity.this).showForwardedBulletinWithTag(dids.get(0).dialogId, fmessages.size())) {
+                            undoView.showWithAction(dids.get(0).dialogId, UndoView.ACTION_FWD_MESSAGES, fmessages.size());
+                        }
+                    } else {
+                        undoView.showWithAction(0, UndoView.ACTION_FWD_MESSAGES, fmessages.size(), dids.size(), null, null);
+                    }
+                }
+            });
     }
 
     public boolean checkRecordLocked(boolean invoked, boolean forceCloseOnDiscard) {

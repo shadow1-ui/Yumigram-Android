@@ -5,7 +5,8 @@ class ForwardSelectionChecks(unittest.TestCase):
     def test_direct_send_only(self):
         s = (ROOT / "java/org/telegram/ui/ChatActivity.java").read_text()
         m = s.split("public boolean didSelectDialogs(DialogsActivity fragment,", 1)[1].split("public boolean checkRecordLocked", 1)[0]
-        direct, preview = m.split("} else {\n            if (forwardingMessage != null)", 1)
+        _, direct = m.split("private boolean performDirectForward(", 1)
+        preview = m.split("} else {\n            if (forwardingMessage != null)", 1)[1].split("private boolean performDirectForward(", 1)[0]
         self.assertIn('getBoolean("yumigram_keep_selection_after_forward", false)', direct)
         self.assertNotIn("yumigram_keep_selection_after_forward", preview)
         self.assertIn("selectedMessagesIds[a].clear()", direct)

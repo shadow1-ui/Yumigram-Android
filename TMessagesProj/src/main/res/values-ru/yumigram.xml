@@ -72,4 +72,7 @@
     <string name="YumiKeepForwardSelectionInfo">Сохраняет выделение в этом чате после прямой отправки, например в «Избранное» или несколько чатов. При открытии предпросмотра в другом чате выделение снимается как обычно.</string>
     <string name="YumiAutoDownloadGif">Автозагрузка GIF в сообщениях</string>
     <string name="YumiAutoDownloadGifInfo">При включении действуют сетевые ограничения и лимиты Telegram. При выключении новые GIF в сообщениях не загружаются автоматически; начатые и ручные загрузки не отменяются. Переоткройте чат.</string>
+    <string name="YumiConfirmDirectForward">Подтверждать быструю пересылку</string>
+    <string name="YumiConfirmDirectForwardQuestion">Переслать выбранные сообщения сейчас?</string>
+    <string name="YumiConfirmDirectForwardInfo">Спрашивать перед прямой отправкой из выбора получателей, в том числе в «Избранное» и нескольким чатам. Обычный предпросмотр не меняется.</string>
 </resources>
