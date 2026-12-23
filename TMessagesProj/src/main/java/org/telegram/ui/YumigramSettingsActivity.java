@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34;
 
     private enum Page { HOME, GENERAL, MESSAGES, GHOST }
     private final Page page;
@@ -69,6 +69,9 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(EDIT_PENCIL, getString(R.string.YumiEditPencil)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_edit_pencil", false)));
         items.add(UItem.asShadow(getString(R.string.YumiEditPencilInfo)));
         items.add(UItem.asCheck(NEXT_CHANNEL, getString(R.string.YumiNextChannel)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_next_channel", true)));
+        final int avatarAction = getMessagesController().getMainSettings().getInt("yumigram_avatar_long_press", 0);
+        final int[] avatarActionLabels = {R.string.Default, R.string.OpenProfile, R.string.YumiAvatarOpenChat, R.string.Mention, R.string.AvatarPreviewSearchMessages, R.string.None};
+        items.add(UItem.asButton(AVATAR_ACTION, getString(R.string.YumiAvatarLongPress), getString(avatarActionLabels[Math.max(0, Math.min(avatarAction, avatarActionLabels.length - 1))])));
         items.add(UItem.asCheck(EXACT_SUBSCRIBERS, getString(R.string.YumiExactSubscribers)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_exact_subscribers", false)));
         items.add(UItem.asCheck(EXACT_VIEWS, getString(R.string.YumiExactViews)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_exact_views", false)));
         items.add(UItem.asCheck(COPY_SENDER, getString(R.string.YumiCopySender)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_copy_sender", false)));
@@ -144,6 +147,14 @@ public class YumigramSettingsActivity extends UniversalFragment {
             boolean value = getMessagesController().getMainSettings().getBoolean(key, item.id == SWIPE_REPLY || item.id == SWIPE_VOICE || item.id == SWIPE_VIBRATION || item.id == NEXT_CHANNEL || item.id == REACTIONS_MENU || item.id == REACTION_EFFECTS);
             getMessagesController().getMainSettings().edit().putBoolean(key, !value).apply();
             listView.adapter.update(true);
+        } else if (item.id == AVATAR_ACTION) {
+            CharSequence[] choices = {getString(R.string.Default), getString(R.string.OpenProfile), getString(R.string.YumiAvatarOpenChat), getString(R.string.Mention), getString(R.string.AvatarPreviewSearchMessages), getString(R.string.None)};
+            new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.YumiAvatarLongPress))
+                .setItems(choices, (dialog, index) -> {
+                    getMessagesController().getMainSettings().edit().putInt("yumigram_avatar_long_press", index).apply();
+                    listView.adapter.update(true);
+                }).show();
         } else if (item.id == DOUBLE_TAP) {
             CharSequence[] choices = {getString(R.string.YumiDoubleTapReaction), getString(R.string.YumiDoubleTapCopy), getString(R.string.YumiDoubleTapEdit), getString(R.string.YumiDoubleTapDelete), getString(R.string.YumiDoubleTapSelect), getString(R.string.YumiDoubleTapNone), getString(R.string.YumiDoubleTapForward), getString(R.string.YumiDoubleTapTranslate), getString(R.string.YumiDoubleTapSave)};
             new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider())

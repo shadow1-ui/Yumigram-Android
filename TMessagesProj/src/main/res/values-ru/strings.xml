@@ -272,6 +272,8 @@
     <string name="YumiIdCopied">ID скопирован</string>
     <string name="YumiCopyIdLink">Скопировать ссылку на профиль</string>
     <string name="YumiIdLinkCopied">Ссылка скопирована; при смене юзернейма она изменится</string>
+    <string name="YumiAvatarLongPress">Долгое нажатие на аватар</string>
+    <string name="YumiAvatarOpenChat">Открыть чат</string>
     <string name="Yumi24HourTime">24-часовой формат времени</string>
     <string name="YumiDeletedHeader">Удалённые сообщения</string>
     <string name="YumiDeletedToggle">Показывать удалённые сообщения в чате</string>

@@ -41910,6 +41910,14 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public boolean didLongPressUserAvatar(ChatMessageCell cell, TLRPC.User user, float touchX, float touchY) {
+            if (user != null && !actionBar.isActionModeShowed() && !isReport()) {
+                int action = getMessagesController().getMainSettings().getInt("yumigram_avatar_long_press", 0);
+                if (action == 1) { openProfile(user); return true; }
+                if (action == 2) { openDialog(cell, user); return true; }
+                if (action == 3 && currentChat != null && chatActivityEnterView != null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE) && (bottomOverlay == null || bottomOverlay.getVisibility() != View.VISIBLE)) { appendMention(user); return true; }
+                if (action == 4 && currentChat != null && (threadMessageId == 0 || isTopic) && (!ChatObject.isChannel(currentChat) || currentChat.megagroup)) { openSearchWithUser(user); return true; }
+                if (action == 5) return true;
+            }
             if (isAvatarPreviewerEnabled()) {
                 final boolean enableMention = currentChat != null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE) && (bottomOverlay == null || bottomOverlay.getVisibility() != View.VISIBLE);
                 final boolean enableSearchMessages = currentChat != null && (threadMessageId == 0 || isTopic) && (!ChatObject.isChannel(currentChat) || currentChat.megagroup);
@@ -41982,7 +41990,7 @@ public class ChatActivity extends BaseFragment implements
                 final CharSequence text = chatActivityEnterView.getFieldText();
                 if (text != null) {
                     sb = new SpannableStringBuilder(text);
-                    if (text.charAt(text.length() - 1) != ' ') {
+                    if (text.length() > 0 && text.charAt(text.length() - 1) != ' ') {
                         sb.append(" ");
                     }
                 } else {
@@ -42008,7 +42016,7 @@ public class ChatActivity extends BaseFragment implements
                 final CharSequence text = chatActivityEnterView.getFieldText();
                 if (text != null) {
                     sb = new SpannableStringBuilder(text);
-                    if (text.charAt(text.length() - 1) != ' ') {
+                    if (text.length() > 0 && text.charAt(text.length() - 1) != ' ') {
                         sb.append(" ");
                     }
                 } else {
@@ -42033,6 +42041,14 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, int postId, float touchX, float touchY) {
+            if (chat != null && !actionBar.isActionModeShowed() && !isReport()) {
+                int action = getMessagesController().getMainSettings().getInt("yumigram_avatar_long_press", 0);
+                if (action == 1) { openProfile(chat); return true; }
+                if (action == 2) { openChat(cell, chat, 0, false); return true; }
+                if (action == 3 && currentChat != null && chatActivityEnterView != null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE) && (bottomOverlay == null || bottomOverlay.getVisibility() != View.VISIBLE) && !TextUtils.isEmpty(ChatObject.getPublicUsername(chat))) { appendMention(chat); return true; }
+                if (action == 4 && currentChat != null && (threadMessageId == 0 || isTopic) && (!ChatObject.isChannel(currentChat) || currentChat.megagroup)) { openSearchWithChat(chat); return true; }
+                if (action == 5) return true;
+            }
             if (isAvatarPreviewerEnabled()) {
                 final boolean enableMention = !TextUtils.isEmpty(ChatObject.getPublicUsername(chat)) && currentChat != null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE) && (bottomOverlay == null || bottomOverlay.getVisibility() != View.VISIBLE);
                 final boolean enableSearchMessages = currentChat != null && (threadMessageId == 0 || isTopic) && (!ChatObject.isChannel(currentChat) || currentChat.megagroup);

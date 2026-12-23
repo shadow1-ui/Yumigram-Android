@@ -14348,7 +14348,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 YumigramDeletedArchive.deleteForUser(yumigramOldUserId));
         }
         mainPreferences.edit().remove("yumigram_ghost_mode").remove("yumigram_archive_deleted")
-            .remove("yumigram_editor_size").remove("yumigram_double_tap").remove("yumigram_exact_views")
+            .remove("yumigram_editor_size").remove("yumigram_double_tap").remove("yumigram_avatar_long_press").remove("yumigram_exact_views")
             .remove("yumigram_hide_attach_camera").remove("yumigram_round_back_camera")
             .remove("yumigram_no_sent_previews").remove("yumigram_confirm_sticker")
             .remove("yumigram_confirm_gif").remove("yumigram_copy_sender")
