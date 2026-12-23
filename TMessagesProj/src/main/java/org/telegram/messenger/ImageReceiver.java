@@ -424,7 +424,19 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         setForUserOrChat(object, avatarDrawable, parentObject, false, 0, false);
     }
 
+    private boolean setYumigramNotificationsAvatar(Object object) {
+        if (ignoreImageSet || !(object instanceof TLRPC.User) || ((TLRPC.User) object).id != 777000) {
+            return false;
+        }
+        setUseRoundForThumbDrawable(true);
+        setImageBitmap(ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.yumi_notifications_avatar));
+        return true;
+    }
+
     public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object parentObject, boolean animationEnabled, int vectorType, boolean big) {
+        if (setYumigramNotificationsAvatar(object)) {
+            return;
+        }
         if (parentObject == null) {
             parentObject = object;
         }
@@ -570,6 +582,10 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     public void setImage(ImageLocation mediaLocation, String mediaFilter, ImageLocation imageLocation, String imageFilter, ImageLocation thumbLocation, String thumbFilter, Drawable thumb, long size, String ext, Object parentObject, int cacheType) {
+        // Only replace profile/avatar requests, never message media from this user.
+        if (thumb instanceof AvatarDrawable && setYumigramNotificationsAvatar(parentObject)) {
+            return;
+        }
         if (allowLoadingOnAttachedOnly && !attachedToWindow) {
             if (setImageBackup == null) {
                 setImageBackup = new SetImageBackup();
