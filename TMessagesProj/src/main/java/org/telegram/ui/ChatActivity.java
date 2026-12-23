@@ -32747,6 +32747,16 @@ public class ChatActivity extends BaseFragment implements
                 icons.add(R.drawable.msg_calendar2);
             }
 
+            if (!suggestEdit && !message.isSponsored()) {
+                for (int i = options.size() - 1; i >= 0; i--) {
+                    String key = YumigramMessageMenuActivity.keyForOption(options.get(i));
+                    if (key != null && !getMessagesController().getMainSettings().getBoolean(key, true)) {
+                        options.remove(i);
+                        items.remove(i);
+                        icons.remove(i);
+                    }
+                }
+            }
             if (options.isEmpty() && optionsView == null) {
                 return false;
             }
@@ -32767,7 +32777,7 @@ public class ChatActivity extends BaseFragment implements
             final boolean isEphemeral = message != null && message.isEphemeral();
             final boolean isReactionsViewAvailable = !isEphemeral && !suggestEdit && !isSecretChat() && !isInScheduleMode() && currentUser == null && primaryMessage.hasReactions() && (!ChatObject.isChannel(currentChat) || currentChat.megagroup) && !ChatObject.isMonoForum(currentChat) && !availableReacts.isEmpty() && primaryMessage.messageOwner.reactions.can_see_list && !primaryMessage.isSecretMedia();
             final boolean isReactionsAvailable;
-            if (suggestEdit || isEphemeral) {
+            if (suggestEdit || isEphemeral || !getMessagesController().getMainSettings().getBoolean("yumigram_reactions_menu", true)) {
                 isReactionsAvailable = false;
             } else if (message.isForwardedChannelPost()) {
                 TLRPC.ChatFull chatInfo = getMessagesController().getChatFull(-message.getFromChatId());
@@ -33578,6 +33588,7 @@ public class ChatActivity extends BaseFragment implements
                     }
 
                     ActionBarMenuSubItem cell = new ActionBarMenuSubItem(getParentActivity(), a == 0, a == N - 1, themeDelegate);
+                    if (getMessagesController().getMainSettings().getBoolean("yumigram_compact_menu", false)) cell.setItemHeight(44);
                     cell.setMinimumWidth(AndroidUtilities.dp(200));
                     cell.setTextAndIcon(items.get(a), icons.get(a));
 
@@ -34654,6 +34665,7 @@ public class ChatActivity extends BaseFragment implements
         }
 
         ReactionsEffectOverlay.removeCurrent(false);
+        final boolean yumigramReactionEffects = getMessagesController().getMainSettings().getBoolean("yumigram_reaction_effects", true);
         final int currentChosenReactions = primaryMessage.getChoosenReactions().size();
         final boolean added = primaryMessage.selectReaction(visibleReaction, bigEmoji, fromDoubleTap);
         int messageIdForCell = primaryMessage.getId();
@@ -34670,7 +34682,7 @@ public class ChatActivity extends BaseFragment implements
         if (added) {
             cell = findMessageCell(finalMessageIdForCell, true);
             showMultipleReactionsPromo(cell, visibleReaction, currentChosenReactions);
-            if (!fromDoubleTap) {
+            if (!fromDoubleTap && yumigramReactionEffects) {
                 ReactionsEffectOverlay.show(ChatActivity.this, reactionsLayout, cell, fromView, x, y, visibleReaction, currentAccount, reactionsLayout != null ? (bigEmoji ? ReactionsEffectOverlay.LONG_ANIMATION : ReactionsEffectOverlay.ONLY_MOVE_ANIMATION) : ReactionsEffectOverlay.SHORT_ANIMATION);
             }
         }
@@ -34691,7 +34703,7 @@ public class ChatActivity extends BaseFragment implements
                         doOnIdle(() -> {
                             AndroidUtilities.runOnUIThread(() -> {
                                 BaseCell cell = findMessageCell(finalMessageIdForCell, true);
-                                if (added) {
+                                if (added && yumigramReactionEffects) {
                                     ReactionsEffectOverlay.show(ChatActivity.this, reactionsLayout, cell, null, x, y, visibleReaction, currentAccount, ReactionsEffectOverlay.SHORT_ANIMATION);
                                     ReactionsEffectOverlay.startAnimation();
                                 }

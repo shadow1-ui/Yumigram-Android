@@ -14354,7 +14354,11 @@ public class MessagesController extends BaseController implements NotificationCe
             .remove("yumigram_confirm_gif").remove("yumigram_copy_sender")
             .remove("yumigram_exact_subscribers").remove("yumigram_swipe_reply")
             .remove("yumigram_swipe_voice").remove("yumigram_swipe_vibration")
-            .remove("yumigram_edit_pencil").remove("yumigram_next_channel").remove("yumigram_hide_displayed_previews").apply();
+            .remove("yumigram_edit_pencil").remove("yumigram_next_channel").remove("yumigram_hide_displayed_previews")
+            .remove("yumigram_reactions_menu").remove("yumigram_reaction_effects").remove("yumigram_compact_menu")
+            .remove("yumigram_menu_copy").remove("yumigram_menu_copy_link").remove("yumigram_menu_forward")
+            .remove("yumigram_menu_reply").remove("yumigram_menu_translate").remove("yumigram_menu_report")
+            .remove("yumigram_menu_delete").apply();
         if (type == 1) {
             GramWalletStorage.wipeForUser(ApplicationLoader.applicationContext, currentAccount, getUserConfig().getClientUserId());
             unregistedPush();

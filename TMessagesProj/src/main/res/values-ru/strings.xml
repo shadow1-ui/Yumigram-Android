@@ -325,4 +325,11 @@
     <string name="YumiDoubleTapForward">Переслать текст (выбрать получателя)</string>
     <string name="YumiHideDisplayedPreviews">Скрывать предпросмотр ссылок в чатах</string>
     <string name="YumiHideDisplayedPreviewsInfo">Скрывает обычные карточки сайтов только в этом приложении. Ссылки и сообщения не меняются. Переоткройте чат.</string>
+    <string name="YumiMenuHeader">Меню сообщения</string>
+    <string name="YumiMenuOptions">Пункты меню сообщения</string>
+    <string name="YumiMenuOptionsInfo">Выберите видимые стандартные действия. Ограничения Telegram сохраняются; остальные пункты остаются доступными.</string>
+    <string name="YumiMenuTranslate">Перевести</string>
+    <string name="YumiReactionsMenu">Показывать реакции в меню</string>
+    <string name="YumiReactionEffects">Эффекты реакций</string>
+    <string name="YumiCompactMenu">Компактное меню сообщения</string>
 </resources>

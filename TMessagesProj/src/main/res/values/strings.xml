@@ -12237,4 +12237,11 @@
     <string name="YumiDoubleTapForward">Forward text (choose recipient)</string>
     <string name="YumiHideDisplayedPreviews">Hide link previews in chats</string>
     <string name="YumiHideDisplayedPreviewsInfo">Hides ordinary webpage cards in this client; links and messages remain unchanged. Reopen the chat to refresh.</string>
+    <string name="YumiMenuHeader">Message menu</string>
+    <string name="YumiMenuOptions">Message menu options</string>
+    <string name="YumiMenuOptionsInfo">Choose which standard actions to show. Telegram permissions still apply; other actions remain available.</string>
+    <string name="YumiMenuTranslate">Translate</string>
+    <string name="YumiReactionsMenu">Show reactions in message menu</string>
+    <string name="YumiReactionEffects">Reaction visual effects</string>
+    <string name="YumiCompactMenu">Compact message menu</string>
 </resources>
