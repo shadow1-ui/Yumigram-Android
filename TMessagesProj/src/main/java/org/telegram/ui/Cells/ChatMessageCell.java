@@ -273,6 +273,8 @@ import me.vkryl.core.BitwiseUtils;
 public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate, ImageReceiver.ImageReceiverDelegate,
         DownloadController.FileDownloadProgressListener, TextSelectionHelper.SelectableView,
         NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target, IMessageCell, ItemOptions.ScrimView {
+    private final Paint yumigramDeletedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
     private final static int TIME_APPEAR_MS = 200;
     private final static int UPLOADING_ALLOWABLE_ERROR = 1024 * 1024;
     private final static int STICKER_STATUS_OFFSET = 6;
@@ -15779,6 +15781,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
         }
         timeTextWidth = timeWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(currentTimeString, 0, currentTimeString == null ? 0 : currentTimeString.length()));
+        if (currentMessageObject.yumigramDeleted && !currentMessageObject.isOutOwner()) timeWidth += dp(14);
         if (currentMessageObject.scheduled && currentMessageObject.messageOwner.date == 0x7FFFFFFE || currentMessageObject.notime) {
             timeWidth -= dp(8);
         }
@@ -17568,6 +17571,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
 
         final int restore = canvas.getSaveCount();
+        if (currentMessageObject.yumigramDeleted) {
+            canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), getMeasuredHeight(), 178);
+        }
         int restoreToSponosoredAlpha = -1;
         if (sponosoredAlpha != 255) {
             restoreToSponosoredAlpha = canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), getMeasuredHeight(), sponosoredAlpha);
@@ -22114,6 +22120,20 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 ((View) getParent()).invalidate();
             }
         }
+        if (currentMessageObject.yumigramDeleted) {
+            // Small trash mark after the timestamp; outgoing checks are suppressed below.
+            float ix = drawTimeX + timeLayout.getLineWidth(0) + dp(3);
+            float iy = drawTimeY + dp(1.5f);
+            Paint p = yumigramDeletedPaint;
+            p.setColor(0xFFD6A4B9);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(dp(1.2f));
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setAlpha((int) (220 * alpha));
+            canvas.drawLine(ix, iy + dp(2), ix + dp(7), iy + dp(2), p);
+            canvas.drawLine(ix + dp(2), iy, ix + dp(5), iy, p);
+            canvas.drawRoundRect(ix + dp(1), iy + dp(3), ix + dp(6), iy + dp(9), dp(1), dp(1), p);
+        }
         canvas.restore();
 
         if (unlockLayout != null) {
@@ -22565,6 +22585,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private void drawStatusDrawable(Canvas canvas, boolean drawCheck1, boolean drawCheck2, boolean drawClock, boolean drawError, float alpha, boolean bigRadius, float timeYOffset, float layoutHeight, float progress, boolean moveCheck, boolean drawSelectionBackground) {
+        if (currentMessageObject != null && currentMessageObject.yumigramDeleted) return;
         final boolean useScale = progress != 1f && !moveCheck;
         float scale = 0.5f + 0.5f * progress;
         if (useScale) {

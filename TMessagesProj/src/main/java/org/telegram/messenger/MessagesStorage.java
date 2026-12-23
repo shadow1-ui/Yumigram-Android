@@ -16267,7 +16267,7 @@ public class MessagesStorage extends BaseController {
     // Called on storageQueue immediately before a server deletion. Telegram's own
     // deletion and synchronization always continue even if the local copy fails.
     public void archiveYumigramDeletedMessages(long dialogId, ArrayList<Integer> messages) {
-        if (messages.isEmpty() || !getUserConfig().isClientActivated() || !getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", false)) return;
+        if (messages.isEmpty() || !getUserConfig().isClientActivated() || !getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", true)) return;
         SQLiteCursor cursor = null;
         try {
             String where = dialogId == 0 ? "m.is_channel = 0" : "m.uid = " + dialogId;
@@ -16304,6 +16304,11 @@ public class MessagesStorage extends BaseController {
             if (!entries.isEmpty()) {
                 YumigramDeletedArchive archive = new YumigramDeletedArchive(selfId);
                 try { archive.addAll(entries); } finally { archive.close(); }
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (getUserConfig().getClientUserId() == selfId) {
+                        getNotificationCenter().postNotificationName(NotificationCenter.yumigramDeletedCached, entries);
+                    }
+                });
             }
         } catch (Exception e) {
             FileLog.e(e);

@@ -56,8 +56,7 @@ public class YumigramSettingsActivity extends UniversalFragment {
         }
         if (page == Page.DELETED) {
         items.add(UItem.asHeader(getString(R.string.YumiDeletedHeader)));
-        items.add(UItem.asCheck(ARCHIVE, getString(R.string.YumiDeletedToggle)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", false)));
-        items.add(UItem.asButton(OPEN_ARCHIVE, getString(R.string.YumiDeletedOpen)));
+        items.add(UItem.asCheck(ARCHIVE, getString(R.string.YumiDeletedToggle)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", true)));
         items.add(UItem.asShadow(getString(R.string.YumiDeletedInfo)));
         return;
         }
@@ -111,11 +110,9 @@ public class YumigramSettingsActivity extends UniversalFragment {
             getMessagesController().setYumigramGhostMode(!getMessagesController().isYumigramGhostMode());
             listView.adapter.update(true);
         } else if (item.id == ARCHIVE) {
-            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", false);
+            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", true);
             getMessagesController().getMainSettings().edit().putBoolean("yumigram_archive_deleted", !enabled).apply();
             listView.adapter.update(true);
-        } else if (item.id == OPEN_ARCHIVE) {
-            presentFragment(new YumigramDeletedActivity());
         } else if (item.id == MENU_OPTIONS) {
             presentFragment(new YumigramMessageMenuActivity());
         } else if (item.id == PERFORMANCE) {

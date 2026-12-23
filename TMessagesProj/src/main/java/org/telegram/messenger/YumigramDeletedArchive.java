@@ -64,5 +64,19 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
         }
         return result;
     }
+    /** Indexed, bounded lookup for the portion of a chat currently on screen. */
+    public ArrayList<Entry> loadDialog(long dialogId, int minId, int maxId) {
+        ArrayList<Entry> result = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT uid,mid,sender,date,body FROM deleted WHERE uid=? AND mid>=? AND mid<=? ORDER BY mid DESC LIMIT 250",
+                new String[] {String.valueOf(dialogId), String.valueOf(minId), String.valueOf(maxId)})) {
+            while (c.moveToNext()) {
+                Entry e = new Entry();
+                e.dialogId = c.getLong(0); e.messageId = c.getInt(1); e.senderId = c.getLong(2);
+                e.date = c.getInt(3); e.text = c.getString(4); result.add(e);
+            }
+        }
+        return result;
+    }
     public void clear() { getWritableDatabase().delete("deleted", null, null); }
 }

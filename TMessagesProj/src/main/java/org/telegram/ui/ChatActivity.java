@@ -1970,6 +1970,8 @@ public class ChatActivity extends BaseFragment implements
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
+            if (view instanceof ChatMessageCell && ((ChatMessageCell) view).getPrimaryMessageObject() != null
+                    && ((ChatMessageCell) view).getPrimaryMessageObject().yumigramDeleted) return false;
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 8) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
                 return canYumigramForwardText(((ChatMessageCell) view).getPrimaryMessageObject());
@@ -3100,6 +3102,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.didLoadSendAsPeers)
             .add(NotificationCenter.closeChatActivity)
             .add(NotificationCenter.messagesDeleted)
+            .add(NotificationCenter.yumigramDeletedCached)
             .add(NotificationCenter.historyCleared)
             .add(NotificationCenter.messageReceivedByServer)
             .add(NotificationCenter.messageReceivedByAck)
@@ -5315,6 +5318,7 @@ public class ChatActivity extends BaseFragment implements
                         MessageObject message = getSlidingMessageObject();
                         boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);
                         if (
+                            message.yumigramDeleted ||
                             chatMode != 0 && chatMode != MODE_QUICK_REPLIES && chatMode != MODE_SUGGESTIONS && (chatMode != MODE_SAVED || threadMessageId != getUserConfig().getClientUserId()) ||
                             threadMessageObjects != null && threadMessageObjects.contains(message) ||
                             getMessageType(message) == 1 && (message.getDialogId() == mergeDialogId || message.needDrawBluredPreview()) ||
@@ -23290,10 +23294,13 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
         }
+        if (did == dialog_id) loadYumigramDeletedForVisibleHistory();
     }
 
     private void didReceivedNotification2(int id, int account, final Object... args) {
-        if (id == NotificationCenter.invalidateMotionBackground) {
+        if (id == NotificationCenter.yumigramDeletedCached) {
+            insertYumigramDeleted((ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry>) args[0]);
+        } else if (id == NotificationCenter.invalidateMotionBackground) {
             if (chatListView != null) {
                 chatListView.invalidateViews();
             }
@@ -27913,6 +27920,123 @@ public class ChatActivity extends BaseFragment implements
         return sponsoredMessagesCount;
     }
 
+    private boolean canShowYumigramDeleted() {
+        return chatMode == MODE_DEFAULT && threadMessageId == 0 && !isSecretChat()
+            && dialog_id != getUserConfig().getClientUserId()
+            && getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", true);
+    }
+
+    // Storage runs off the UI thread. Limit to the already loaded history window,
+    // so local copies do not alter Telegram's server pagination or unread state.
+    private void loadYumigramDeletedForVisibleHistory() {
+        if (!canShowYumigramDeleted() || isFinishing()) return;
+        int min = Integer.MAX_VALUE, max = 0;
+        for (MessageObject message : messages) {
+            if (!message.isDateObject && message.messageOwner != null && message.getId() > 0 && !message.yumigramDeleted) {
+                min = Math.min(min, message.getId());
+                max = Math.max(max, message.getId());
+            }
+        }
+        if (max == 0) { min = 0; max = Integer.MAX_VALUE; }
+        else {
+            if (endReached[0]) min = 0;
+            if (forwardEndReached[0]) max = Integer.MAX_VALUE;
+        }
+        final int lower = min, upper = max;
+        final long selfId = getUserConfig().getClientUserId(), did = dialog_id;
+        if (selfId == 0) return;
+        getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry> entries = new ArrayList<>();
+            try {
+                org.telegram.messenger.YumigramDeletedArchive store = new org.telegram.messenger.YumigramDeletedArchive(selfId);
+                try { entries = store.loadDialog(did, lower, upper); } finally { store.close(); }
+            } catch (Exception e) { FileLog.e(e); }
+            final ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry> result = entries;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (!isFinishing() && getUserConfig().getClientUserId() == selfId && dialog_id == did) insertYumigramDeleted(result);
+            });
+        });
+    }
+
+    private void insertYumigramDeleted(ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry> entries) {
+        if (!canShowYumigramDeleted() || entries == null || chatAdapter == null || chatAdapter.isFiltered) return;
+        boolean changed = false;
+        for (org.telegram.messenger.YumigramDeletedArchive.Entry entry : entries) {
+            if (entry.dialogId != dialog_id || entry.messageId <= 0 || TextUtils.isEmpty(entry.text)) continue;
+            MessageObject old = messagesDict[0].get(entry.messageId);
+            if (old != null && old.yumigramDeleted) continue;
+            int min = Integer.MAX_VALUE, max = 0;
+            for (MessageObject m : messages) {
+                if (!m.isDateObject && m.messageOwner != null && m.getId() > 0) {
+                    min = Math.min(min, m.getId()); max = Math.max(max, m.getId());
+                }
+            }
+            if (max > 0 && ((entry.messageId < min && !endReached[0]) || (entry.messageId > max && !forwardEndReached[0]))) continue;
+
+            TLRPC.TL_message raw = new TLRPC.TL_message();
+            raw.id = entry.messageId; raw.dialog_id = dialog_id; raw.date = entry.date; raw.message = entry.text;
+            raw.peer_id = getMessagesController().getPeer(dialog_id);
+            raw.from_id = getMessagesController().getPeer(entry.senderId);
+            raw.flags |= TLRPC.MESSAGE_FLAG_HAS_FROM_ID;
+            raw.out = entry.senderId == getUserConfig().getClientUserId();
+            raw.unread = false;
+            MessageObject copy = new MessageObject(currentAccount, raw, true, false);
+            copy.yumigramDeleted = true;
+            copy.stableId = old == null ? lastStableId++ : old.stableId;
+            if (old != null) {
+                int oldPosition = messages.indexOf(old);
+                if (oldPosition < 0) continue;
+                messages.set(oldPosition, copy);
+                ArrayList<MessageObject> existingDay = messagesByDays.get(old.dateKey);
+                if (existingDay != null) {
+                    int dayPosition = existingDay.indexOf(old);
+                    if (dayPosition >= 0) existingDay.set(dayPosition, copy);
+                }
+                messagesDict[0].put(copy.getId(), copy);
+                changed = true;
+                continue;
+            }
+            int position = messages.size();
+            for (int i = 0; i < messages.size(); i++) {
+                MessageObject other = messages.get(i);
+                if (!other.isDateObject && other.messageOwner != null && other.getId() > 0 && other.getId() < copy.getId()) {
+                    position = i; break;
+                }
+            }
+            ArrayList<MessageObject> day = messagesByDays.get(copy.dateKey);
+            if (day != null) {
+                // A day's date separator follows its messages in the reversed list.
+                for (int i = 0; i < position; i++) {
+                    MessageObject candidate = messages.get(i);
+                    if (candidate.isDateObject && TextUtils.equals(candidate.dateKey, copy.dateKey)) {
+                        position = i; break;
+                    }
+                }
+            }
+            if (day == null) {
+                day = new ArrayList<>();
+                messagesByDays.put(copy.dateKey, day);
+                messagesByDaysSorted.put(copy.dateKeyInt, day);
+                TLRPC.TL_message date = new TLRPC.TL_message();
+                date.message = LocaleController.formatDateChat(copy.messageOwner.date);
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTimeInMillis(((long) copy.messageOwner.date) * 1000);
+                calendar.set(Calendar.HOUR_OF_DAY, 0); calendar.set(Calendar.MINUTE, 0);
+                calendar.set(Calendar.SECOND, 0); calendar.set(Calendar.MILLISECOND, 0);
+                date.date = (int) (calendar.getTimeInMillis() / 1000);
+                MessageObject dateObject = new MessageObject(currentAccount, date, false, false);
+                dateObject.type = MessageObject.TYPE_DATE; dateObject.contentType = 1; dateObject.isDateObject = true;
+                dateObject.stableId = getStableIdForDateObject(copy.dateKeyInt);
+                messages.add(position, dateObject);
+            }
+            day.add(copy);
+            messages.add(position, copy);
+            messagesDict[0].put(copy.getId(), copy);
+            changed = true;
+        }
+        if (changed) chatAdapter.notifyDataSetChanged(true);
+    }
+
     private void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {
         processDeletedMessages(markAsDeletedMessages, channelId, sent, true);
     }
@@ -27931,6 +28055,16 @@ public class ChatActivity extends BaseFragment implements
             }
         } else if (channelId != 0) {
             return;
+        }
+        // A copy is only marked after the local archive confirms that the
+        // original passed its protection and expiry checks.
+        if (loadIndex == 0 && chatMode == MODE_DEFAULT && threadMessageId == 0) {
+            ArrayList<Integer> ordinaryDeletes = new ArrayList<>(markAsDeletedMessages.size());
+            for (Integer mid : markAsDeletedMessages) {
+                MessageObject local = messagesDict[0].get(mid);
+                if (local == null || !local.yumigramDeleted) ordinaryDeletes.add(mid);
+            }
+            markAsDeletedMessages = ordinaryDeletes;
         }
         if (replyingMessageObject != null && markAsDeletedMessages.contains(replyingMessageObject.getId())) {
             replyingMessageObject = null;
@@ -32505,7 +32639,7 @@ public class ChatActivity extends BaseFragment implements
             primaryMessage = null;
             message = null;
         }
-        if (message == null) {
+        if (message == null || message.yumigramDeleted) {
             return false;
         }
         if (!single && TlUtils.isInstance(message.messageOwner.action,

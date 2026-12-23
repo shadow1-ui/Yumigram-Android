@@ -14,6 +14,28 @@ class AlgorithmChecks(unittest.TestCase):
             self.assertEqual([row[0] for row in db.execute('SELECT mid FROM deleted ORDER BY rowid')], list(range(max(0, i-4), i+1)))
         db.close()
 
+    def test_deleted_lookup_is_dialog_scoped_and_bounded(self):
+        db = sqlite3.connect(':memory:')
+        db.execute('CREATE TABLE deleted(uid INTEGER,mid INTEGER,body TEXT,PRIMARY KEY(uid,mid))')
+        db.executemany('INSERT INTO deleted VALUES(?,?,?)', [(1, i, 'a') for i in range(1, 601)] + [(2, 300, 'b')])
+        rows = db.execute('SELECT uid,mid FROM deleted WHERE uid=? AND mid>=? AND mid<=? ORDER BY mid DESC LIMIT 250', (1, 100, 400)).fetchall()
+        self.assertEqual(len(rows), 250)
+        self.assertEqual(rows[0], (1, 400))
+        self.assertEqual(rows[-1], (1, 151))
+        self.assertTrue(all(uid == 1 for uid, _ in rows))
+        db.close()
+
+    def test_deleted_notification_order_is_idempotent(self):
+        # Either the Telegram deletion or persistence callback can reach the UI first.
+        for sequence in [('delete', 'saved'), ('saved', 'delete'), ('saved', 'saved', 'delete')]:
+            visible = {10: 'ordinary'}
+            for event in sequence:
+                if event == 'saved':
+                    visible[10] = 'local'
+                elif visible.get(10) != 'local':
+                    visible.pop(10, None)
+            self.assertEqual(visible, {10: 'local'})
+
     def test_dialog_filter_preserves_order(self):
         rng = random.Random(173)
         for _ in range(3000):
