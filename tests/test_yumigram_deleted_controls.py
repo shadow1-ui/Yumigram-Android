@@ -74,6 +74,16 @@ class DeletedPrivacyRegressionChecks(unittest.TestCase):
         self.assertIn('chat == null || chat.noforwards', allowed)
         self.assertIn('full != null && !getMessagesController().isUserNoForwards(full)', allowed)
 
+    def test_media_copy_rejects_unstable_sources_and_unreadable_quota(self):
+        store = (JAVA / 'messenger/YumigramDeletedArchive.java').read_text()
+        copy = store.split('public static String copyCachedMedia(', 1)[1].split('private final long userId;', 1)[0]
+        self.assertIn('if (existing == null) return null;', copy)
+        self.assertIn('if (used + expectedBytes > 1024L * 1024 * 1024) return null;', copy)
+        self.assertIn('if (copied > expectedBytes) return null;', copy)
+        self.assertIn('copied != expectedBytes || source.length() != expectedBytes || source.lastModified() != expectedModified', copy)
+        self.assertLess(copy.index('copied != expectedBytes'), copy.index('temp.renameTo(target)'))
+        self.assertIn('finally { temp.delete(); }', copy)
+
     def test_missing_media_is_not_requested_and_caption_fallback_is_plain_text(self):
         storage = (JAVA / 'messenger/MessagesStorage.java').read_text()
         archive = storage.split('public void archiveYumigramDeletedMessages(', 1)[1].split('private boolean isYumigramArchiveAllowed(', 1)[0]

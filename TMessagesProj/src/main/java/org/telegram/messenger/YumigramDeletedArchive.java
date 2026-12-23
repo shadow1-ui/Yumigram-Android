@@ -42,7 +42,10 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
     }
     /** Copy only already-downloaded, eligible media; never request remote media. */
     public static String copyCachedMedia(long userId, long did, int mid, File source) throws IOException {
-        if (source == null || !source.isFile() || source.length() <= 0 || source.length() > 64L * 1024 * 1024) return null;
+        if (source == null || !source.isFile()) return null;
+        final long expectedBytes = source.length();
+        final long expectedModified = source.lastModified();
+        if (expectedBytes <= 0 || expectedBytes > 64L * 1024 * 1024) return null;
         File dir = mediaDirectory(userId);
         if (!dir.isDirectory() && !dir.mkdirs()) return null;
         String sourceName = source.getName();
@@ -55,14 +58,24 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
         if (target.isFile()) return name;
         long used = 0;
         File[] existing = dir.listFiles();
-        if (existing != null) for (File file : existing) used += file.length();
-        if (used + source.length() > 1024L * 1024 * 1024) return null;
+        // If the directory cannot be enumerated, do not silently bypass the quota.
+        if (existing == null) return null;
+        for (File file : existing) used += file.length();
+        if (used + expectedBytes > 1024L * 1024 * 1024) return null;
         File temp = new File(dir, name + ".tmp");
         try {
             try (FileInputStream in = new FileInputStream(source); FileOutputStream out = new FileOutputStream(temp)) {
                 byte[] buffer = new byte[65536];
                 int read;
-                while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                long copied = 0;
+                while ((read = in.read(buffer)) != -1) {
+                    copied += read;
+                    if (copied > expectedBytes) return null;
+                    out.write(buffer, 0, read);
+                }
+                // Reject incomplete or concurrently changed files; never retain a
+                // growing download as if it were a complete cached attachment.
+                if (copied != expectedBytes || source.length() != expectedBytes || source.lastModified() != expectedModified) return null;
             }
             if (!temp.renameTo(target)) return null;
             return name;
