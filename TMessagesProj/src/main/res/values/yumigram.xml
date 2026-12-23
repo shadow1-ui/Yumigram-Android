@@ -53,4 +53,6 @@
     <string name="YumiBackupSaved">Settings saved.</string>
     <string name="YumiBackupRestored">Settings restored. Reopen chats to apply them.</string>
     <string name="YumiBackupError">Could not read or save these settings.</string>
+    <string name="YumiKeepStickerTabs">Keep sticker navigation visible</string>
+    <string name="YumiKeepStickerTabsInfo">Keep the bottom tab bar visible while scrolling stickers. Search can still hide it. Reopen the emoji panel to apply.</string>
 </resources>

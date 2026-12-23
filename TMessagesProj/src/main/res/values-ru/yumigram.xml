@@ -52,4 +52,6 @@
     <string name="YumiBackupSaved">Настройки сохранены.</string>
     <string name="YumiBackupRestored">Настройки восстановлены. Переоткройте чаты, чтобы применить их.</string>
     <string name="YumiBackupError">Не удалось прочитать или сохранить настройки.</string>
+    <string name="YumiKeepStickerTabs">Не скрывать панель вкладок стикеров</string>
+    <string name="YumiKeepStickerTabsInfo">Не скрывать нижнюю панель вкладок при прокрутке стикеров. Во время поиска она может скрываться. Переоткройте панель эмодзи.</string>
 </resources>

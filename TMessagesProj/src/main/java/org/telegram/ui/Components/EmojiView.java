@@ -1203,7 +1203,12 @@ public class EmojiView extends FrameLayout implements
             checkTabsY(type, dy);
             checkSearchFieldScroll();
             if (!smoothScrolling) {
-                checkBottomTabScroll(dy);
+                if (type == Type.STICKERS && MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_keep_sticker_tabs", false)) {
+                    // Search still takes precedence inside showBottomTab().
+                    showBottomTab(true, true);
+                } else {
+                    checkBottomTabScroll(dy);
+                }
             }
         }
 
