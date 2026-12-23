@@ -12179,7 +12179,7 @@
     <string name="YumiSettingsSubtitle">Ghost mode</string>
     <string name="YumiGhostHeader">Ghost mode</string>
     <string name="YumiGhostToggle">Private message reading</string>
-    <string name="YumiGhostInfo">Reduces online status updates and suppresses read receipts and typing indicators for regular chats on this device. It does not guarantee invisibility: sending messages, another session, or Telegram may reveal activity. Secret chats and disappearing media keep their original behavior. Stories are not hidden.</string>
+    <string name="YumiGhostInfo">Reduces online status updates and suppresses read receipts and typing indicators for regular chats on this device. It does not guarantee invisibility: sending messages, another session, or Telegram may reveal activity. Secret chats and disappearing media keep their original behavior. Story privacy uses Telegram’s separate Premium stealth mode.</string>
     <string name="YumiUserId">User ID</string>
     <string name="YumiIdCopied">ID copied</string>
     <string name="YumiCopyIdLink">Copy profile link</string>
@@ -12187,7 +12187,7 @@
     <string name="YumiDeletedHeader">Deleted messages</string>
     <string name="YumiDeletedToggle">Keep deleted text locally</string>
     <string name="YumiDeletedOpen">Deleted text archive</string>
-    <string name="YumiDeletedInfo">Only text already cached on this device is kept when a server deletion arrives. Media, secret chats, protected content and disappearing messages are excluded. Copies are stored on this device, not restored to Telegram.</string>
+    <string name="YumiDeletedInfo">Only text already cached on this device is kept when a server deletion arrives. Media, secret chats, messages marked as protected and disappearing messages are excluded. Copies are stored on this device, not restored to Telegram.</string>
     <string name="YumiDeletedArchiveInfo">Showing up to 500 recent locally saved texts. Tap an item to read or copy it. The archive keeps up to 5,000 texts.</string>
     <string name="YumiDeletedEmpty">No saved deleted texts yet.</string>
     <string name="YumiDeletedClear">Clear deleted text archive</string>
@@ -12195,4 +12195,11 @@
     <string name="YumiMessagesHeader">Messages</string>
     <string name="YumiEditorSize">Message editor font size</string>
     <string name="YumiEditorSizeInfo">Applied when a chat is opened again.</string>
+    <string name="YumiHideCamera">Hide camera in attachment panel</string>
+    <string name="YumiRoundBack">Start video messages with rear camera</string>
+    <string name="YumiMediaSettingsInfo">Camera options apply when the attachment panel or recording is opened again.</string>
+    <string name="YumiDoubleTap">Double-tap action</string>
+    <string name="YumiDoubleTapReaction">Reaction</string>
+    <string name="YumiDoubleTapCopy">Copy text</string>
+    <string name="YumiExactViews">Show exact view counts</string>
 </resources>

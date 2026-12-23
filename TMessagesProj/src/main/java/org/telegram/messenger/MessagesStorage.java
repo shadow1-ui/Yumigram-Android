@@ -16271,7 +16271,7 @@ public class MessagesStorage extends BaseController {
         SQLiteCursor cursor = null;
         try {
             String where = dialogId == 0 ? "m.is_channel = 0" : "m.uid = " + dialogId;
-            cursor = database.queryFinalized("SELECT m.uid, m.mid, m.data FROM messages_v2 m JOIN dialogs d ON d.did = m.uid WHERE " + where + " AND COALESCE(d.ttl_period,0) = 0 AND m.mid IN (" + TextUtils.join(",", messages) + ")");
+            cursor = database.queryFinalized("SELECT m.uid, m.mid, m.data FROM messages_v2 m JOIN dialogs d ON d.did = m.uid WHERE " + where + " AND COALESCE(d.ttl_period,0) = 0 AND COALESCE(m.ttl,0) = 0 AND m.mid IN (" + TextUtils.join(",", messages) + ")");
             ArrayList<YumigramDeletedArchive.Entry> entries = new ArrayList<>();
             long selfId = getUserConfig().getClientUserId();
             while (cursor.next()) {

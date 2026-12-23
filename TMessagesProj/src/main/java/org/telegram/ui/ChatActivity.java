@@ -1970,6 +1970,13 @@ public class ChatActivity extends BaseFragment implements
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1) {
+                if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed()) return false;
+                MessageObject message = ((ChatMessageCell) view).getPrimaryMessageObject();
+                return message != null && message.type == MessageObject.TYPE_TEXT && !message.isEphemeralAndNotWelcome()
+                    && !message.isSending() && !message.isEditing() && !message.isSponsored()
+                    && canSaveSelectedMessage(message) && !TextUtils.isEmpty(message.messageText);
+            }
             String reactionStringSetting = getMediaDataController().getDoubleTapReaction();
             TLRPC.TL_availableReaction reaction = getMediaDataController().getReactionsMap().get(reactionStringSetting);
             if (reaction == null && (reactionStringSetting == null || !reactionStringSetting.startsWith("animated_"))) {
@@ -2007,6 +2014,15 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             } else {
+                return;
+            }
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1) {
+                if (!actionBar.isActionModeShowed() && messageObject.type == MessageObject.TYPE_TEXT && !messageObject.isEphemeralAndNotWelcome()
+                        && !messageObject.isSending() && !messageObject.isEditing() && !messageObject.isSponsored()
+                        && canSaveSelectedMessage(messageObject) && !TextUtils.isEmpty(messageObject.messageText)) {
+                    AndroidUtilities.addToClipboard(getMessageContent(messageObject, 0, false));
+                    BulletinFactory.of(ChatActivity.this).createCopyBulletin(getString(R.string.TextCopied), getResourceProvider()).show();
+                }
                 return;
             }
             if (messageObject.isSecret() || !messageObject.canSetReaction() || messageObject.isExpiredStory() || messageObject.type == MessageObject.TYPE_JOINED_CHANNEL) {

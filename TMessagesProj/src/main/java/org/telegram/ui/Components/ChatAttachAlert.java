@@ -2486,7 +2486,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         };
         selectedTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
 
-        layouts[0] = photoLayout = new ChatAttachAlertPhotoLayout(this, context, forceDarkTheme, needCamera, resourcesProvider);
+        layouts[0] = photoLayout = new ChatAttachAlertPhotoLayout(this, context, forceDarkTheme,
+                needCamera && !(parentFragment instanceof ChatActivity && MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_hide_attach_camera", false)), resourcesProvider);
         photoLayout.setTranslationX(0);
         currentAttachLayout = photoLayout;
         selectedId = 1;

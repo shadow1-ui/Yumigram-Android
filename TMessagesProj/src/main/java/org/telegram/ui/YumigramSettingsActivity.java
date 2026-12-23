@@ -11,13 +11,14 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11;
 
     @Override protected CharSequence getTitle() { return getString(R.string.YumiSettings); }
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asHeader(getString(R.string.YumiGhostHeader)));
         items.add(UItem.asCheck(GHOST, getString(R.string.YumiGhostToggle)).setChecked(getMessagesController().isYumigramGhostMode()));
+        items.add(UItem.asButton(STORY_STEALTH, getString(R.string.StealthModeButton)));
         items.add(UItem.asShadow(getString(R.string.YumiGhostInfo)));
         items.add(UItem.asHeader(getString(R.string.YumiDeletedHeader)));
         items.add(UItem.asCheck(ARCHIVE, getString(R.string.YumiDeletedToggle)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", false)));
@@ -25,7 +26,14 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YumiDeletedInfo)));
         items.add(UItem.asHeader(getString(R.string.YumiMessagesHeader)));
         items.add(UItem.asButton(EDITOR_SIZE, getString(R.string.YumiEditorSize), String.valueOf(getMessagesController().getMainSettings().getInt("yumigram_editor_size", 18))));
+        items.add(UItem.asButton(DOUBLE_TAP, getString(R.string.YumiDoubleTap), getString(getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1 ? R.string.YumiDoubleTapCopy : R.string.YumiDoubleTapReaction)));
+        items.add(UItem.asCheck(EXACT_VIEWS, getString(R.string.YumiExactViews)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_exact_views", false)));
         items.add(UItem.asShadow(getString(R.string.YumiEditorSizeInfo)));
+        items.add(UItem.asCheck(LARGE_EMOJI, getString(R.string.LargeEmoji)).setChecked(org.telegram.messenger.SharedConfig.allowBigEmoji));
+        items.add(UItem.asCheck(PAUSE_MUSIC, getString(R.string.PauseMusicOnRecord)).setChecked(org.telegram.messenger.SharedConfig.pauseMusicOnRecord));
+        items.add(UItem.asCheck(HIDE_CAMERA, getString(R.string.YumiHideCamera)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_hide_attach_camera", false)));
+        items.add(UItem.asCheck(ROUND_BACK, getString(R.string.YumiRoundBack)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_round_back_camera", false)));
+        items.add(UItem.asShadow(getString(R.string.YumiMediaSettingsInfo)));
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
@@ -38,6 +46,28 @@ public class YumigramSettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         } else if (item.id == OPEN_ARCHIVE) {
             presentFragment(new YumigramDeletedActivity());
+        } else if (item.id == LARGE_EMOJI) {
+            org.telegram.messenger.SharedConfig.toggleBigEmoji();
+            listView.adapter.update(true);
+        } else if (item.id == PAUSE_MUSIC) {
+            org.telegram.messenger.SharedConfig.togglePauseMusicOnRecord();
+            listView.adapter.update(true);
+        } else if (item.id == HIDE_CAMERA || item.id == ROUND_BACK || item.id == EXACT_VIEWS) {
+            String key = item.id == HIDE_CAMERA ? "yumigram_hide_attach_camera" : item.id == ROUND_BACK ? "yumigram_round_back_camera" : "yumigram_exact_views";
+            boolean value = getMessagesController().getMainSettings().getBoolean(key, false);
+            getMessagesController().getMainSettings().edit().putBoolean(key, !value).apply();
+            listView.adapter.update(true);
+        } else if (item.id == DOUBLE_TAP) {
+            CharSequence[] choices = {getString(R.string.YumiDoubleTapReaction), getString(R.string.YumiDoubleTapCopy)};
+            new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.YumiDoubleTap))
+                .setItems(choices, (dialog, index) -> {
+                    getMessagesController().getMainSettings().edit().putInt("yumigram_double_tap", index).apply();
+                    listView.adapter.update(true);
+                }).show();
+        } else if (item.id == STORY_STEALTH) {
+            showDialog(new org.telegram.ui.Stories.StealthModeAlert(getParentActivity(), 0,
+                org.telegram.ui.Stories.StealthModeAlert.TYPE_FROM_STORIES, getResourceProvider()));
         } else if (item.id == EDITOR_SIZE) {
             CharSequence[] choices = new CharSequence[11];
             for (int i = 0; i < choices.length; i++) choices[i] = String.valueOf(14 + i);
