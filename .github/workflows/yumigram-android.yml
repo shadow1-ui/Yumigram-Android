@@ -1,5 +1,7 @@
 name: Yumigram Android build
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       compile_only:
@@ -13,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     env:
-      COMPILE_ONLY: ${{ inputs.compile_only }}
+      COMPILE_ONLY: ${{ github.event_name == 'push' && 'true' || inputs.compile_only }}
       TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -148,7 +150,7 @@ jobs:
             ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --no-daemon --max-workers=4 -Dorg.gradle.parallel=true -Dorg.gradle.jvmargs=-Xmx10g --stacktrace
           fi
       - name: Protect personal build artifact
-        if: ${{ !inputs.compile_only }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.compile_only }}
         shell: bash
         run: |
           command -v 7z >/dev/null
@@ -157,14 +159,14 @@ jobs:
           [ "${#apks[@]}" -eq 1 ] || { echo 'Expected exactly one APK'; exit 1; }
           7z a -t7z -mhe=on "-p$ARTIFACT_PASSWORD" "$RUNNER_TEMP/Yumigram-Android.7z" "${apks[0]}" >/dev/null
       - uses: actions/upload-artifact@v4
-        if: ${{ inputs.compile_only }}
+        if: ${{ github.event_name == 'push' || inputs.compile_only }}
         with:
           name: Yumigram-Android-test-debug-not-for-use
           path: TMessagesProj_AppStandalone/build/outputs/apk/afat/debug/*.apk
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v4
-        if: ${{ !inputs.compile_only }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.compile_only }}
         with:
           name: Yumigram-Android-arm64-protected
           path: ${{ runner.temp }}/Yumigram-Android.7z
