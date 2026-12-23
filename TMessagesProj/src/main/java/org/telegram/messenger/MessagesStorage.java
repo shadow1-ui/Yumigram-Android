@@ -16273,17 +16273,17 @@ public class MessagesStorage extends BaseController {
             String where = dialogId == 0 ? "m.is_channel = 0" : "m.uid = " + dialogId;
             cursor = database.queryFinalized("SELECT m.uid, m.mid, m.data FROM messages_v2 m JOIN dialogs d ON d.did = m.uid WHERE " + where + " AND COALESCE(d.ttl_period,0) = 0 AND COALESCE(m.ttl,0) = 0 AND m.mid IN (" + TextUtils.join(",", messages) + ")");
             ArrayList<YumigramDeletedArchive.Entry> entries = new ArrayList<>();
+            java.util.HashMap<Long, Boolean> archiveAllowed = new java.util.HashMap<>();
             long selfId = getUserConfig().getClientUserId();
             while (cursor.next()) {
                 long did = cursor.longValue(0);
                 if (did == selfId || DialogObject.isEncryptedDialog(did)) continue;
-                if (did < 0) {
-                    TLRPC.Chat chat = getMessagesController().getChat(-did);
-                    if (chat == null || chat.migrated_to != null && getMessagesController().getChat(chat.migrated_to.channel_id) == null || getMessagesController().isChatNoForwards(chat)) continue;
-                } else {
-                    TLRPC.UserFull full = getMessagesController().getUserFull(did);
-                    if (full == null || getMessagesController().isUserNoForwards(full)) continue;
+                Boolean allowed = archiveAllowed.get(did);
+                if (allowed == null) {
+                    allowed = isYumigramArchiveAllowed(did);
+                    archiveAllowed.put(did, allowed);
                 }
+                if (!allowed) continue;
                 NativeByteBuffer buffer = cursor.byteBufferValue(2);
                 if (buffer == null) continue;
                 TLRPC.Message message;
@@ -16310,6 +16310,38 @@ public class MessagesStorage extends BaseController {
         } finally {
             if (cursor != null) cursor.dispose();
         }
+    }
+
+    // The update can arrive while a chat is not open. Reuse its locally cached
+    // protection information, but fail closed if no such information exists.
+    private boolean isYumigramArchiveAllowed(long did) throws Exception {
+        if (did < 0) {
+            TLRPC.Chat chat = loadYumigramCachedChat(-did);
+            if (chat == null || chat.noforwards) return false;
+            if (chat.migrated_to != null) {
+                TLRPC.Chat migrated = loadYumigramCachedChat(chat.migrated_to.channel_id);
+                if (migrated == null || migrated.noforwards) return false;
+            }
+            return true;
+        }
+        TLRPC.UserFull full = getMessagesController().getUserFull(did);
+        if (full == null) {
+            HashSet<Long> ids = new HashSet<>();
+            ids.add(did);
+            ArrayList<TLRPC.UserFull> cached = loadUserInfos(ids);
+            if (!cached.isEmpty()) full = cached.get(0);
+        }
+        return full != null && !getMessagesController().isUserNoForwards(full);
+    }
+
+    private TLRPC.Chat loadYumigramCachedChat(long id) throws Exception {
+        TLRPC.Chat chat = getMessagesController().getChat(id);
+        if (chat == null) {
+            ArrayList<TLRPC.Chat> cached = new ArrayList<>();
+            getChatsInternal(Long.toString(id), cached);
+            if (!cached.isEmpty()) chat = cached.get(0);
+        }
+        return chat;
     }
 
     public ArrayList<Long> markMessagesAsDeleted(long dialogId, ArrayList<Integer> messages, boolean useQueue, boolean deleteFiles, int mode, int topicId) {
