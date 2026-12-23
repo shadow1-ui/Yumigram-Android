@@ -14351,7 +14351,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 YumigramDeletedArchive.deleteForUser(yumigramOldUserId));
         }
         mainPreferences.edit().remove("yumigram_ghost_mode").remove("yumigram_archive_deleted")
-            .remove("yumigram_saved_drafts").remove("yumigram_show_drafts_emoji_button").remove("yumigram_editor_size").remove("yumigram_double_tap").remove("yumigram_avatar_long_press").remove("yumigram_exact_views")
+            .remove("yumigram_saved_drafts").remove("yumigram_cancel_download_on_close").remove("yumigram_pause_video_on_pause").remove("yumigram_double_back_exit").remove("yumigram_hide_dialog_stories").remove("yumigram_show_drafts_emoji_button").remove("yumigram_editor_size").remove("yumigram_double_tap").remove("yumigram_avatar_long_press").remove("yumigram_exact_views")
             .remove("yumigram_hide_attach_camera").remove("yumigram_round_back_camera").remove("yumigram_expand_profile_bio").remove("yumigram_loop_videos").remove("yumigram_sticker_size_percent").remove("yumigram_heart_checks").remove("yumigram_confirm_message_links").remove("yumigram_hide_greeting_sticker").remove("yumigram_keep_sticker_tabs").remove("yumigram_keep_emoji_tabs").remove("yumigram_confirm_channel_join").remove("yumigram_confirm_direct_forward").remove("yumigram_keep_selection_after_forward").remove("yumigram_auto_download_gif").remove("yumigram_hide_premium_emoji_tabs").remove("yumigram_contact_avatar_profile")
             .remove("yumigram_no_sent_previews").remove("yumigram_forward_hide_sender").remove("yumigram_confirm_sticker")
             .remove("yumigram_confirm_gif").remove("yumigram_copy_sender")
@@ -14361,7 +14361,7 @@ public class MessagesController extends BaseController implements NotificationCe
             .remove("yumigram_reactions_menu").remove("yumigram_reaction_effects").remove("yumigram_compact_menu")
             .remove("yumigram_menu_copy").remove("yumigram_menu_copy_link").remove("yumigram_menu_forward")
             .remove("yumigram_menu_reply").remove("yumigram_menu_translate").remove("yumigram_menu_report")
-            .remove("yumigram_menu_delete").remove("yumigram_confirm_call").remove("yumigram_confirm_voice").remove("yumigram_confirm_round")
+            .remove("yumigram_menu_delete").remove("yumigram_confirm_call").remove("yumigram_confirm_group_call").remove("yumigram_confirm_voice").remove("yumigram_confirm_round")
             .remove("yumigram_menu_edit").remove("yumigram_menu_pin").remove("yumigram_menu_unpin")
             .remove("yumigram_menu_gallery").remove("yumigram_menu_save_files").remove("yumigram_menu_share")
             .remove("yumigram_menu_save_gif").remove("yumigram_menu_save_stickers")

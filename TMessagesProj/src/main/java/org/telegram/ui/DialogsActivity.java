@@ -7240,6 +7240,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onPause() {
+        yumigramLastExitBack = 0;
         super.onPause();
         endListViews();
         if (storiesBulletin != null) {
@@ -7266,6 +7267,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         }
     }
+
+    private long yumigramLastExitBack;
 
     @Override
     public boolean onBackPressed(boolean invoked) {
@@ -7316,11 +7319,26 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         } else if (dialogStoriesCell.isFullExpanded() && dialogStoriesCell.scrollToFirst()) {
             return false;
         }
+        if (isMainDialogList() && folderId == 0 && communityId == 0 && getParentLayout() != null
+                && getParentLayout().getFragmentStack().size() == 1
+                && getMessagesController().getMainSettings().getBoolean("yumigram_double_back_exit", false)) {
+            long now = android.os.SystemClock.elapsedRealtime();
+            boolean secondPress = yumigramLastExitBack != 0 && now >= yumigramLastExitBack && now - yumigramLastExitBack <= 2000;
+            if (!secondPress) {
+                if (invoked) {
+                    yumigramLastExitBack = now;
+                    if (getContext() != null) Toast.makeText(getContext(), getString(R.string.YumiPressBackAgain), Toast.LENGTH_SHORT).show();
+                }
+                return false;
+            }
+            if (invoked) yumigramLastExitBack = 0;
+        }
         return super.onBackPressed(invoked);
     }
 
     @Override
     public void onBecomeFullyHidden() {
+        yumigramLastExitBack = 0;
         if (closeSearchFieldOnHide) {
             if (actionBar != null) {
                 actionBar.closeSearchField();
@@ -12686,6 +12704,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             onlySelfStories = getStoriesController().hasOnlySelfStories();
         }
 
+        if (getMessagesController().getMainSettings().getBoolean("yumigram_hide_dialog_stories", false)) {
+            // This only hides the strip; stories remain accessible elsewhere.
+            onlySelfStories = false;
+            newVisibility = false;
+        }
         hasOnlySlefStories = onlySelfStories;
 
         boolean oldStoriesCellVisibility = dialogStoriesCellVisible;

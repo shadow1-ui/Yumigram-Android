@@ -77,18 +77,23 @@ public class VoIPHelper {
 	// Ask only once the needed permissions are granted; permission callbacks re-enter startCall.
 	private static void confirmYumigramCall(Activity activity, AccountInstance accountInstance, boolean video, boolean group, Runnable proceed) {
 		final AccountInstance account = accountInstance != null ? accountInstance : AccountInstance.getInstance(UserConfig.selectedAccount);
-		if (!account.getMessagesController().getMainSettings().getBoolean("yumigram_confirm_call", false)) {
+		final android.content.SharedPreferences preferences = account.getMessagesController().getMainSettings();
+		final boolean confirm = group ? preferences.getBoolean("yumigram_confirm_group_call", preferences.getBoolean("yumigram_confirm_call", false))
+				: preferences.getBoolean("yumigram_confirm_call", false);
+		if (!confirm) {
 			proceed.run();
 			return;
 		}
 		if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+		final long owner = account.getUserConfig().getClientUserId();
+		if (owner == 0) return;
 		try {
 			new AlertDialog.Builder(activity)
 					.setTitle(LocaleController.getString(group ? R.string.YumiConfirmGroupCall : video ? R.string.VideoCall : R.string.Call))
 					.setMessage(LocaleController.getString(group ? R.string.YumiConfirmGroupCallQuestion : video ? R.string.YumiConfirmVideoCallQuestion : R.string.YumiConfirmVoiceCallQuestion))
 					.setNegativeButton(LocaleController.getString(R.string.Cancel), null)
 					.setPositiveButton(LocaleController.getString(R.string.OK), (dialog, which) -> {
-						if (!activity.isFinishing() && !activity.isDestroyed()) proceed.run();
+						if (!activity.isFinishing() && !activity.isDestroyed() && account.getUserConfig().getClientUserId() == owner) proceed.run();
 					}).show();
 		} catch (Exception e) {
 			FileLog.e(e);
@@ -272,14 +277,23 @@ public class VoIPHelper {
 		joinConference(activity, account, inputGroupCall, videoCall, preloadedCall, null);
 	}
 	public static void joinConference(Activity activity, int account, TLRPC.InputGroupCall inputGroupCall, boolean videoCall, TLRPC.GroupCall preloadedCall, HashSet<Long> inviteUsers) {
-		if (activity == null) {
-			return;
-		}
+		if (activity == null || inputGroupCall == null) return;
+		// Confirm before ending an existing call or starting the conference service.
+		final HashSet<Long> invited = inviteUsers == null ? null : new HashSet<>(inviteUsers);
+		final AccountInstance accountInstance = AccountInstance.getInstance(account);
+		final long owner = accountInstance.getUserConfig().getClientUserId();
+		if (owner == 0) return;
+		confirmYumigramCall(activity, accountInstance, videoCall, true,
+				() -> joinConferenceConfirmed(activity, account, owner, inputGroupCall, videoCall, preloadedCall, invited));
+	}
 
+	private static void joinConferenceConfirmed(Activity activity, int account, long owner, TLRPC.InputGroupCall inputGroupCall, boolean videoCall, TLRPC.GroupCall preloadedCall, HashSet<Long> inviteUsers) {
+		if (activity == null || activity.isFinishing() || activity.isDestroyed() ||
+				AccountInstance.getInstance(account).getUserConfig().getClientUserId() != owner) return;
 		if (VoIPService.getSharedInstance() != null) {
 			VoIPService.getSharedInstance().hangUp(() -> {
 				lastCallTime = 0;
-				joinConference(activity, account, inputGroupCall, videoCall, preloadedCall, inviteUsers);
+				joinConferenceConfirmed(activity, account, owner, inputGroupCall, videoCall, preloadedCall, inviteUsers);
 			});
 			return;
 		}

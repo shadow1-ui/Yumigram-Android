@@ -18806,7 +18806,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         if (doneButtonPressed) {
             releasePlayer(true);
         }
-        if (currentMessageObject != null && !currentMessageObject.putInDownloadsStore) {
+        if (currentMessageObject != null && !currentMessageObject.putInDownloadsStore &&
+                MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("yumigram_cancel_download_on_close", true)) {
             FileLoader.getInstance(currentAccount).cancelLoadFile(currentMessageObject.getDocument());
         }
         isVisible = false;
@@ -18940,6 +18941,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
         if (videoPlayer != null && playerLooping) {
             videoPlayer.setLooping(allowLoopingOnPause());
+        }
+        if (isVisible && parentActivity != null && MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("yumigram_pause_video_on_pause", false)
+                && !AndroidUtilities.isInPictureInPictureMode(parentActivity)
+                && !AndroidUtilities.isInMultiwindow
+                && !(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && parentActivity != null && parentActivity.isInMultiWindowMode())
+                && (videoPlayer != null ? isPlaying : photoViewerWebView != null && photoViewerWebView.isControllable() && photoViewerWebView.isPlaying())) {
+            pauseVideoOrWeb();
         }
     }
 

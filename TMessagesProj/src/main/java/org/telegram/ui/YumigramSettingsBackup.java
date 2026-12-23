@@ -11,7 +11,9 @@ final class YumigramSettingsBackup {
     private static final String[] BOOLEAN_KEYS = {
         "yumigram_auto_download_gif",
         "yumigram_compact_menu",
+        "yumigram_cancel_download_on_close",
         "yumigram_confirm_call",
+        "yumigram_confirm_group_call",
         "yumigram_confirm_channel_join",
         "yumigram_confirm_direct_forward",
         "yumigram_confirm_gif",
@@ -21,6 +23,7 @@ final class YumigramSettingsBackup {
         "yumigram_confirm_voice",
         "yumigram_contact_avatar_profile",
         "yumigram_copy_sender",
+        "yumigram_double_back_exit",
         "yumigram_edit_pencil",
         "yumigram_exact_subscribers",
         "yumigram_exact_views",
@@ -29,6 +32,7 @@ final class YumigramSettingsBackup {
         "yumigram_heart_checks",
         "yumigram_hide_attach_camera",
         "yumigram_hide_displayed_previews",
+        "yumigram_hide_dialog_stories",
         "yumigram_hide_greeting_sticker",
         "yumigram_hide_premium_emoji_tabs",
         "yumigram_keep_chats_on_jump",
@@ -72,6 +76,7 @@ final class YumigramSettingsBackup {
         "yumigram_menu_view_topic",
         "yumigram_next_channel",
         "yumigram_no_sent_previews",
+        "yumigram_pause_video_on_pause",
         "yumigram_reaction_effects",
         "yumigram_reactions_menu",
         "yumigram_round_back_camera",
@@ -84,7 +89,7 @@ final class YumigramSettingsBackup {
         "yumigram_editor_size", "yumigram_double_tap", "yumigram_avatar_long_press", "yumigram_sticker_size_percent"
     };
     private static boolean defaultBoolean(String key) {
-        return key.equals("yumigram_auto_download_gif") || key.startsWith("yumigram_menu_") || key.equals("yumigram_swipe_reply") || key.equals("yumigram_swipe_voice")
+        return key.equals("yumigram_cancel_download_on_close") || key.equals("yumigram_auto_download_gif") || key.startsWith("yumigram_menu_") || key.equals("yumigram_swipe_reply") || key.equals("yumigram_swipe_voice")
             || key.equals("yumigram_swipe_vibration") || key.equals("yumigram_next_channel")
             || key.equals("yumigram_reactions_menu") || key.equals("yumigram_reaction_effects");
     }
@@ -100,7 +105,10 @@ final class YumigramSettingsBackup {
     }
     static String exportJson(SharedPreferences preferences) throws Exception {
         JSONObject settings = new JSONObject();
-        for (String key : BOOLEAN_KEYS) settings.put(key, preferences.getBoolean(key, defaultBoolean(key)));
+        for (String key : BOOLEAN_KEYS) {
+            boolean fallback = key.equals("yumigram_confirm_group_call") ? preferences.getBoolean("yumigram_confirm_call", false) : defaultBoolean(key);
+            settings.put(key, preferences.getBoolean(key, fallback));
+        }
         for (String key : INT_KEYS) {
             int value = preferences.getInt(key, defaultInteger(key));
             settings.put(key, validInteger(key, value) ? value : defaultInteger(key));

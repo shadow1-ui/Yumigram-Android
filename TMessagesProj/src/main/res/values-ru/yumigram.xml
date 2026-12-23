@@ -6,7 +6,7 @@
     <string name="YumiMenuSaveStickers">Добавить стикеры или маски</string>
     <string name="YumiMenuViewThread">Посмотреть ответы или обсуждение</string>
     <string name="YumiConfirmCall">Подтверждать звонки</string>
-    <string name="YumiConfirmCallInfo">Спрашивать перед личным звонком или входом в групповой звонок из приложения. Для других способов подтверждение может не появиться.</string>
+    <string name="YumiConfirmCallInfo">Спрашивать перед личным звонком из приложения. Для других способов подтверждение может не появиться.</string>
     <string name="YumiConfirmGroupCall">Групповой звонок</string>
     <string name="YumiConfirmGroupCallQuestion">Начать групповой звонок или присоединиться к нему?</string>
     <string name="YumiConfirmVideoCallQuestion">Начать видеозвонок?</string>
@@ -75,4 +75,16 @@
     <string name="YumiConfirmDirectForward">Подтверждать быструю пересылку</string>
     <string name="YumiConfirmDirectForwardQuestion">Переслать выбранные сообщения сейчас?</string>
     <string name="YumiConfirmDirectForwardInfo">Спрашивать перед прямой отправкой из выбора получателей, в том числе в «Избранное» и нескольким чатам. Обычный предпросмотр не меняется.</string>
+    <string name="YumiNextMediaTapInfo">Нажмите у края экрана, чтобы перейти к другому медиа. Настройка общая для всех аккаунтов и связана с оформлением Telegram.</string>
+    <string name="YumiCancelDownloadOnClose">Останавливать загрузку при закрытии</string>
+    <string name="YumiCancelDownloadOnCloseInfo">Останавливает загрузку текущего документа при закрытии просмотра, кроме добавленных в список загрузок. При смене медиа или других действиях загрузка всё равно может остановиться.</string>
+    <string name="YumiPauseVideoOnPause">Приостанавливать видео при потере фокуса</string>
+    <string name="YumiPauseVideoOnPauseInfo">Ставит видео на паузу при потере фокуса приложением, кроме режима «картинка в картинке» и многооконного режима. При уходе приложения в фон видео останавливается и без этой настройки.</string>
+    <string name="YumiConfirmGroupCallToggle">Подтверждать групповые звонки</string>
+    <string name="YumiConfirmGroupCallInfo">Спрашивать перед началом группового звонка или конференции и присоединением к ним. Для других способов подтверждение может не появиться.</string>
+    <string name="YumiDoubleBackExit">Двойное нажатие «Назад» для выхода</string>
+    <string name="YumiDoubleBackExitInfo">На главном списке чатов нажмите «Назад» ещё раз в течение двух секунд для выхода. Поиск, выделение и другие экраны закрываются как обычно.</string>
+    <string name="YumiPressBackAgain">Нажмите «Назад» ещё раз для выхода</string>
+    <string name="YumiHideDialogStories">Скрыть ленту историй</string>
+    <string name="YumiHideDialogStoriesInfo">Скрывает ленту историй в списке чатов и архиве. Истории остаются доступны в других местах; настройка не скрывает вашу активность.</string>
 </resources>

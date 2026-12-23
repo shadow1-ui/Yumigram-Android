@@ -339,7 +339,7 @@
     <string name="YumiCompactMenu">Компактное меню сообщения</string>
     <string name="YumiDraftsTitle">Шаблоны текста</string>
     <string name="YumiDraftsInfo">Шаблоны хранятся локально для этого аккаунта. Нажмите для изменения, удерживайте для удаления. В резервную копию настроек Yumigram они не входят.</string>
-    <string name="YumiDraftsPickInfo">Нажмите на шаблон, чтобы вставить текст в позицию курсора. Сообщение не отправляется автоматически.</string>
+    <string name="YumiDraftsPickInfo">Нажмите, чтобы вставить текст в позицию курсора, или удерживайте для изменения или удаления. Сообщение не отправляется автоматически.</string>
     <string name="YumiDraftsError">Не удалось прочитать или сохранить шаблоны. Существующие данные не заменены.</string>
     <string name="YumiDraftsEmpty">Сохранённых шаблонов пока нет.</string>
     <string name="YumiDraftsAdd">Добавить шаблон</string>
@@ -353,4 +353,6 @@
     <string name="YumiDraftsEmojiButtonInfo">Добавляет кнопку шаблонов в панель эмодзи обычных чатов. Переоткройте чат, чтобы применить.</string>
     <string name="YumiMenuApplyFile">Применить файл языка или темы</string>
     <string name="YumiMenuFactCheck">Добавить или изменить фактчек</string>
+    <string name="YumiDraftsLimit">Не более 50 шаблонов.</string>
+    <string name="YumiDraftsActions">Действия с шаблоном</string>
 </resources>

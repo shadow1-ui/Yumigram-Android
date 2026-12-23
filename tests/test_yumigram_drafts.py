@@ -14,6 +14,16 @@ class DraftFeatureTests(unittest.TestCase):
         activity = (UI / 'YumigramDraftsActivity.java').read_text()
         self.assertIn('if (failed)', activity)
         self.assertIn('if (save(updated)) dialog.dismiss()', activity)
+    def test_picker_supports_safe_template_management(self):
+        activity = (UI / 'YumigramDraftsActivity.java').read_text()
+        self.assertIn('entries.size() < YumigramDraftsStore.MAX_ENTRIES', activity)
+        self.assertIn('UItem.asButton(ADD', activity)
+        self.assertIn('R.string.YumiDraftsLimit', activity)
+        self.assertIn('R.string.YumiDraftsActions', activity)
+        self.assertIn('!entries.get(index).id.equals(id)', activity)
+        self.assertIn('confirmDelete(index, id)', activity)
+        self.assertIn('if (save(updated)) dialog.dismiss()', activity)
+
     def test_snippet_insertion_is_local_and_guarded(self):
         chat = (UI / 'ChatActivity.java').read_text()
         start = chat.index('public void openYumigramDrafts()')

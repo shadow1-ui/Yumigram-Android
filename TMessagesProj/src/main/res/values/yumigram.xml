@@ -7,7 +7,7 @@
     <string name="YumiMenuSaveStickers">Add stickers or masks</string>
     <string name="YumiMenuViewThread">View replies or thread</string>
     <string name="YumiConfirmCall">Confirm calls</string>
-    <string name="YumiConfirmCallInfo">Ask before starting a private call or joining a group call from the app. Other call paths may not show a confirmation.</string>
+    <string name="YumiConfirmCallInfo">Ask before starting a private call from the app. Other call paths may not show a confirmation.</string>
     <string name="YumiConfirmGroupCall">Group call</string>
     <string name="YumiConfirmGroupCallQuestion">Start or join this group call?</string>
     <string name="YumiConfirmVideoCallQuestion">Start this video call?</string>
@@ -76,4 +76,16 @@
     <string name="YumiConfirmDirectForward">Confirm direct forwarding</string>
     <string name="YumiConfirmDirectForwardQuestion">Forward the selected messages now?</string>
     <string name="YumiConfirmDirectForwardInfo">Ask before direct sending from the chat’s forward chooser, including Saved Messages and multiple recipients. The regular destination preview is unchanged.</string>
+    <string name="YumiNextMediaTapInfo">Tap near the screen edge to move between media. This setting applies to all accounts and is shared with Telegram appearance settings.</string>
+    <string name="YumiCancelDownloadOnClose">Cancel media download when closing</string>
+    <string name="YumiCancelDownloadOnCloseInfo">Stops the current document download when the viewer closes, except downloads saved to the download list. Switching media or other controls may still stop a download.</string>
+    <string name="YumiPauseVideoOnPause">Pause video when the app loses focus</string>
+    <string name="YumiPauseVideoOnPauseInfo">Pause when the viewer activity loses focus, except in picture-in-picture and multi-window. Video already pauses when the app stops in the background.</string>
+    <string name="YumiConfirmGroupCallToggle">Confirm group calls</string>
+    <string name="YumiConfirmGroupCallInfo">Ask before starting or joining a group call or conference. Other call paths may not show a confirmation.</string>
+    <string name="YumiDoubleBackExit">Press back twice to exit</string>
+    <string name="YumiDoubleBackExitInfo">On the main chat list, press back again within two seconds to exit. Search, selection and other open screens close normally.</string>
+    <string name="YumiPressBackAgain">Press back again to exit</string>
+    <string name="YumiHideDialogStories">Hide stories strip</string>
+    <string name="YumiHideDialogStoriesInfo">Hide the stories strip in the chat list and archive. Stories can still be opened elsewhere; this does not hide your activity.</string>
 </resources>

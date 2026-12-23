@@ -42,12 +42,13 @@ public class YumigramDraftsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(onPick == null ? R.string.YumiDraftsInfo : R.string.YumiDraftsPickInfo)));
         if (failed) { items.add(UItem.asShadow(getString(R.string.YumiDraftsError))); return; }
         if (entries.isEmpty()) items.add(UItem.asShadow(getString(R.string.YumiDraftsEmpty)));
-        if (onPick == null && entries.size() < YumigramDraftsStore.MAX_ENTRIES) items.add(UItem.asButton(ADD, getString(R.string.YumiDraftsAdd)));
+        if (entries.size() < YumigramDraftsStore.MAX_ENTRIES) items.add(UItem.asButton(ADD, getString(R.string.YumiDraftsAdd)));
+        else items.add(UItem.asShadow(getString(R.string.YumiDraftsLimit)));
         for (int i = 0; i < entries.size(); i++) items.add(UItem.asButton(FIRST + i, entries.get(i).title));
     }
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
         if (!validOwner() || failed) return;
-        if (item.id == ADD && onPick == null) edit(-1);
+        if (item.id == ADD) edit(-1);
         else if (item.id >= FIRST && item.id - FIRST < entries.size()) {
             int index = item.id - FIRST;
             if (onPick != null) { onPick.onPick(entries.get(index).text); finishFragment(); }
@@ -55,18 +56,28 @@ public class YumigramDraftsActivity extends UniversalFragment {
         }
     }
     @Override protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
-        if (onPick != null || failed || !validOwner() || item.id < FIRST || item.id - FIRST >= entries.size()) return false;
+        if (failed || !validOwner() || item.id < FIRST || item.id - FIRST >= entries.size()) return false;
         final int index = item.id - FIRST;
+        final String id = entries.get(index).id;
+        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+            .setTitle(getString(R.string.YumiDraftsActions))
+            .setItems(new CharSequence[]{getString(R.string.YumiDraftsEdit), getString(R.string.YumiDraftsDelete)}, (d, which) -> {
+                if (!validOwner() || index >= entries.size() || !entries.get(index).id.equals(id)) return;
+                if (which == 0) edit(index);
+                else if (which == 1) confirmDelete(index, id);
+            }).setNegativeButton(getString(R.string.Cancel), null).create());
+        return true;
+    }
+    private void confirmDelete(int index, String id) {
         showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
             .setTitle(getString(R.string.YumiDraftsDelete))
             .setMessage(getString(R.string.YumiDraftsDeleteConfirm))
             .setPositiveButton(getString(R.string.Delete), (d, w) -> {
-                if (!validOwner() || index >= entries.size()) return;
+                if (!validOwner() || index >= entries.size() || !entries.get(index).id.equals(id)) return;
                 ArrayList<YumigramDraftsStore.Entry> updated = new ArrayList<>(entries);
                 updated.remove(index);
                 save(updated);
             }).setNegativeButton(getString(R.string.Cancel), null).create());
-        return true;
     }
     private boolean validOwner() { return owner != 0 && owner == getUserConfig().getClientUserId() && getParentActivity() != null; }
     private boolean save(ArrayList<YumigramDraftsStore.Entry> updated) {

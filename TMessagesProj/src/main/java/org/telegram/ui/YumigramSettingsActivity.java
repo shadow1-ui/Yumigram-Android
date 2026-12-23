@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50, HOME_DIALOGS = 51, DIALOGS_THREE_LINES = 52, DIALOGS_FOLDERS = 53, HOME_CONTACTS = 54, CONTACT_AVATAR_PROFILE = 55, KEEP_EMOJI_TABS = 56, HIDE_PREMIUM_EMOJI_TABS = 57, CONFIRM_CHANNEL_JOIN = 58, KEEP_FORWARD_SELECTION = 59, AUTO_DOWNLOAD_GIF = 60, CONFIRM_DIRECT_FORWARD = 61, SAVED_DRAFTS = 62, DRAFTS_EMOJI_BUTTON = 63;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50, HOME_DIALOGS = 51, DIALOGS_THREE_LINES = 52, DIALOGS_FOLDERS = 53, HOME_CONTACTS = 54, CONTACT_AVATAR_PROFILE = 55, KEEP_EMOJI_TABS = 56, HIDE_PREMIUM_EMOJI_TABS = 57, CONFIRM_CHANNEL_JOIN = 58, KEEP_FORWARD_SELECTION = 59, AUTO_DOWNLOAD_GIF = 60, CONFIRM_DIRECT_FORWARD = 61, SAVED_DRAFTS = 62, DRAFTS_EMOJI_BUTTON = 63, PHOTO_NEXT_TAP = 64, PHOTO_CANCEL_CLOSE = 65, PHOTO_PAUSE_EARLY = 66, CONFIRM_GROUP_CALL = 67, DIALOGS_DOUBLE_BACK = 68, DIALOGS_HIDE_STORIES = 69;
 
     private enum Page { HOME, GENERAL, DIALOGS, MESSAGES, GHOST, PROFILE, CONTACTS, PHOTO_VIEWER }
     private final Page page;
@@ -64,11 +64,21 @@ public class YumigramSettingsActivity extends UniversalFragment {
         if (page == Page.DIALOGS) {
             items.add(UItem.asCheck(DIALOGS_THREE_LINES, getString(R.string.YumiDialogsThreeLines)).setChecked(org.telegram.messenger.SharedConfig.useThreeLinesLayout));
             items.add(UItem.asShadow(getString(R.string.YumiDialogsThreeLinesInfo)));
+            items.add(UItem.asCheck(DIALOGS_HIDE_STORIES, getString(R.string.YumiHideDialogStories)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_hide_dialog_stories", false)));
+            items.add(UItem.asShadow(getString(R.string.YumiHideDialogStoriesInfo)));
+            items.add(UItem.asCheck(DIALOGS_DOUBLE_BACK, getString(R.string.YumiDoubleBackExit)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_double_back_exit", false)));
+            items.add(UItem.asShadow(getString(R.string.YumiDoubleBackExitInfo)));
             items.add(UItem.asButton(DIALOGS_FOLDERS, getString(R.string.Filters)));
             items.add(UItem.asShadow(getString(R.string.YumiDialogsFoldersInfo)));
             return;
         }
         if (page == Page.PHOTO_VIEWER) {
+            items.add(UItem.asCheck(PHOTO_NEXT_TAP, getString(R.string.NextMediaTap)).setChecked(org.telegram.messenger.SharedConfig.nextMediaTap));
+            items.add(UItem.asShadow(getString(R.string.YumiNextMediaTapInfo)));
+            items.add(UItem.asCheck(PHOTO_CANCEL_CLOSE, getString(R.string.YumiCancelDownloadOnClose)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_cancel_download_on_close", true)));
+            items.add(UItem.asShadow(getString(R.string.YumiCancelDownloadOnCloseInfo)));
+            items.add(UItem.asCheck(PHOTO_PAUSE_EARLY, getString(R.string.YumiPauseVideoOnPause)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_pause_video_on_pause", false)));
+            items.add(UItem.asShadow(getString(R.string.YumiPauseVideoOnPauseInfo)));
             items.add(UItem.asCheck(LOOP_VIDEOS, getString(R.string.YumiLoopVideos)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_loop_videos", false)));
             items.add(UItem.asShadow(getString(R.string.YumiLoopVideosInfo)));
             return;
@@ -152,6 +162,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YumiConfirmChannelJoinInfo)));
         items.add(UItem.asCheck(CONFIRM_CALL, getString(R.string.YumiConfirmCall)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_call", false)));
         items.add(UItem.asShadow(getString(R.string.YumiConfirmCallInfo)));
+        items.add(UItem.asCheck(CONFIRM_GROUP_CALL, getString(R.string.YumiConfirmGroupCallToggle)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_group_call", getMessagesController().getMainSettings().getBoolean("yumigram_confirm_call", false))));
+        items.add(UItem.asShadow(getString(R.string.YumiConfirmGroupCallInfo)));
         items.add(UItem.asHeader(getString(R.string.YumiEmojiHeader)));
         items.add(UItem.asCheck(HIDE_GREETING_STICKER, getString(R.string.YumiHideGreetingSticker)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_hide_greeting_sticker", false)));
         items.add(UItem.asShadow(getString(R.string.YumiHideGreetingStickerInfo)));
@@ -193,6 +205,14 @@ public class YumigramSettingsActivity extends UniversalFragment {
         } else if (item.id == DIALOGS_THREE_LINES) {
             org.telegram.messenger.SharedConfig.setUseThreeLinesLayout(!org.telegram.messenger.SharedConfig.useThreeLinesLayout);
             listView.adapter.update(true);
+        } else if (item.id == DIALOGS_HIDE_STORIES) {
+            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_hide_dialog_stories", false);
+            getMessagesController().getMainSettings().edit().putBoolean("yumigram_hide_dialog_stories", !enabled).apply();
+            listView.adapter.update(true);
+        } else if (item.id == DIALOGS_DOUBLE_BACK) {
+            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_double_back_exit", false);
+            getMessagesController().getMainSettings().edit().putBoolean("yumigram_double_back_exit", !enabled).apply();
+            listView.adapter.update(true);
         } else if (item.id == DIALOGS_FOLDERS) {
             presentFragment(new FiltersSetupActivity());
         } else if (item.id == HOME_BACKUP) {
@@ -201,6 +221,17 @@ public class YumigramSettingsActivity extends UniversalFragment {
             presentFragment(new YumigramSettingsActivity(Page.MESSAGES));
         } else if (item.id == HOME_PHOTO_VIEWER) {
             presentFragment(new YumigramSettingsActivity(Page.PHOTO_VIEWER));
+        } else if (item.id == PHOTO_NEXT_TAP) {
+            org.telegram.messenger.SharedConfig.toggleNextMediaTap();
+            listView.adapter.update(true);
+        } else if (item.id == PHOTO_CANCEL_CLOSE) {
+            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_cancel_download_on_close", true);
+            getMessagesController().getMainSettings().edit().putBoolean("yumigram_cancel_download_on_close", !enabled).apply();
+            listView.adapter.update(true);
+        } else if (item.id == PHOTO_PAUSE_EARLY) {
+            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_pause_video_on_pause", false);
+            getMessagesController().getMainSettings().edit().putBoolean("yumigram_pause_video_on_pause", !enabled).apply();
+            listView.adapter.update(true);
         } else if (item.id == LOOP_VIDEOS) {
             boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_loop_videos", false);
             getMessagesController().getMainSettings().edit().putBoolean("yumigram_loop_videos", !enabled).apply();
@@ -297,10 +328,21 @@ public class YumigramSettingsActivity extends UniversalFragment {
         } else if (item.id == PAUSE_MUSIC) {
             org.telegram.messenger.SharedConfig.togglePauseMusicOnRecord();
             listView.adapter.update(true);
+        } else if (item.id == CONFIRM_GROUP_CALL) {
+            android.content.SharedPreferences preferences = getMessagesController().getMainSettings();
+            boolean enabled = preferences.getBoolean("yumigram_confirm_group_call", preferences.getBoolean("yumigram_confirm_call", false));
+            preferences.edit().putBoolean("yumigram_confirm_group_call", !enabled).apply();
+            listView.adapter.update(true);
         } else if (item.id == CONFIRM_CALL || item.id == CONFIRM_VOICE || item.id == CONFIRM_ROUND) {
             String key = item.id == CONFIRM_CALL ? "yumigram_confirm_call" : item.id == CONFIRM_VOICE ? "yumigram_confirm_voice" : "yumigram_confirm_round";
-            boolean enabled = getMessagesController().getMainSettings().getBoolean(key, false);
-            getMessagesController().getMainSettings().edit().putBoolean(key, !enabled).apply();
+            android.content.SharedPreferences preferences = getMessagesController().getMainSettings();
+            boolean enabled = preferences.getBoolean(key, false);
+            android.content.SharedPreferences.Editor editor = preferences.edit();
+            // Preserve the legacy group choice before the two switches become independent.
+            if (item.id == CONFIRM_CALL && !preferences.contains("yumigram_confirm_group_call")) {
+                editor.putBoolean("yumigram_confirm_group_call", enabled);
+            }
+            editor.putBoolean(key, !enabled).apply();
             listView.adapter.update(true);
         } else if (item.id == HIDE_CAMERA || item.id == ROUND_BACK || item.id == EXACT_VIEWS || item.id == NO_LINK_PREVIEWS || item.id == CONFIRM_STICKER || item.id == CONFIRM_GIF || item.id == COPY_SENDER || item.id == EXACT_SUBSCRIBERS || item.id == SWIPE_REPLY || item.id == SWIPE_VOICE || item.id == SWIPE_VIBRATION || item.id == EDIT_PENCIL || item.id == NEXT_CHANNEL || item.id == HIDE_RECEIVED_PREVIEWS || item.id == REACTIONS_MENU || item.id == REACTION_EFFECTS || item.id == COMPACT_MENU) {
             String key = item.id == COMPACT_MENU ? "yumigram_compact_menu" : item.id == REACTIONS_MENU ? "yumigram_reactions_menu" : item.id == REACTION_EFFECTS ? "yumigram_reaction_effects" : item.id == HIDE_RECEIVED_PREVIEWS ? "yumigram_hide_displayed_previews" : item.id == HIDE_CAMERA ? "yumigram_hide_attach_camera" : item.id == ROUND_BACK ? "yumigram_round_back_camera" : item.id == NO_LINK_PREVIEWS ? "yumigram_no_sent_previews" : item.id == CONFIRM_STICKER ? "yumigram_confirm_sticker" : item.id == CONFIRM_GIF ? "yumigram_confirm_gif" : item.id == COPY_SENDER ? "yumigram_copy_sender" : item.id == EXACT_SUBSCRIBERS ? "yumigram_exact_subscribers" : item.id == SWIPE_REPLY ? "yumigram_swipe_reply" : item.id == SWIPE_VOICE ? "yumigram_swipe_voice" : item.id == SWIPE_VIBRATION ? "yumigram_swipe_vibration" : item.id == EDIT_PENCIL ? "yumigram_edit_pencil" : item.id == NEXT_CHANNEL ? "yumigram_next_channel" : "yumigram_exact_views";
