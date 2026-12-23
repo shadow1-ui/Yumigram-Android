@@ -5492,6 +5492,12 @@ public class EmojiView extends FrameLayout implements
         if (delegate != null && delegate.isSearchOpened()) {
             return;
         }
+        if (MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_keep_emoji_tabs", false)) {
+            // Search owns tab visibility while open; otherwise keep the category strip in place.
+            stopAnimatingTabsY(Type.EMOJIS);
+            emojiTabs.setTranslationY(tabsMinusDy[Type.EMOJIS] = 0);
+            return;
+        }
         if (dy > 0 && emojiGridView != null && emojiGridView.getVisibility() == VISIBLE) {
             RecyclerView.ViewHolder holder = emojiGridView.findViewHolderForAdapterPosition(0);
             if (holder != null && holder.itemView.getTop() + (needEmojiSearch ? searchFieldHeight : 0) >= emojiGridView.getPaddingTop()) {

@@ -61,4 +61,6 @@
     <string name="YumiContactsHeader">Контакты</string>
     <string name="YumiContactAvatarProfile">Открывать профиль по аватару контакта</string>
     <string name="YumiContactAvatarProfileInfo">Нажмите на аватар в основном списке контактов, чтобы открыть профиль. Нажатие на остальную строку открывает чат; поиск и выбор контактов не меняются.</string>
+    <string name="YumiKeepEmojiTabs">Не скрывать категории эмодзи</string>
+    <string name="YumiKeepEmojiTabsInfo">Показывать панель категорий при прокрутке эмодзи. Во время поиска её видимость может меняться. Переоткройте панель эмодзи.</string>
 </resources>
