@@ -8,6 +8,10 @@ on:
         description: Compile with sample API and Firebase configuration, not for normal use
         type: boolean
         default: true
+# Superseded push builds are cancelled; manual builds remain independent.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && 'main-compile' || github.run_id }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
