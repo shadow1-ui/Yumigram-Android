@@ -16,6 +16,7 @@ final class YumigramSettingsBackup {
         "yumigram_confirm_round",
         "yumigram_confirm_sticker",
         "yumigram_confirm_voice",
+        "yumigram_contact_avatar_profile",
         "yumigram_copy_sender",
         "yumigram_edit_pencil",
         "yumigram_exact_subscribers",

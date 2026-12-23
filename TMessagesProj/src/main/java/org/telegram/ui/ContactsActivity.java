@@ -443,6 +443,23 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
         listView.setEmptyView(emptyView);
         listView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
         listView.setOnItemClickListener((view, position, x, y) -> {
+            if (!returnAsResult && !createSecretChat && !onlyUsers && chatId == 0 && channelId == 0
+                    && selectedContacts.isEmpty() && listView.getAdapter() == listViewAdapter && view instanceof UserCell
+                    && getMessagesController().getMainSettings().getBoolean("yumigram_contact_avatar_profile", false)) {
+                UserCell contactCell = (UserCell) view;
+                View avatar = contactCell.avatarImageView;
+                Object object = contactCell.getCurrentObject();
+                if (avatar != null && avatar.getVisibility() == View.VISIBLE && object instanceof TLRPC.User
+                        && x >= avatar.getLeft() && x < avatar.getRight() && y >= avatar.getTop() && y < avatar.getBottom()) {
+                    TLRPC.User user = (TLRPC.User) object;
+                    if (!user.deleted) {
+                        Bundle profileArgs = new Bundle();
+                        profileArgs.putLong("user_id", user.id);
+                        presentFragment(new ProfileActivity(profileArgs));
+                        return;
+                    }
+                }
+            }
             if (listView.getAdapter() == searchListViewAdapter) {
                 if (searchListViewAdapter.includeSearch) {
                     if (position == 0) return;

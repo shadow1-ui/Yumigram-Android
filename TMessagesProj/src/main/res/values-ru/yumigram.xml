@@ -58,4 +58,7 @@
     <string name="YumiDialogsThreeLines">Трёхстрочный список чатов</string>
     <string name="YumiDialogsThreeLinesInfo">Использовать стандартный трёхстрочный список чатов Telegram. Настройка общая для аккаунтов.</string>
     <string name="YumiDialogsFoldersInfo">Открыть настройки папок чатов Telegram.</string>
+    <string name="YumiContactsHeader">Контакты</string>
+    <string name="YumiContactAvatarProfile">Открывать профиль по аватару контакта</string>
+    <string name="YumiContactAvatarProfileInfo">Нажмите на аватар в основном списке контактов, чтобы открыть профиль. Нажатие на остальную строку открывает чат; поиск и выбор контактов не меняются.</string>
 </resources>
