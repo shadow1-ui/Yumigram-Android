@@ -322,4 +322,5 @@
     <string name="YumiEditPencilInfo">Для обычной отметки; подробная дата редактирования не меняется. Переоткрой чат, чтобы обновить сообщения.</string>
     <string name="YumiDoubleTapSelect">Выделить сообщение</string>
     <string name="YumiDoubleTapNone">Ничего не делать</string>
+    <string name="YumiDoubleTapForward">Переслать текст (выбрать получателя)</string>
 </resources>

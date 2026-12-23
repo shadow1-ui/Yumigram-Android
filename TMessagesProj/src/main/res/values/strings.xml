@@ -12234,4 +12234,5 @@
     <string name="YumiEditPencilInfo">Applies to the standard edited label; detailed edit dates remain unchanged. Reopen the chat to refresh existing messages.</string>
     <string name="YumiDoubleTapSelect">Select message</string>
     <string name="YumiDoubleTapNone">Do nothing</string>
+    <string name="YumiDoubleTapForward">Forward text (choose recipient)</string>
 </resources>
