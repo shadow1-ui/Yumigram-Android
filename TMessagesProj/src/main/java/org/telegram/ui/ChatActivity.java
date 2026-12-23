@@ -2057,12 +2057,14 @@ public class ChatActivity extends BaseFragment implements
                 messageObject = ((ChatMessageCell) view).getPrimaryMessageObject();
             } else if (view instanceof ChatActionCell) {
                 messageObject = ((ChatActionCell) view).getMessageObject();
-                if (messageObject.isDateObject) {
+                if (messageObject == null || messageObject.isDateObject) {
                     return;
                 }
             } else {
                 return;
             }
+            // A delayed gesture must never act on a local-only deleted copy.
+            if (messageObject == null || messageObject.yumigramDeleted) return;
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 10) {
                 if (view instanceof ChatMessageCell && !actionBar.isActionModeShowed() && !isReport() && canYumigramSelectText((ChatMessageCell) view)) {
                     textSelectionHelper.selectYumigramText((ChatMessageCell) view);
@@ -2224,7 +2226,7 @@ public class ChatActivity extends BaseFragment implements
 
     // Match Telegram's normal forwarding restrictions while allowing forwardable media too.
     private boolean canYumigramForwardMessage(MessageObject message) {
-        return message != null && message.messageOwner != null
+        return message != null && message.messageOwner != null && !message.yumigramDeleted
             && message.getId() > 0 && !message.isSending() && !message.isEditing() && !message.isEphemeralAndNotWelcome()
             && !message.isExpiredStory() && message.canForwardMessage() && !isPeerNoForwards()
             && getDialogId() != UserObject.VERIFY && !message.isSponsored()

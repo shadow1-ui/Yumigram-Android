@@ -54,3 +54,11 @@ class AlbumExclusionChecks(unittest.TestCase):
         storage=(ROOT/"TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java").read_text()
         section=storage.split("public void archiveYumigramDeletedMessages(",1)[1].split("private boolean isYumigramArchiveAllowed(",1)[0]
         self.assertLess(section.index("message.grouped_id != 0) continue"),section.index("boolean textOnly"))
+
+class DeletedGestureChecks(unittest.TestCase):
+    def test_double_tap_and_forward_recheck_local_only_flag(self):
+        chat=(JAVA/"ui/ChatActivity.java").read_text()
+        tap=chat.split("public void onDoubleTap(View view, int position, float x, float y)",1)[1].split("// Only offer a direct reply",1)[0]
+        self.assertIn("messageObject == null || messageObject.yumigramDeleted",tap)
+        forward=chat.split("private boolean canYumigramForwardMessage(",1)[1].split("private class ChatActivityEnterViewDelegate",1)[0]
+        self.assertIn("!message.yumigramDeleted",forward)
