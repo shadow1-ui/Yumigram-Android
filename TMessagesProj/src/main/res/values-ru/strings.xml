@@ -268,4 +268,19 @@
     <string name="YumiGhostHeader">Гост-режим</string>
     <string name="YumiGhostToggle">Скрывать чтение сообщений</string>
     <string name="YumiGhostInfo">На этом устройстве сокращаются обновления статуса онлайн, а подтверждения прочтения и набор текста в обычных чатах не отправляются. Полная невидимость не гарантируется: активность могут показать отправка сообщений, другие устройства или сам Telegram. Секретные чаты и исчезающие медиа работают как обычно. Просмотр историй не скрывается.</string>
+    <string name="YumiUserId">ID пользователя</string>
+    <string name="YumiIdCopied">ID скопирован</string>
+    <string name="YumiCopyIdLink">Скопировать ссылку на профиль</string>
+    <string name="YumiIdLinkCopied">Ссылка скопирована; при смене юзернейма она изменится</string>
+    <string name="YumiDeletedHeader">Удалённые сообщения</string>
+    <string name="YumiDeletedToggle">Сохранять удалённый текст локально</string>
+    <string name="YumiDeletedOpen">Архив удалённого текста</string>
+    <string name="YumiDeletedInfo">При удалении сохраняется только текст, который уже был в кэше этого устройства. Медиа, секретные чаты, защищённый контент и исчезающие сообщения не сохраняются. Копии остаются на устройстве и не восстанавливаются в Telegram.</string>
+    <string name="YumiDeletedArchiveInfo">Показаны до 500 последних сохранённых текстов. Нажми на запись, чтобы прочитать или скопировать. В архиве хранится до 5000 текстов.</string>
+    <string name="YumiDeletedEmpty">Сохранённых удалённых текстов пока нет.</string>
+    <string name="YumiDeletedClear">Очистить архив удалённого текста</string>
+    <string name="YumiDeletedClearConfirm">Навсегда удалить все локальные копии из архива?</string>
+    <string name="YumiMessagesHeader">Сообщения</string>
+    <string name="YumiEditorSize">Размер текста в поле ввода</string>
+    <string name="YumiEditorSizeInfo">Применится при следующем открытии чата.</string>
 </resources>

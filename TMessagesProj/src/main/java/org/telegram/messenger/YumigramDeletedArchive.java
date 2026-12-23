@@ -1,0 +1,59 @@
+package org.telegram.messenger;
+
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+import java.util.ArrayList;
+
+/** Local-only bounded text archive. Each Telegram user has a separate database. */
+public final class YumigramDeletedArchive extends SQLiteOpenHelper {
+    public static final int LIMIT = 5000;
+    public static final class Entry {
+        public long dialogId, senderId;
+        public int messageId, date;
+        public String text;
+    }
+
+    public YumigramDeletedArchive(long userId) {
+        super(ApplicationLoader.applicationContext, "yumigram_deleted_" + userId + ".db", null, 1);
+    }
+    @Override public void onCreate(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE deleted (uid INTEGER NOT NULL, mid INTEGER NOT NULL, sender INTEGER NOT NULL, date INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY(uid,mid))");
+    }
+    @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) { }
+
+    public void addAll(ArrayList<Entry> entries) {
+        if (entries.isEmpty()) return;
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            for (Entry entry : entries) {
+                ContentValues values = new ContentValues();
+                values.put("uid", entry.dialogId);
+                values.put("mid", entry.messageId);
+                values.put("sender", entry.senderId);
+                values.put("date", entry.date);
+                values.put("body", entry.text);
+                db.insertWithOnConflict("deleted", null, values, SQLiteDatabase.CONFLICT_IGNORE);
+            }
+            db.execSQL("DELETE FROM deleted WHERE rowid NOT IN (SELECT rowid FROM deleted ORDER BY rowid DESC LIMIT " + LIMIT + ")");
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+    public ArrayList<Entry> load() {
+        ArrayList<Entry> result = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT uid,mid,sender,date,body FROM deleted ORDER BY rowid DESC LIMIT 500", null)) {
+            while (c.moveToNext()) {
+                Entry e = new Entry();
+                e.dialogId = c.getLong(0); e.messageId = c.getInt(1); e.senderId = c.getLong(2);
+                e.date = c.getInt(3); e.text = c.getString(4); result.add(e);
+            }
+        }
+        return result;
+    }
+    public void clear() { getWritableDatabase().delete("deleted", null, null); }
+}

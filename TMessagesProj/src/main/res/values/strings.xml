@@ -12180,4 +12180,19 @@
     <string name="YumiGhostHeader">Ghost mode</string>
     <string name="YumiGhostToggle">Private message reading</string>
     <string name="YumiGhostInfo">Reduces online status updates and suppresses read receipts and typing indicators for regular chats on this device. It does not guarantee invisibility: sending messages, another session, or Telegram may reveal activity. Secret chats and disappearing media keep their original behavior. Stories are not hidden.</string>
+    <string name="YumiUserId">User ID</string>
+    <string name="YumiIdCopied">ID copied</string>
+    <string name="YumiCopyIdLink">Copy profile link</string>
+    <string name="YumiIdLinkCopied">Link copied; it changes if the username changes</string>
+    <string name="YumiDeletedHeader">Deleted messages</string>
+    <string name="YumiDeletedToggle">Keep deleted text locally</string>
+    <string name="YumiDeletedOpen">Deleted text archive</string>
+    <string name="YumiDeletedInfo">Only text already cached on this device is kept when a server deletion arrives. Media, secret chats, protected content and disappearing messages are excluded. Copies are stored on this device, not restored to Telegram.</string>
+    <string name="YumiDeletedArchiveInfo">Showing up to 500 recent locally saved texts. Tap an item to read or copy it. The archive keeps up to 5,000 texts.</string>
+    <string name="YumiDeletedEmpty">No saved deleted texts yet.</string>
+    <string name="YumiDeletedClear">Clear deleted text archive</string>
+    <string name="YumiDeletedClearConfirm">Permanently delete all local copies in this archive?</string>
+    <string name="YumiMessagesHeader">Messages</string>
+    <string name="YumiEditorSize">Message editor font size</string>
+    <string name="YumiEditorSizeInfo">Applied when a chat is opened again.</string>
 </resources>

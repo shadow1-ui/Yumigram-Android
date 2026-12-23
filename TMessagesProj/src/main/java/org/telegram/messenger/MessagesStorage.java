@@ -16264,6 +16264,51 @@ public class MessagesStorage extends BaseController {
         executeInStorageQueue(() -> updateDialogsWithDeletedMessagesInternal(dialogId, channelId, messages, additionalDialogsToUpdate));
     }
 
+    // Called on storageQueue immediately before a server deletion. Telegram's own
+    // deletion and synchronization always continue even if the local copy fails.
+    public void archiveYumigramDeletedMessages(long dialogId, ArrayList<Integer> messages) {
+        if (messages.isEmpty() || !getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", false)) return;
+        SQLiteCursor cursor = null;
+        try {
+            String where = dialogId == 0 ? "m.is_channel = 0" : "m.uid = " + dialogId;
+            cursor = database.queryFinalized("SELECT m.uid, m.mid, m.data FROM messages_v2 m JOIN dialogs d ON d.did = m.uid WHERE " + where + " AND COALESCE(d.ttl_period,0) = 0 AND m.mid IN (" + TextUtils.join(",", messages) + ")");
+            ArrayList<YumigramDeletedArchive.Entry> entries = new ArrayList<>();
+            long selfId = getUserConfig().getClientUserId();
+            while (cursor.next()) {
+                long did = cursor.longValue(0);
+                if (did == selfId || DialogObject.isEncryptedDialog(did)) continue;
+                if (did < 0) {
+                    TLRPC.Chat chat = getMessagesController().getChat(-did);
+                    if (chat == null || getMessagesController().isChatNoForwards(chat)) continue;
+                }
+                NativeByteBuffer buffer = cursor.byteBufferValue(2);
+                if (buffer == null) continue;
+                TLRPC.Message message;
+                try {
+                    message = TLRPC.Message.TLdeserialize(buffer, buffer.readInt32(false), false);
+                } finally {
+                    buffer.reuse();
+                }
+                // Never archive secret/timed/protected content or media; only locally cached plain text.
+                if (!(message instanceof TLRPC.TL_message) || message.noforwards || message.ttl_period != 0 ||
+                    message.ttl != 0 || TextUtils.isEmpty(message.message) ||
+                    (message.media != null && !(message.media instanceof TLRPC.TL_messageMediaEmpty))) continue;
+                YumigramDeletedArchive.Entry e = new YumigramDeletedArchive.Entry();
+                e.dialogId = did; e.messageId = cursor.intValue(1);
+                e.senderId = MessageObject.getFromChatId(message); e.date = message.date; e.text = message.message;
+                entries.add(e);
+            }
+            if (!entries.isEmpty()) {
+                YumigramDeletedArchive archive = new YumigramDeletedArchive(selfId);
+                try { archive.addAll(entries); } finally { archive.close(); }
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        } finally {
+            if (cursor != null) cursor.dispose();
+        }
+    }
+
     public ArrayList<Long> markMessagesAsDeleted(long dialogId, ArrayList<Integer> messages, boolean useQueue, boolean deleteFiles, int mode, int topicId) {
         if (messages.isEmpty()) {
             return null;
