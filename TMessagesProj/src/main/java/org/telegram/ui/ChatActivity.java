@@ -1976,7 +1976,7 @@ public class ChatActivity extends BaseFragment implements
                     && ((ChatMessageCell) view).getPrimaryMessageObject().yumigramDeleted) return false;
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 8) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
-                return canYumigramForwardText(((ChatMessageCell) view).getPrimaryMessageObject());
+                return canYumigramForwardMessage(((ChatMessageCell) view).getPrimaryMessageObject());
             }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 7) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
@@ -1984,7 +1984,7 @@ public class ChatActivity extends BaseFragment implements
             }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 6) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
-                return canYumigramForwardText(((ChatMessageCell) view).getPrimaryMessageObject());
+                return canYumigramForwardMessage(((ChatMessageCell) view).getPrimaryMessageObject());
             }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 5) return false;
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 4) {
@@ -2056,7 +2056,7 @@ public class ChatActivity extends BaseFragment implements
                 return;
             }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 8) {
-                if (!actionBar.isActionModeShowed() && !isReport() && canYumigramForwardText(messageObject)) {
+                if (!actionBar.isActionModeShowed() && !isReport() && canYumigramForwardMessage(messageObject)) {
                     if (getMessagesController().isFrozen()) {
                         AccountFrozenAlert.show(currentAccount);
                         return;
@@ -2091,7 +2091,7 @@ public class ChatActivity extends BaseFragment implements
                 return;
             }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 6) {
-                if (!actionBar.isActionModeShowed() && !isReport() && canYumigramForwardText(messageObject)) {
+                if (!actionBar.isActionModeShowed() && !isReport() && canYumigramForwardMessage(messageObject)) {
                     selectedObject = messageObject;
                     selectedObjectGroup = null;
                     processSelectedOption(OPTION_FORWARD);
@@ -2175,12 +2175,20 @@ public class ChatActivity extends BaseFragment implements
             && !message.isEphemeralAndNotWelcome() && !message.isExpiredStory() && !TextUtils.isEmpty(message.messageText);
     }
 
-    // Restrict the shortcut to eligible text and use Telegram's regular recipient picker.
-    private boolean canYumigramForwardText(MessageObject message) {
-        return message != null && message.messageOwner != null && message.type == MessageObject.TYPE_TEXT
+    // Match Telegram's normal forwarding restrictions while allowing forwardable media too.
+    private boolean canYumigramForwardMessage(MessageObject message) {
+        return message != null && message.messageOwner != null
             && message.getId() > 0 && !message.isSending() && !message.isEditing() && !message.isEphemeralAndNotWelcome()
             && !message.isExpiredStory() && message.canForwardMessage() && !isPeerNoForwards()
-            && getDialogId() != UserObject.VERIFY
+            && getDialogId() != UserObject.VERIFY && !message.isSponsored()
+            && !isQuickRepliesOrWelcomeMessagesMode() && chatMode != MODE_SCHEDULED
+            && (!message.needDrawBluredPreview() || message.hasExtendedMediaPreview())
+            && !message.isLiveLocation() && message.type != MessageObject.TYPE_PHONE_CALL
+            && message.type != MessageObject.TYPE_SHARING_OFFER && message.type != MessageObject.TYPE_GIFT_PREMIUM
+            && message.type != MessageObject.TYPE_GIFT_OFFER && message.type != MessageObject.TYPE_COMMUNITY_CHANGED
+            && message.type != MessageObject.TYPE_GIFT_OFFER_REJECTED && message.type != MessageObject.TYPE_GIFT_PREMIUM_CHANNEL
+            && message.type != MessageObject.TYPE_SUGGEST_PHOTO && !message.isWallpaperAction()
+            && message.type != MessageObject.TYPE_STORY_MENTION && message.type != MessageObject.TYPE_GIFT_STARS
             && (threadMessageObjects == null || !threadMessageObjects.contains(message) || isThreadChat());
     }
 
