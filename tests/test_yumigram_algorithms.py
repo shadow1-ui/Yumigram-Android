@@ -1,0 +1,56 @@
+"""Fast model checks for Yumigram list/archive changes; not Android UI tests."""
+import random
+import sqlite3
+import unittest
+
+
+class AlgorithmChecks(unittest.TestCase):
+    def test_archive_retains_last_n_insertions(self):
+        db = sqlite3.connect(':memory:')
+        db.execute('CREATE TABLE deleted(uid INTEGER, mid INTEGER, PRIMARY KEY(uid,mid))')
+        for i in range(20):
+            db.execute('INSERT OR IGNORE INTO deleted VALUES (?,?)', (1, i))
+            db.execute('DELETE FROM deleted WHERE rowid < (SELECT rowid FROM deleted ORDER BY rowid DESC LIMIT 1 OFFSET 4)')
+            self.assertEqual([row[0] for row in db.execute('SELECT mid FROM deleted ORDER BY rowid')], list(range(max(0, i-4), i+1)))
+        db.close()
+
+    def test_dialog_filter_preserves_order(self):
+        rng = random.Random(173)
+        for _ in range(3000):
+            rows = [(rng.choice([0, 1]), rng.choice([None, *range(20)])) for _ in range(rng.randrange(100))]
+            hidden = [rng.randrange(20) for _ in range(rng.randrange(20))]
+            expected = [row for row in rows if not (row[0] == 1 and row[1] is not None and row[1] in hidden)]
+            result = list(rows)
+            write = 0
+            for item in rows:
+                if item[0] == 1 and item[1] is not None and item[1] in set(hidden):
+                    continue
+                result[write] = item
+                write += 1
+            del result[write:]
+            self.assertEqual(expected, result)
+
+    def test_viewport_early_exit_result(self):
+        rng = random.Random(298)
+        def padding(rows, viewport, archive, other, early):
+            total = 0
+            for height in rows:
+                total += height
+                if early and total >= viewport + archive:
+                    break
+            total += other
+            if total < viewport:
+                return viewport - total + archive
+            if total - viewport < archive:
+                return archive - (total - viewport)
+            return 0
+        for _ in range(10000):
+            rows = rng.choices([0, 70, 76, 86, 91], k=rng.randrange(1, 200))
+            viewport = rng.randrange(-20, 2500)
+            archive = rng.choice([0, 71, 77])
+            other = len(rows) - 1 + rng.choice([0, 51, 109, 225])
+            self.assertEqual(padding(rows, viewport, archive, other, False), padding(rows, viewport, archive, other, True))
+
+
+if __name__ == '__main__':
+    unittest.main()
