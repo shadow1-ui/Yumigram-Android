@@ -10794,6 +10794,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             playerLooping = false;
         } else if (savedLooping != null) {
             playerLooping = savedLooping;
+        } else if (!preview && MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_loop_videos", false)) {
+            playerLooping = true;
         } else {
             playerLooping = (currentMessageObject != null && currentMessageObject.getDuration() <= 30) || (pageBlocksAdapter != null && pageBlocksAdapter.isHardwarePlayer(currentIndex));
         }

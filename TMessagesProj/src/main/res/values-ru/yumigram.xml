@@ -31,4 +31,7 @@
     <string name="YumiProfileHeader">Профиль</string>
     <string name="YumiExpandProfileBio">Всегда разворачивать описание</string>
     <string name="YumiExpandProfileBioInfo">Показывать описание пользователя полностью при открытии профиля.</string>
+    <string name="YumiPhotoViewerHeader">Просмотр медиа</string>
+    <string name="YumiLoopVideos">Повторять видео по умолчанию</string>
+    <string name="YumiLoopVideosInfo">Действует во встроенном просмотрщике. Личная настройка видео важнее; живые фото, предпросмотр редактирования и встроенные веб-плееры исключены.</string>
 </resources>

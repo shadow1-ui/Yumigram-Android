@@ -32,4 +32,7 @@
     <string name="YumiProfileHeader">Profile</string>
     <string name="YumiExpandProfileBio">Always expand bio</string>
     <string name="YumiExpandProfileBioInfo">Show full user bios when opening profiles.</string>
+    <string name="YumiPhotoViewerHeader">Photo viewer</string>
+    <string name="YumiLoopVideos">Loop videos by default</string>
+    <string name="YumiLoopVideosInfo">Applies to the built-in viewer. A video’s own loop setting takes priority; live photos, editing previews and embedded players are excluded.</string>
 </resources>
