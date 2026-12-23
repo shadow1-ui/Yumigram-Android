@@ -74,6 +74,27 @@ public class VoIPHelper {
 
 	private static final int VOIP_SUPPORT_ID = 4244000;
 
+	// Ask only once the needed permissions are granted; permission callbacks re-enter startCall.
+	private static void confirmYumigramCall(Activity activity, AccountInstance accountInstance, boolean video, boolean group, Runnable proceed) {
+		final AccountInstance account = accountInstance != null ? accountInstance : AccountInstance.getInstance(UserConfig.selectedAccount);
+		if (!account.getMessagesController().getMainSettings().getBoolean("yumigram_confirm_call", false)) {
+			proceed.run();
+			return;
+		}
+		if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+		try {
+			new AlertDialog.Builder(activity)
+					.setTitle(LocaleController.getString(group ? R.string.YumiConfirmGroupCall : video ? R.string.VideoCall : R.string.Call))
+					.setMessage(LocaleController.getString(group ? R.string.YumiConfirmGroupCallQuestion : video ? R.string.YumiConfirmVideoCallQuestion : R.string.YumiConfirmVoiceCallQuestion))
+					.setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+					.setPositiveButton(LocaleController.getString(R.string.OK), (dialog, which) -> {
+						if (!activity.isFinishing() && !activity.isDestroyed()) proceed.run();
+					}).show();
+		} catch (Exception e) {
+			FileLog.e(e);
+		}
+	}
+
 	public static void startCall(TLRPC.User user, boolean videoCall, boolean canVideoCall, final Activity activity, TLRPC.UserFull userFull, AccountInstance accountInstance) {
 		if (accountInstance == null ? MessagesController.getInstance(UserConfig.selectedAccount).isFrozen() : accountInstance.getMessagesController().isFrozen()) {
 			AccountFrozenAlert.show(accountInstance == null ? UserConfig.selectedAccount : accountInstance.getCurrentAccount());
@@ -113,12 +134,12 @@ public class VoIPHelper {
 				permissions.add(Manifest.permission.CAMERA);
 			}
 			if (permissions.isEmpty()) {
-				initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance);
+				confirmYumigramCall(activity, accountInstance, videoCall, false, () -> initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance));
 			} else {
 				activity.requestPermissions(permissions.toArray(new String[0]), videoCall ? 102 : 101);
 			}
 		} else {
-			initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance);
+			confirmYumigramCall(activity, accountInstance, videoCall, false, () -> initiateCall(user, null, null, videoCall, canVideoCall, false, null, activity, null, accountInstance));
 		}
 	}
 
@@ -150,7 +171,7 @@ public class VoIPHelper {
 			return;
 		}
 
-		initiateCall(null, chat, hash, false, false, createCall, checkJoiner, activity, fragment, accountInstance);
+		confirmYumigramCall(activity, accountInstance, false, true, () -> initiateCall(null, chat, hash, false, false, createCall, checkJoiner, activity, fragment, accountInstance));
 	}
 
 	private static void initiateCall(TLRPC.User user, TLRPC.Chat chat, String hash, boolean videoCall, boolean canVideoCall, boolean createCall, Boolean checkJoiner, final Activity activity, BaseFragment fragment, AccountInstance accountInstance) {
