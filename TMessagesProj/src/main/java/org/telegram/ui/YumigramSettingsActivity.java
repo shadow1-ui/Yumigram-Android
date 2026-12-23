@@ -11,7 +11,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15;
 
     @Override protected CharSequence getTitle() { return getString(R.string.YumiSettings); }
 
@@ -28,6 +28,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(EDITOR_SIZE, getString(R.string.YumiEditorSize), String.valueOf(getMessagesController().getMainSettings().getInt("yumigram_editor_size", 18))));
         items.add(UItem.asButton(DOUBLE_TAP, getString(R.string.YumiDoubleTap), getString(getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1 ? R.string.YumiDoubleTapCopy : R.string.YumiDoubleTapReaction)));
         items.add(UItem.asCheck(EXACT_VIEWS, getString(R.string.YumiExactViews)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_exact_views", false)));
+        items.add(UItem.asCheck(CONFIRM_STICKER, getString(R.string.YumiConfirmSticker)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_sticker", false)));
+        items.add(UItem.asCheck(CONFIRM_GIF, getString(R.string.YumiConfirmGif)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_gif", false)));
         items.add(UItem.asCheck(NO_LINK_PREVIEWS, getString(R.string.YumiNoLinkPreviews)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_no_sent_previews", false)));
         items.add(UItem.asShadow(getString(R.string.YumiNoLinkPreviewsInfo)));
         items.add(UItem.asShadow(getString(R.string.YumiEditorSizeInfo)));
@@ -36,6 +38,9 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(HIDE_CAMERA, getString(R.string.YumiHideCamera)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_hide_attach_camera", false)));
         items.add(UItem.asCheck(ROUND_BACK, getString(R.string.YumiRoundBack)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_round_back_camera", false)));
         items.add(UItem.asShadow(getString(R.string.YumiMediaSettingsInfo)));
+        items.add(UItem.asHeader(getString(R.string.YumiPerformanceHeader)));
+        items.add(UItem.asButton(PERFORMANCE, getString(R.string.PowerUsage)));
+        items.add(UItem.asShadow(getString(R.string.YumiPerformanceInfo)));
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
@@ -48,14 +53,16 @@ public class YumigramSettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         } else if (item.id == OPEN_ARCHIVE) {
             presentFragment(new YumigramDeletedActivity());
+        } else if (item.id == PERFORMANCE) {
+            presentFragment(new LiteModeSettingsActivity());
         } else if (item.id == LARGE_EMOJI) {
             org.telegram.messenger.SharedConfig.toggleBigEmoji();
             listView.adapter.update(true);
         } else if (item.id == PAUSE_MUSIC) {
             org.telegram.messenger.SharedConfig.togglePauseMusicOnRecord();
             listView.adapter.update(true);
-        } else if (item.id == HIDE_CAMERA || item.id == ROUND_BACK || item.id == EXACT_VIEWS || item.id == NO_LINK_PREVIEWS) {
-            String key = item.id == HIDE_CAMERA ? "yumigram_hide_attach_camera" : item.id == ROUND_BACK ? "yumigram_round_back_camera" : item.id == NO_LINK_PREVIEWS ? "yumigram_no_sent_previews" : "yumigram_exact_views";
+        } else if (item.id == HIDE_CAMERA || item.id == ROUND_BACK || item.id == EXACT_VIEWS || item.id == NO_LINK_PREVIEWS || item.id == CONFIRM_STICKER || item.id == CONFIRM_GIF) {
+            String key = item.id == HIDE_CAMERA ? "yumigram_hide_attach_camera" : item.id == ROUND_BACK ? "yumigram_round_back_camera" : item.id == NO_LINK_PREVIEWS ? "yumigram_no_sent_previews" : item.id == CONFIRM_STICKER ? "yumigram_confirm_sticker" : item.id == CONFIRM_GIF ? "yumigram_confirm_gif" : "yumigram_exact_views";
             boolean value = getMessagesController().getMainSettings().getBoolean(key, false);
             getMessagesController().getMainSettings().edit().putBoolean(key, !value).apply();
             listView.adapter.update(true);

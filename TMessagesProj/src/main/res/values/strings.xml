@@ -12204,4 +12204,12 @@
     <string name="YumiExactViews">Show exact view counts</string>
     <string name="YumiNoLinkPreviews">Don’t attach link previews when sending</string>
     <string name="YumiNoLinkPreviewsInfo">Applies to text messages sent from the editor. A preview may still appear before sending.</string>
+    <string name="YumiConfirmSticker">Confirm stickers before sending</string>
+    <string name="YumiConfirmGif">Confirm GIFs before sending</string>
+    <string name="YumiConfirmStickerQuestion">Send this sticker?</string>
+    <string name="YumiConfirmGifQuestion">Send this GIF?</string>
+    <string name="YumiPerformanceHeader">Performance</string>
+    <string name="YumiPerformanceInfo">Telegram’s power-saving settings can reduce animations and effects. This may help on slower phones.</string>
+    <string name="YumiCopyStableChatLink">Copy ID-based chat link (limited)</string>
+    <string name="YumiStableChatLinkInfo">Copied. It may open the chat only if Telegram already knows this user.</string>
 </resources>

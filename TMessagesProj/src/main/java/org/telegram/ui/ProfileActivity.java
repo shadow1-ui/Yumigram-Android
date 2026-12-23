@@ -8080,6 +8080,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         AndroidUtilities.addToClipboard("https://" + getMessagesController().linkPrefix + "/" + username + "?profile");
                         BulletinFactory.of(this).createCopyBulletin(getString(R.string.YumiIdLinkCopied), resourcesProvider).show();
                     })
+                    .add(R.drawable.msg_link2, getString(R.string.YumiCopyStableChatLink), () -> {
+                        AndroidUtilities.addToClipboard("tg://openmessage?user_id=" + userId);
+                        BulletinFactory.of(this).createCopyBulletin(getString(R.string.YumiStableChatLinkInfo), resourcesProvider).show();
+                    })
                     .add(R.drawable.msg_copy, getString(R.string.ProfileCopyUsername), () -> {
                         AndroidUtilities.addToClipboard("@" + username);
                         BulletinFactory.of(this).createCopyBulletin(getString(R.string.UsernameCopied), resourcesProvider).show();

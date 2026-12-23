@@ -17119,8 +17119,11 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 delegate.onMessageSend(null, notify, scheduleDate, 0, 0);
                             }
                         };
-                        if (!showConfirmAlert(runnable)) {
-                            runnable.run();
+                        Runnable sendAfterConfirmation = () -> {
+                            if (!showConfirmAlert(runnable)) runnable.run();
+                        };
+                        if (!showYumigramSendConfirmation("yumigram_confirm_gif", R.string.YumiConfirmGifQuestion, sendAfterConfirmation)) {
+                            sendAfterConfirmation.run();
                         }
                     });
                 }
@@ -17393,11 +17396,26 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                     MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, parent, sticker, (int) (System.currentTimeMillis() / 1000), false);
                 };
-                if (!showConfirmAlert(runnable)) {
-                    runnable.run();
+                Runnable sendAfterConfirmation = () -> {
+                    if (!showConfirmAlert(runnable)) runnable.run();
+                };
+                if (!showYumigramSendConfirmation("yumigram_confirm_sticker", R.string.YumiConfirmStickerQuestion, sendAfterConfirmation)) {
+                    sendAfterConfirmation.run();
                 }
             });
         }
+    }
+
+    private boolean showYumigramSendConfirmation(String setting, int question, Runnable send) {
+        if (parentActivity == null || parentFragment == null || !MessagesController.getMainSettings(currentAccount).getBoolean(setting, false)) {
+            return false;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(parentActivity, resourcesProvider);
+        builder.setMessage(getString(question));
+        builder.setPositiveButton(getString(R.string.Send), (dialog, which) -> send.run());
+        builder.setNegativeButton(getString(R.string.Cancel), null);
+        parentFragment.showDialog(builder.create());
+        return true;
     }
 
     @Override

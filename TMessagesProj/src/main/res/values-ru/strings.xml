@@ -292,4 +292,12 @@
     <string name="YumiExactViews">Точное число просмотров</string>
     <string name="YumiNoLinkPreviews">Не прикреплять превью ссылок при отправке</string>
     <string name="YumiNoLinkPreviewsInfo">Для текстовых сообщений из поля ввода. До отправки превью может отображаться.</string>
+    <string name="YumiConfirmSticker">Подтверждать отправку стикеров</string>
+    <string name="YumiConfirmGif">Подтверждать отправку GIF</string>
+    <string name="YumiConfirmStickerQuestion">Отправить этот стикер?</string>
+    <string name="YumiConfirmGifQuestion">Отправить эту GIF?</string>
+    <string name="YumiPerformanceHeader">Производительность</string>
+    <string name="YumiPerformanceInfo">Штатные настройки энергосбережения Telegram позволяют уменьшить анимации и эффекты. Это может помочь на медленных телефонах.</string>
+    <string name="YumiCopyStableChatLink">Скопировать ссылку на чат по ID (с ограничениями)</string>
+    <string name="YumiStableChatLinkInfo">Скопировано. Чат может открыться, только если Telegram уже знает пользователя.</string>
 </resources>
