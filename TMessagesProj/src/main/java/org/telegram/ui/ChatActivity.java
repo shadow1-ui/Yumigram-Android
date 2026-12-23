@@ -1974,6 +1974,10 @@ public class ChatActivity extends BaseFragment implements
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).getPrimaryMessageObject() != null
                     && ((ChatMessageCell) view).getPrimaryMessageObject().yumigramDeleted) return false;
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 11) {
+                if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
+                return canYumigramCopyMessageLink(((ChatMessageCell) view).getPrimaryMessageObject());
+            }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 10) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
                 return canYumigramSelectText((ChatMessageCell) view);
@@ -2065,6 +2069,14 @@ public class ChatActivity extends BaseFragment implements
             }
             // A delayed gesture must never act on a local-only deleted copy.
             if (messageObject == null || messageObject.yumigramDeleted) return;
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 11) {
+                if (!actionBar.isActionModeShowed() && !isReport() && canYumigramCopyMessageLink(messageObject)) {
+                    selectedObject = messageObject;
+                    selectedObjectGroup = null;
+                    processSelectedOption(OPTION_COPY_LINK);
+                }
+                return;
+            }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 10) {
                 if (view instanceof ChatMessageCell && !actionBar.isActionModeShowed() && !isReport() && canYumigramSelectText((ChatMessageCell) view)) {
                     textSelectionHelper.selectYumigramText((ChatMessageCell) view);
@@ -2222,6 +2234,14 @@ public class ChatActivity extends BaseFragment implements
         return message != null && message.messageOwner != null && message.type == MessageObject.TYPE_TEXT
             && message.getId() > 0 && !message.isSending() && !message.isEditing() && !message.isSponsored()
             && !message.isEphemeralAndNotWelcome() && !message.isExpiredStory() && !TextUtils.isEmpty(message.messageText);
+    }
+
+    // Match Telegram's channel-message link availability; the server exports the link.
+    private boolean canYumigramCopyMessageLink(MessageObject message) {
+        return message != null && message.messageOwner != null && !message.yumigramDeleted && message.getId() > 0
+            && !message.isSending() && !message.isEditing() && !message.isSponsored() && !message.isEphemeral()
+            && ChatObject.isChannel(currentChat) && (!ChatObject.isMonoForum(currentChat) || ChatObject.canManageMonoForum(currentAccount, currentChat))
+            && message.getDialogId() != mergeDialogId && chatMode != MODE_SCHEDULED;
     }
 
     // Match Telegram's normal forwarding restrictions while allowing forwardable media too.

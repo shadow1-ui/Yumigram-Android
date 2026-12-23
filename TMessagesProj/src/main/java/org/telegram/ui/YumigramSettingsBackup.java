@@ -86,7 +86,7 @@ final class YumigramSettingsBackup {
     }
     private static boolean validInteger(String key, int value) {
         if (key.equals("yumigram_editor_size")) return value >= 14 && value <= 24;
-        if (key.equals("yumigram_double_tap")) return value >= 0 && value <= 10;
+        if (key.equals("yumigram_double_tap")) return value >= 0 && value <= 11;
         if (key.equals("yumigram_avatar_long_press")) return value >= 0 && value <= 5;
         if (key.equals("yumigram_sticker_size_percent")) return value == 50 || value == 65 || value == 80 || value == 100;
         return false;
