@@ -38,4 +38,6 @@
     <string name="YumiLoopVideosInfo">Applies to the built-in viewer. A video’s own loop setting takes priority; live photos, editing previews and embedded players are excluded.</string>
     <string name="YumiStickerSize">Sticker size in chats</string>
     <string name="YumiStickerSizeInfo">Affects regular stickers, not emoji or dice. Reopen a chat to apply the change.</string>
+    <string name="YumiHeartChecks">Heart status marks</string>
+    <string name="YumiHeartChecksInfo">Use hearts instead of outgoing message checks: one for sent and two for read. Reopen the chat to refresh.</string>
 </resources>

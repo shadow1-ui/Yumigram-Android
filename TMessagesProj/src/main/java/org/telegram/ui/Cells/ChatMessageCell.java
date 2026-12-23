@@ -274,6 +274,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         DownloadController.FileDownloadProgressListener, TextSelectionHelper.SelectableView,
         NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target, IMessageCell, ItemOptions.ScrimView {
     private final Paint yumigramDeletedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private Paint yumigramHeartPaint;
+    private Path yumigramHeartPath;
 
     private final static int TIME_APPEAR_MS = 200;
     private final static int UPLOADING_ALLOWABLE_ERROR = 1024 * 1024;
@@ -22612,6 +22614,26 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
+    private void drawYumigramHeart(Canvas canvas, float x, float y, int color, float alpha) {
+        if (yumigramHeartPaint == null) {
+            yumigramHeartPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            yumigramHeartPath = new Path();
+            yumigramHeartPath.moveTo(0.5f, 0.93f);
+            yumigramHeartPath.cubicTo(0.43f, 0.85f, 0.04f, 0.58f, 0.04f, 0.31f);
+            yumigramHeartPath.cubicTo(0.04f, 0.06f, 0.32f, 0.01f, 0.5f, 0.21f);
+            yumigramHeartPath.cubicTo(0.68f, 0.01f, 0.96f, 0.06f, 0.96f, 0.31f);
+            yumigramHeartPath.cubicTo(0.96f, 0.58f, 0.57f, 0.85f, 0.5f, 0.93f);
+            yumigramHeartPath.close();
+        }
+        yumigramHeartPaint.setColor(color);
+        yumigramHeartPaint.setAlpha(Math.max(0, Math.min(255, Math.round(Color.alpha(color) * alpha))));
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.scale(dp(7), dp(7));
+        canvas.drawPath(yumigramHeartPath, yumigramHeartPaint);
+        canvas.restore();
+    }
+
     private void drawStatusDrawable(Canvas canvas, boolean drawCheck1, boolean drawCheck2, boolean drawClock, boolean drawError, float alpha, boolean bigRadius, float timeYOffset, float layoutHeight, float progress, boolean moveCheck, boolean drawSelectionBackground) {
         if (currentMessageObject != null && currentMessageObject.yumigramDeleted) return;
         final boolean useScale = progress != 1f && !moveCheck;
@@ -22658,6 +22680,22 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 canvas.restore();
             }
             invalidate();
+        }
+        if ((drawCheck1 || drawCheck2) && MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_heart_checks", false)) {
+            // Retain Telegram's one/two status distinction and its clock/error states.
+            final boolean media = shouldDrawTimeOnMedia();
+            final int color = media
+                    ? getThemedColor(currentMessageObject.shouldDrawWithoutBackground() ? Theme.key_chat_serviceText : Theme.key_chat_mediaSentCheck)
+                    : getThemedColor(drawCheck1
+                        ? (drawSelectionBackground ? Theme.key_chat_outSentCheckReadSelected : Theme.key_chat_outSentCheckRead)
+                        : (drawSelectionBackground ? Theme.key_chat_outSentCheckSelected : Theme.key_chat_outSentCheck));
+            final float right = layoutWidth - dp(media ? (bigRadius ? 23.5f : 21.5f) : 18.5f) + offsetX;
+            final float bottom = media ? timeY + timeYOffset : layoutHeight - dp(pinnedBottom || pinnedTop ? 9 : 8) + timeYOffset;
+            final float a = alpha * (media ? timeAlpha : 1f);
+            if (drawCheck2) drawYumigramHeart(canvas, right - dp(7), bottom - dp(8), color, a);
+            if (drawCheck1) drawYumigramHeart(canvas, right - dp(14), bottom - dp(8), color, a * (moveCheck ? progress : 1f));
+            drawCheck1 = false;
+            drawCheck2 = false;
         }
         if (drawCheck2) {
             if (shouldDrawTimeOnMedia()) {

@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46;
 
     private enum Page { HOME, GENERAL, MESSAGES, GHOST, PROFILE, PHOTO_VIEWER }
     private final Page page;
@@ -82,6 +82,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(getString(R.string.YumiMessagesHeader)));
         items.add(UItem.asButton(OPEN_CHAT_APPEARANCE, getString(R.string.YumiChatAppearance)));
         items.add(UItem.asShadow(getString(R.string.YumiChatAppearanceInfo)));
+        items.add(UItem.asCheck(HEART_CHECKS, getString(R.string.YumiHeartChecks)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_heart_checks", false)));
+        items.add(UItem.asShadow(getString(R.string.YumiHeartChecksInfo)));
         items.add(UItem.asButton(EDITOR_SIZE, getString(R.string.YumiEditorSize), String.valueOf(getMessagesController().getMainSettings().getInt("yumigram_editor_size", 18))));
         items.add(UItem.asShadow(getString(R.string.YumiEditorSizeInfo)));
         items.add(UItem.asCheck(EDIT_PENCIL, getString(R.string.YumiEditPencil)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_edit_pencil", false)));
@@ -171,6 +173,10 @@ public class YumigramSettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         } else if (item.id == OPEN_CHAT_APPEARANCE) {
             presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
+        } else if (item.id == HEART_CHECKS) {
+            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_heart_checks", false);
+            getMessagesController().getMainSettings().edit().putBoolean("yumigram_heart_checks", !enabled).apply();
+            listView.adapter.update(true);
         } else if (item.id == FORWARD_HIDE_SENDER) {
             boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_forward_hide_sender", false);
             getMessagesController().getMainSettings().edit().putBoolean("yumigram_forward_hide_sender", !enabled).apply();
