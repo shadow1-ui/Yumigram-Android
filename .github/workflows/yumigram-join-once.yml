@@ -1,0 +1,30 @@
+name: Apply reviewed Yumigram channel join patch once
+on:
+  push:
+    branches: [main]
+    paths: [.github/yumigram-once/channel-join.patch]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply reviewed patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "471fc7dadb89d8d086de793faa11dbb72168b538"
+          echo '59ec9914927330812af7d9ac3c4549b656d00a9df377f572872dc07449242cb2  .github/yumigram-once/channel-join.patch' | sha256sum --check
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git apply --check .github/yumigram-once/channel-join.patch
+          git apply .github/yumigram-once/channel-join.patch
+          python3 -m unittest discover -s tests -q
+          git diff --check
+          git add TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java TMessagesProj/src/main/res/values-ru/yumigram.xml TMessagesProj/src/main/res/values/yumigram.xml tests/test_yumigram_join_confirmation.py
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Confirm channel joins from chat overlay'
+          git push origin HEAD:main
