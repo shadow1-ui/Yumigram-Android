@@ -70,6 +70,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
             items.add(UItem.asShadow(getString(R.string.YumiHideDialogStoriesInfo)));
             items.add(UItem.asCheck(DIALOGS_DOUBLE_BACK, getString(R.string.YumiDoubleBackExit)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_double_back_exit", false)));
             items.add(UItem.asShadow(getString(R.string.YumiDoubleBackExitInfo)));
+            items.add(UItem.asButton(OPEN_CHAT_APPEARANCE, getString(R.string.YumiDialogsSwipeSettings)));
+            items.add(UItem.asShadow(getString(R.string.YumiDialogsSwipeSettingsInfo)));
             items.add(UItem.asButton(DIALOGS_FOLDERS, getString(R.string.Filters)));
             items.add(UItem.asShadow(getString(R.string.YumiDialogsFoldersInfo)));
             return;

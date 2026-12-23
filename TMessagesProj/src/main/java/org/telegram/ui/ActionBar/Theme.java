@@ -1244,7 +1244,8 @@ public class Theme {
             if ("Blue".equals(name)) {
                 return getString(R.string.ThemeClassic);
             } else if ("Dark Blue".equals(name)) {
-                return getString(R.string.ThemeDark);
+                // Keep the internal key for existing theme selections and backups.
+                return getString(R.string.YumiThemeBlackSakura);
             } else if ("Arctic Blue".equals(name)) {
                 return getString(R.string.ThemeArcticBlue);
             } else if ("Day".equals(name)) {

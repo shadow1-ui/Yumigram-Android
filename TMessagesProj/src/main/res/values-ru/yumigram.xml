@@ -123,4 +123,7 @@
     <string name="YumiConfirmStory">Подтверждать открытие историй</string>
     <string name="YumiConfirmStoryInfo">Спрашивает перед открытием историй, включая собственные, кроме только что опубликованных историй и только что начатых эфиров. Переходы к другим историям внутри просмотра отдельно не подтверждаются. Открытие может засчитать просмотр.</string>
     <string name="YumiConfirmStoryQuestion">Открыть истории? Автор может увидеть просмотр.</string>
+    <string name="YumiThemeBlackSakura">Чёрная сакура</string>
+    <string name="YumiDialogsSwipeSettings">Действие свайпа в списке чатов</string>
+    <string name="YumiDialogsSwipeSettingsInfo">Открывает настройки оформления Telegram, где можно выбрать действие свайпа в списке чатов. Настройка общая для аккаунтов и не входит в резервную копию настроек Yumigram.</string>
 </resources>

@@ -124,4 +124,7 @@
     <string name="YumiConfirmStory">Confirm opening stories</string>
     <string name="YumiConfirmStoryInfo">Asks before opening the story viewer, including your own stories, except just-uploaded stories and newly started live broadcasts. Moving to other stories inside the viewer is not confirmed separately. Opening a story may register a view.</string>
     <string name="YumiConfirmStoryQuestion">Open the story viewer? Viewing a story may be visible to its owner.</string>
+    <string name="YumiThemeBlackSakura">Black Sakura</string>
+    <string name="YumiDialogsSwipeSettings">Chat list swipe action</string>
+    <string name="YumiDialogsSwipeSettingsInfo">Opens Telegram’s appearance settings, where you can choose a chat list swipe action. This setting is shared across accounts and is not included in the Yumigram settings backup.</string>
 </resources>
