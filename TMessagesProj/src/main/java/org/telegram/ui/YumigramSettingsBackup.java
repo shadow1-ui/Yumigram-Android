@@ -27,6 +27,7 @@ final class YumigramSettingsBackup {
         "yumigram_hide_attach_camera",
         "yumigram_hide_displayed_previews",
         "yumigram_hide_greeting_sticker",
+        "yumigram_hide_premium_emoji_tabs",
         "yumigram_keep_chats_on_jump",
         "yumigram_keep_sticker_tabs",
         "yumigram_keep_emoji_tabs",

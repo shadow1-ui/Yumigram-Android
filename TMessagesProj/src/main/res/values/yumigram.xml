@@ -64,4 +64,6 @@
     <string name="YumiContactAvatarProfileInfo">Tap an avatar in the main contacts list to open its profile. The rest of the row still opens the chat; search and contact pickers are unchanged.</string>
     <string name="YumiKeepEmojiTabs">Keep emoji category bar visible</string>
     <string name="YumiKeepEmojiTabsInfo">Keep the category bar visible while scrolling emoji. Search can still change its visibility. Reopen the emoji panel to apply.</string>
+    <string name="YumiHidePremiumEmojiTabs">Hide premium emoji pack tabs</string>
+    <string name="YumiHidePremiumEmojiTabsInfo">Hide pack tabs containing premium emoji, except group packs. Emoji remain available in the list and search. Reopen the emoji panel to apply.</string>
 </resources>

@@ -8017,8 +8017,19 @@ public class EmojiView extends FrameLayout implements
 
     public ArrayList<EmojiPack> getEmojipacks() {
         ArrayList<EmojiPack> packs = new ArrayList<>();
+        boolean hidePremiumTabs = MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_hide_premium_emoji_tabs", false);
         for (int i = 0; i < emojipacksProcessed.size(); ++i) {
             EmojiPack pack = emojipacksProcessed.get(i);
+            if (hidePremiumTabs && !pack.forGroup && pack.documents != null) {
+                boolean containsPremium = false;
+                for (TLRPC.Document document : pack.documents) {
+                    if (document != null && !MessageObject.isFreeEmoji(document)) {
+                        containsPremium = true;
+                        break;
+                    }
+                }
+                if (containsPremium) continue;
+            }
             if (!pack.featured && (pack.installed || installedEmojiSets.contains(pack.set.id)) || pack.featured && !(pack.installed || installedEmojiSets.contains(pack.set.id))) {
                 packs.add(pack);
             }
