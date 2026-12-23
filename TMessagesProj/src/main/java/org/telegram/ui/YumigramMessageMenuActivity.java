@@ -22,7 +22,7 @@ public class YumigramMessageMenuActivity extends UniversalFragment {
         ChatActivity.OPTION_REPORT_CHAT, ChatActivity.OPTION_DELETE,
         ChatActivity.OPTION_RETRY, ChatActivity.OPTION_CANCEL_SENDING,
         ChatActivity.OPTION_UNVOTE, ChatActivity.OPTION_STOP_POLL_OR_QUIZ, ChatActivity.OPTION_VIEW_STATISTICS,
-        ChatActivity.OPTION_ADD_CONTACT, ChatActivity.OPTION_COPY_PHONE_NUMBER, ChatActivity.OPTION_CALL, ChatActivity.OPTION_CALL_AGAIN,
+        ChatActivity.OPTION_ADD_CONTACT, ChatActivity.OPTION_COPY_PHONE_NUMBER, ChatActivity.OPTION_CALL, ChatActivity.OPTION_CALL_AGAIN, ChatActivity.OPTION_RATE_CALL,
         ChatActivity.OPTION_APPLY_LOCALIZATION_OR_THEME, ChatActivity.OPTION_SEND_NOW, ChatActivity.OPTION_EDIT_SCHEDULE_TIME,
         ChatActivity.OPTION_EDIT_TODO, ChatActivity.OPTION_ADD_TO_TODO, ChatActivity.OPTION_FACT_CHECK
     };
@@ -37,7 +37,7 @@ public class YumigramMessageMenuActivity extends UniversalFragment {
         R.string.ReportChat, R.string.Delete,
         R.string.Retry, R.string.CancelSending,
         R.string.Unvote, R.string.YumiMenuStopPoll, R.string.PollV2MenuViewStats,
-        R.string.AddContactTitle, R.string.YumiMenuCopyPhone, R.string.Call, R.string.CallAgain,
+        R.string.AddContactTitle, R.string.YumiMenuCopyPhone, R.string.Call, R.string.CallAgain, R.string.CallMessageReportProblem,
         R.string.YumiMenuApplyFile, R.string.MessageScheduleSend, R.string.MessageScheduleEditTime,
         R.string.EditToDo, R.string.AddTasks, R.string.YumiMenuFactCheck
     };
@@ -73,6 +73,7 @@ public class YumigramMessageMenuActivity extends UniversalFragment {
             case ChatActivity.OPTION_COPY_PHONE_NUMBER: return "yumigram_menu_copy_phone";
             case ChatActivity.OPTION_CALL: return "yumigram_menu_call_contact";
             case ChatActivity.OPTION_CALL_AGAIN: return "yumigram_menu_call_again";
+            case ChatActivity.OPTION_RATE_CALL: return "yumigram_menu_rate_call";
             case ChatActivity.OPTION_APPLY_LOCALIZATION_OR_THEME: return "yumigram_menu_apply_file";
             case ChatActivity.OPTION_SEND_NOW: return "yumigram_menu_send_now";
             case ChatActivity.OPTION_EDIT_SCHEDULE_TIME: return "yumigram_menu_edit_schedule";

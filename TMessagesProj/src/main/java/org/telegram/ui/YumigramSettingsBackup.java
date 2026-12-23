@@ -61,6 +61,7 @@ final class YumigramSettingsBackup {
         "yumigram_menu_gallery",
         "yumigram_menu_pin",
         "yumigram_menu_poll_stats",
+        "yumigram_menu_rate_call",
         "yumigram_menu_reply",
         "yumigram_menu_report",
         "yumigram_menu_retry",

@@ -33,6 +33,14 @@ class MessageMenuChecks(unittest.TestCase):
                 if lang == 'values' or label.startswith('YumiMenu'):
                     self.assertTrue(strings.get(label), (lang, label))
 
+    def test_call_quality_action_is_configurable_and_backed_up(self):
+        menu = (JAVA / 'YumigramMessageMenuActivity.java').read_text()
+        backup = (JAVA / 'YumigramSettingsBackup.java').read_text()
+        self.assertIn('ChatActivity.OPTION_RATE_CALL', menu)
+        self.assertIn('R.string.CallMessageReportProblem', menu)
+        self.assertIn('case ChatActivity.OPTION_RATE_CALL: return "yumigram_menu_rate_call";', menu)
+        self.assertIn('"yumigram_menu_rate_call"', backup)
+
     def test_gallery_variants_share_a_preference_and_filter_removes_only_items(self):
         menu = (JAVA / 'YumigramMessageMenuActivity.java').read_text()
         self.assertRegex(menu, r'case ChatActivity\.OPTION_SAVE_TO_GALLERY:\s*case ChatActivity\.OPTION_SAVE_TO_GALLERY2: return "yumigram_menu_gallery";')
