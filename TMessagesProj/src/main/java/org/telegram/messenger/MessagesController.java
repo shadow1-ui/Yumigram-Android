@@ -12986,7 +12986,10 @@ public class MessagesController extends BaseController implements NotificationCe
             monoForumPeerId = 0;
         }
 
-        if (createReadTask) {
+        // Do not queue receipts for reads performed in ghost mode. Otherwise turning
+        // it off before the delayed task runs could send those receipts afterwards.
+        // Secret chats keep Telegram's original expiry and read behavior.
+        if (createReadTask && (!isYumigramGhostMode() || DialogObject.isEncryptedDialog(dialogId))) {
             Utilities.stageQueue.postRunnable(() -> {
                 ReadTask currentReadTask;
                 if (threadId != 0) {
@@ -14348,7 +14351,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 YumigramDeletedArchive.deleteForUser(yumigramOldUserId));
         }
         mainPreferences.edit().remove("yumigram_ghost_mode").remove("yumigram_archive_deleted")
-            .remove("yumigram_editor_size").remove("yumigram_double_tap").remove("yumigram_avatar_long_press").remove("yumigram_exact_views")
+            .remove("yumigram_saved_drafts").remove("yumigram_show_drafts_emoji_button").remove("yumigram_editor_size").remove("yumigram_double_tap").remove("yumigram_avatar_long_press").remove("yumigram_exact_views")
             .remove("yumigram_hide_attach_camera").remove("yumigram_round_back_camera").remove("yumigram_expand_profile_bio").remove("yumigram_loop_videos").remove("yumigram_sticker_size_percent").remove("yumigram_heart_checks").remove("yumigram_confirm_message_links").remove("yumigram_hide_greeting_sticker").remove("yumigram_keep_sticker_tabs").remove("yumigram_keep_emoji_tabs").remove("yumigram_confirm_channel_join").remove("yumigram_confirm_direct_forward").remove("yumigram_keep_selection_after_forward").remove("yumigram_auto_download_gif").remove("yumigram_hide_premium_emoji_tabs").remove("yumigram_contact_avatar_profile")
             .remove("yumigram_no_sent_previews").remove("yumigram_forward_hide_sender").remove("yumigram_confirm_sticker")
             .remove("yumigram_confirm_gif").remove("yumigram_copy_sender")
@@ -14367,7 +14370,9 @@ public class MessagesController extends BaseController implements NotificationCe
             .remove("yumigram_menu_retry").remove("yumigram_menu_cancel_sending")
             .remove("yumigram_menu_unvote").remove("yumigram_menu_stop_poll").remove("yumigram_menu_poll_stats")
             .remove("yumigram_menu_add_contact").remove("yumigram_menu_copy_phone")
-            .remove("yumigram_menu_call_contact").remove("yumigram_menu_call_again").apply();
+            .remove("yumigram_menu_call_contact").remove("yumigram_menu_call_again")
+            .remove("yumigram_menu_apply_file").remove("yumigram_menu_send_now").remove("yumigram_menu_edit_schedule")
+            .remove("yumigram_menu_edit_todo").remove("yumigram_menu_add_todo").remove("yumigram_menu_fact_check").apply();
         if (type == 1) {
             GramWalletStorage.wipeForUser(ApplicationLoader.applicationContext, currentAccount, getUserConfig().getClientUserId());
             unregistedPush();

@@ -4205,7 +4205,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     args.putLong("user_id", user.id);
                     presentFragment(new ChatActivity(args));
                 } else {
-                    FileLog.e("cant import contact token. token=" + contactToken + " err=" + (error == null ? null : error.text));
+                    FileLog.e("cant import contact token, err=" + (error == null ? null : error.text));
                     BulletinFactory.of(mainFragmentsStack.get(mainFragmentsStack.size() - 1)).createErrorBulletin(LocaleController.getString(R.string.NoUsernameFound)).show();
                 }
 

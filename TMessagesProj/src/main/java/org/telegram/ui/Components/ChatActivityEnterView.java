@@ -10684,6 +10684,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         allowGifs = needGifs;
         if (emojiView != null) {
             emojiView.setAllow(allowStickers, allowGifs, true);
+        if (parentFragment != null && parentFragment.canUseYumigramDrafts() && mOverrideEditTextView == null && MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("yumigram_show_drafts_emoji_button", false)) {
+            emojiView.setYumigramDraftsAction(() -> { if (parentFragment != null && mOverrideEditTextView == null) parentFragment.openYumigramDrafts(); });
+        }
         }
         setEmojiButtonImage(false, !isPaused);
     }

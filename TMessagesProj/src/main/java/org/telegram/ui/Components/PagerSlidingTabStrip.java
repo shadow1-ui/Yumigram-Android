@@ -68,6 +68,8 @@ public class PagerSlidingTabStrip extends HorizontalScrollView implements Theme.
     private ViewPager pager;
 
     private int tabCount;
+    private CharSequence extraActionLabel;
+    private Runnable extraAction;
 
     private int currentPosition = 0;
     private float currentPositionOffset = 0f;
@@ -120,6 +122,12 @@ public class PagerSlidingTabStrip extends HorizontalScrollView implements Theme.
         this.delegatePageListener = listener;
     }
 
+    public void setExtraAction(CharSequence label, Runnable action) {
+        extraActionLabel = label;
+        extraAction = action;
+        if (pager != null && pager.getAdapter() != null) notifyDataSetChanged();
+    }
+
     public void notifyDataSetChanged() {
         tabsContainer.removeAllViews();
         tabCount = pager.getAdapter().getCount();
@@ -136,6 +144,19 @@ public class PagerSlidingTabStrip extends HorizontalScrollView implements Theme.
             }
         }
         updateTabStyles();
+        if (extraAction != null && extraActionLabel != null) {
+            TextView action = new TextView(getContext());
+            action.setText(extraActionLabel);
+            action.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+            action.setTypeface(AndroidUtilities.bold());
+            action.setTextColor(getGlassIconColor(0.6f));
+            action.setGravity(Gravity.CENTER);
+            action.setFocusable(true);
+            action.setPadding(AndroidUtilities.dp(16), 0, AndroidUtilities.dp(16), 0);
+            action.setOnClickListener(v -> { if (extraAction != null) extraAction.run(); });
+            ScaleStateListAnimator.apply(action, .025f, 1.2f);
+            tabsContainer.addView(action, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+        }
         getViewTreeObserver().addOnGlobalLayoutListener(new OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {

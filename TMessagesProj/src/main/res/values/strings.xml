@@ -12249,4 +12249,20 @@
     <string name="YumiReactionsMenu">Show reactions in message menu</string>
     <string name="YumiReactionEffects">Reaction visual effects</string>
     <string name="YumiCompactMenu">Compact message menu</string>
+    <string name="YumiDraftsTitle">Saved text templates</string>
+    <string name="YumiDraftsInfo">Reusable text is stored locally for this account. Tap to edit, hold to delete. Templates are not included in Yumigram settings backup.</string>
+    <string name="YumiDraftsPickInfo">Tap a template to insert it at the cursor. Nothing is sent automatically.</string>
+    <string name="YumiDraftsError">Could not read or save templates. Existing data was not replaced.</string>
+    <string name="YumiDraftsEmpty">No saved text templates yet.</string>
+    <string name="YumiDraftsAdd">Add template</string>
+    <string name="YumiDraftsDelete">Delete template</string>
+    <string name="YumiDraftsDeleteConfirm">Delete this saved text template?</string>
+    <string name="YumiDraftsName">Title</string>
+    <string name="YumiDraftsText">Text</string>
+    <string name="YumiDraftsEdit">Edit template</string>
+    <string name="YumiDraftsRequired">Required</string>
+    <string name="YumiDraftsEmojiButton">Show templates in emoji panel</string>
+    <string name="YumiDraftsEmojiButtonInfo">Adds a template shortcut to the emoji panel in ordinary chats. Reopen the chat to apply.</string>
+    <string name="YumiMenuApplyFile">Apply language or theme file</string>
+    <string name="YumiMenuFactCheck">Add or edit fact check</string>
 </resources>

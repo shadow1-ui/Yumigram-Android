@@ -207,6 +207,7 @@ public class EmojiView extends FrameLayout implements
     private View bottomTabContainerBackground;
     private ImageView floatingButton;
     private PagerSlidingTabStrip typeTabs;
+    private Runnable yumigramDraftsAction;
     private ImageView backspaceButton;
     private ImageView stickerSettingsButton;
     private ImageView searchButton;
@@ -300,7 +301,7 @@ public class EmojiView extends FrameLayout implements
             }
         }
         if (typeTabs != null) {
-            AndroidUtilities.updateViewVisibilityAnimated(typeTabs, currentTabs.size() > 1, 1, animated);
+            AndroidUtilities.updateViewVisibilityAnimated(typeTabs, currentTabs.size() > 1 || yumigramDraftsAction != null, 1, animated);
         }
         if (pager != null) {
             pager.setAdapter(null);
@@ -309,6 +310,18 @@ public class EmojiView extends FrameLayout implements
                 typeTabs.setViewPager(pager);
             }
         }
+    }
+
+    /** Optional shortcut to local text templates; this is an action, not a pager page. */
+    public void setYumigramDraftsAction(Runnable action) {
+        yumigramDraftsAction = action;
+        if (typeTabs == null) return;
+        typeTabs.setExtraAction(action == null ? null : getString(R.string.YumiDraftsTitle), action);
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) typeTabs.getLayoutParams();
+        params.width = action == null ? LayoutHelper.WRAP_CONTENT : LayoutHelper.MATCH_PARENT;
+        params.leftMargin = params.rightMargin = action == null ? 0 : dp(52);
+        typeTabs.setLayoutParams(params);
+        AndroidUtilities.updateViewVisibilityAnimated(typeTabs, currentTabs.size() > 1 || action != null, 1, false);
     }
 
     private boolean allowEmojisForNonPremium;

@@ -1734,8 +1734,33 @@ public class ChatActivity extends BaseFragment implements
 
     private final static int chat_menu_topic_create = 73;
     private final static int chat_menu_topics_panel = 75;
+    private final static int yumigram_drafts = 76;
 
     private final static int id_chat_compose_panel = 1000;
+
+    public boolean canUseYumigramDrafts() {
+        return !isFinishing() && chatMode == MODE_DEFAULT && !inPreviewMode && currentEncryptedChat == null;
+    }
+
+    /** Opens local templates in an ordinary chat without sending a message. */
+    public void openYumigramDrafts() {
+        if (!canUseYumigramDrafts() || chatActivityEnterView == null || chatActivityEnterView.getVisibility() != View.VISIBLE) return;
+        final int account = currentAccount;
+        final long owner = getUserConfig().getClientUserId();
+        final long chatId = dialog_id;
+        presentFragment(new YumigramDraftsActivity(text -> {
+            if (isFinishing() || currentAccount != account || owner == 0 || getUserConfig().getClientUserId() != owner || dialog_id != chatId || chatActivityEnterView == null || chatActivityEnterView.getEditText() == null) return;
+            int length = chatActivityEnterView.getEditText().length();
+            int cursor = chatActivityEnterView.getCursorPosition();
+            int selectionLength = chatActivityEnterView.getSelectionLength();
+            if (cursor < 0 || cursor > length) { cursor = length; selectionLength = 0; }
+            int end = cursor + selectionLength;
+            int start = Math.max(0, Math.min(length, Math.min(cursor, end)));
+            end = Math.max(start, Math.min(length, Math.max(cursor, end)));
+            chatActivityEnterView.replaceWithText(start, end - start, text, true);
+            chatActivityEnterView.setFieldFocused();
+        }));
+    }
 
     RecyclerListView.OnItemLongClickListenerExtended onItemLongClickListener = new RecyclerListView.OnItemLongClickListenerExtended() {
         @Override
@@ -4059,6 +4084,8 @@ public class ChatActivity extends BaseFragment implements
                             finishFragment();
                         }
                     }
+                } else if (id == yumigram_drafts) {
+                    openYumigramDrafts();
                 } else if (id == view_as_topics) {
                     if (getUserConfig().getClientUserId() == dialog_id) {
                         getMessagesController().setSavedViewAs(true);
@@ -4716,6 +4743,9 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
+            if (chatMode == MODE_DEFAULT && !inPreviewMode && currentEncryptedChat == null) {
+                headerItem.lazilyAddSubItem(yumigram_drafts, R.drawable.msg_edit, getString(R.string.YumiDraftsTitle));
+            }
             if (searchItem != null) {
                 headerItem.lazilyAddSubItem(search, R.drawable.msg_search, LocaleController.getString(R.string.Search));
             }
