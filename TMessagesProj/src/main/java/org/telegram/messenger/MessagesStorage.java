@@ -16299,21 +16299,23 @@ public class MessagesStorage extends BaseController {
                 } finally {
                     buffer.reuse();
                 }
-                // Never preserve secret, expiring, or protected content. Photos are
-                // included only when a local file already exists; never fetch it.
+                // Never preserve secret, expiring, or protected content. Media is
+                // copied only if Telegram already has the complete file locally.
                 if (!(message instanceof TLRPC.TL_message) || message.noforwards || message.ttl_period != 0 || message.ttl != 0) continue;
                 boolean textOnly = message.media == null || message.media instanceof TLRPC.TL_messageMediaEmpty;
-                boolean cachedPhoto = message.media instanceof TLRPC.TL_messageMediaPhoto && message.media.photo != null
-                    && message.media.ttl_seconds == 0 && !message.media.live_photo && message.grouped_id == 0 && payload != null;
-                if ((!textOnly && !cachedPhoto) || (textOnly && TextUtils.isEmpty(message.message))) continue;
+                boolean cachedPhoto = message.media instanceof TLRPC.TL_messageMediaPhoto && message.media.photo != null;
+                boolean cachedDocument = message.media instanceof TLRPC.TL_messageMediaDocument && message.media.document != null;
+                boolean cachedMedia = (cachedPhoto || cachedDocument) && message.media.ttl_seconds == 0
+                    && !message.media.live_photo && message.grouped_id == 0 && payload != null;
+                if ((!textOnly && !cachedMedia) || (textOnly && TextUtils.isEmpty(message.message))) continue;
                 YumigramDeletedArchive.Entry e = new YumigramDeletedArchive.Entry();
                 e.dialogId = did; e.messageId = cursor.intValue(1);
                 e.senderId = MessageObject.getFromChatId(message); e.date = message.date;
                 e.text = message.message == null ? "" : message.message;
                 e.payload = payload;
-                if (cachedPhoto) {
+                if (cachedMedia) {
                     File best = getFileLoader().getPathToMessage(message, false);
-                    if (best == null || !best.isFile()) {
+                    if (cachedPhoto && (best == null || !best.isFile())) {
                         best = null;
                         long bestArea = 0;
                         for (TLRPC.PhotoSize size : message.media.photo.sizes) {
@@ -16325,9 +16327,9 @@ public class MessagesStorage extends BaseController {
                             }
                         }
                     }
-                    try { e.photo = YumigramDeletedArchive.copyCachedPhoto(selfId, did, e.messageId, best); }
+                    try { e.localFile = YumigramDeletedArchive.copyCachedMedia(selfId, did, e.messageId, best); }
                     catch (Exception exception) { FileLog.e(exception); }
-                    if (e.photo == null) continue;
+                    if (e.localFile == null) continue;
                 }
                 entries.add(e);
             }

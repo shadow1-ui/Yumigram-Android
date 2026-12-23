@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.ArrayList;
 
-/** Local-only bounded text archive. Each Telegram user has a separate database. */
+/** Local-only bounded archive of cached messages. Each Telegram user has a separate database. */
 public final class YumigramDeletedArchive extends SQLiteOpenHelper {
     public static final int LIMIT = 5000;
     public static final class Entry {
@@ -20,39 +20,43 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
         public int messageId, date;
         public String text;
         public byte[] payload; // Optional cached Telegram message, preserving text formatting.
-        public String photo; // Relative name only; bytes remain in app-private no-backup storage.
+        public String localFile; // Relative name only; bytes remain in app-private no-backup storage.
     }
 
     private static File databaseFile(long userId) {
         return new File(ApplicationLoader.applicationContext.getNoBackupFilesDir(), "yumigram_deleted_" + userId + ".db");
     }
-    private static File photoDirectory(long userId) {
+    private static File mediaDirectory(long userId) {
         return new File(ApplicationLoader.applicationContext.getNoBackupFilesDir(), "yumigram_deleted_media_" + userId);
     }
-    public static File photoFile(long userId, String name) {
-        if (name == null || !name.matches("-?[0-9]+_[0-9]+\\.jpg")) return null;
-        return new File(photoDirectory(userId), name);
+    public static File mediaFile(long userId, String name) {
+        if (name == null || !name.matches("-?[0-9]+_[0-9]+\\.[a-z0-9]{1,8}")) return null;
+        return new File(mediaDirectory(userId), name);
     }
     public static void deleteForUser(long userId) {
         SQLiteDatabase.deleteDatabase(databaseFile(userId));
-        File dir = photoDirectory(userId);
+        File dir = mediaDirectory(userId);
         File[] files = dir.listFiles();
         if (files != null) for (File file : files) file.delete();
         dir.delete();
     }
-    /** Copy only already-downloaded non-expiring photos; never request remote media. */
-    public static String copyCachedPhoto(long userId, long did, int mid, File source) throws IOException {
-        if (source == null || !source.isFile() || source.length() <= 0 || source.length() > 16L * 1024 * 1024) return null;
-        File dir = photoDirectory(userId);
+    /** Copy only already-downloaded, eligible media; never request remote media. */
+    public static String copyCachedMedia(long userId, long did, int mid, File source) throws IOException {
+        if (source == null || !source.isFile() || source.length() <= 0 || source.length() > 64L * 1024 * 1024) return null;
+        File dir = mediaDirectory(userId);
         if (!dir.isDirectory() && !dir.mkdirs()) return null;
-        String name = did + "_" + mid + ".jpg";
-        File target = photoFile(userId, name);
+        String sourceName = source.getName();
+        int dot = sourceName.lastIndexOf('.');
+        String extension = dot < 0 ? "bin" : sourceName.substring(dot + 1).toLowerCase(java.util.Locale.ROOT);
+        if (!extension.matches("[a-z0-9]{1,8}")) extension = "bin";
+        String name = did + "_" + mid + "." + extension;
+        File target = mediaFile(userId, name);
         if (target == null) return null;
         if (target.isFile()) return name;
         long used = 0;
         File[] existing = dir.listFiles();
         if (existing != null) for (File file : existing) used += file.length();
-        if (used + source.length() > 512L * 1024 * 1024) return null;
+        if (used + source.length() > 1024L * 1024 * 1024) return null;
         File temp = new File(dir, name + ".tmp");
         try {
             try (FileInputStream in = new FileInputStream(source); FileOutputStream out = new FileOutputStream(temp)) {
@@ -90,7 +94,7 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
                 values.put("date", entry.date);
                 values.put("body", entry.text);
                 if (entry.payload != null) values.put("payload", entry.payload);
-                if (entry.photo != null) values.put("photo", entry.photo);
+                if (entry.localFile != null) values.put("photo", entry.localFile);
                 db.insertWithOnConflict("deleted", null, values, SQLiteDatabase.CONFLICT_IGNORE);
             }
             // Delete by indexed rowid range instead of scanning every retained row.
@@ -105,7 +109,7 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
         try (Cursor c = db.rawQuery("SELECT photo FROM deleted WHERE photo IS NOT NULL", null)) {
             while (c.moveToNext()) referenced.add(c.getString(0));
         }
-        File[] files = photoDirectory(userId).listFiles();
+        File[] files = mediaDirectory(userId).listFiles();
         if (files != null) for (File file : files) if (!referenced.contains(file.getName())) file.delete();
     }
     public ArrayList<Entry> load() {
@@ -114,7 +118,7 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
             while (c.moveToNext()) {
                 Entry e = new Entry();
                 e.dialogId = c.getLong(0); e.messageId = c.getInt(1); e.senderId = c.getLong(2);
-                e.date = c.getInt(3); e.text = c.getString(4); e.payload = c.getBlob(5); e.photo = c.getString(6); result.add(e);
+                e.date = c.getInt(3); e.text = c.getString(4); e.payload = c.getBlob(5); e.localFile = c.getString(6); result.add(e);
             }
         }
         return result;
@@ -128,14 +132,14 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
             while (c.moveToNext()) {
                 Entry e = new Entry();
                 e.dialogId = c.getLong(0); e.messageId = c.getInt(1); e.senderId = c.getLong(2);
-                e.date = c.getInt(3); e.text = c.getString(4); e.payload = c.getBlob(5); e.photo = c.getString(6); result.add(e);
+                e.date = c.getInt(3); e.text = c.getString(4); e.payload = c.getBlob(5); e.localFile = c.getString(6); result.add(e);
             }
         }
         return result;
     }
     public void clear() {
         getWritableDatabase().delete("deleted", null, null);
-        File[] files = photoDirectory(userId).listFiles();
+        File[] files = mediaDirectory(userId).listFiles();
         if (files != null) for (File file : files) file.delete();
     }
 }

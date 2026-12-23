@@ -12315,8 +12315,10 @@ public class MessageObject {
         File cacheFile = null;
         attachPathExists = false;
         mediaExists = false;
-        if (yumigramDeleted && type == TYPE_PHOTO && !TextUtils.isEmpty(messageOwner.attachPath)) {
-            attachPathExists = FilePathDatabase.fileExists(new File(messageOwner.attachPath));
+        if (yumigramDeleted && !TextUtils.isEmpty(messageOwner.attachPath)) {
+            // The private copy was just written and may not yet be indexed by
+            // FilePathDatabase; inspect it directly rather than the cache index.
+            attachPathExists = new File(messageOwner.attachPath).isFile();
             mediaExists = attachPathExists;
             return;
         }

@@ -9119,7 +9119,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         flipImage = true;
                     }
                     if (messageObject.getDocument() != null) {
-                        if (messageObject.isVideoSticker()) {
+                        if (messageObject.yumigramDeleted && messageObject.attachPathExists && !TextUtils.isEmpty(messageObject.messageOwner.attachPath)) {
+                            photoImage.setImage(ImageLocation.getForPath(messageObject.messageOwner.attachPath), messageObject.isVideoSticker() ? ImageLoader.AUTOPLAY_FILTER : filter,
+                                    null, null, thumb != null ? thumb : currentPhotoObjectThumbStripped,
+                                    messageObject.getDocument().size, isWebpSticker ? "webp" : null, parentObject, 1);
+                        } else if (messageObject.isVideoSticker()) {
                             photoImage.setImage(ImageLocation.getForDocument(messageObject.getDocument()), ImageLoader.AUTOPLAY_FILTER,
                                     ImageLocation.getForObject(currentPhotoObjectThumb, photoParentObject), "b1",
                                     messageObject.pathThumb,
@@ -9725,7 +9729,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         }
 
                         final String filter = currentMessageObject.isLivePhoto() ? ImageLoader.AUTOPLAY_FILTER_NONLOOP : ImageLoader.AUTOPLAY_FILTER;
-                        if (currentMessageObject.videoEditedInfo != null && currentMessageObject.videoEditedInfo.canAutoPlaySourceVideo() && document != null) {
+                        if (messageObject.yumigramDeleted && messageObject.attachPathExists && !TextUtils.isEmpty(messageObject.messageOwner.attachPath) && document != null) {
+                            photoImage.setImage(ImageLocation.getForPath(messageObject.messageOwner.attachPath), filter,
+                                null, null, null, null, currentPhotoObjectThumbStripped, document.size, null, messageObject, 0);
+                        } else if (currentMessageObject.videoEditedInfo != null && currentMessageObject.videoEditedInfo.canAutoPlaySourceVideo() && document != null) {
                             photoImage.setImage(ImageLocation.getForPath(currentMessageObject.videoEditedInfo.originalPath), filter, ImageLocation.getForObject(currentPhotoObject, photoParentObject), currentPhotoFilter, ImageLocation.getForDocument(currentPhotoObjectThumb, document), currentPhotoFilterThumb, currentPhotoObjectThumbStripped, document.size, null, messageObject, 0);
                             photoImage.setMediaStartEndTime(currentMessageObject.videoEditedInfo.startTime / 1000, currentMessageObject.videoEditedInfo.endTime / 1000);
                         } else if (messageObject.cachedQuality != null) {
@@ -9755,8 +9762,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     } else if (messageObject.type == MessageObject.TYPE_PHOTO) {
                         if (messageObject.yumigramDeleted && messageObject.attachPathExists && !TextUtils.isEmpty(messageObject.messageOwner.attachPath)) {
                             photoImage.setImage(ImageLocation.getForPath(messageObject.messageOwner.attachPath), currentPhotoFilter,
-                                ImageLocation.getForObject(currentPhotoObjectThumb, photoParentObject), currentPhotoFilterThumb,
-                                currentPhotoObjectThumbStripped, 0, null, messageObject, cacheType);
+                                null, null, currentPhotoObjectThumbStripped, 0, null, messageObject, cacheType);
                         } else if (messageObject.useCustomPhoto) {
                             photoImage.setImageBitmap(getResources().getDrawable(R.drawable.theme_preview_image));
                         } else {
@@ -17797,7 +17803,19 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public void drawBackgroundInternal(Canvas canvas, boolean fromParent) {
-        drawBackgroundInternal(canvas, fromParent, false);
+        // Most chat bubbles are painted by the parent, outside drawInternal's
+        // alpha layer. Fade those separately, without mutating shared drawables.
+        if (fromParent && currentMessageObject != null && currentMessageObject.yumigramDeleted) {
+            int restore = canvas.getSaveCount();
+            canvas.saveLayerAlpha(0, 0, getMeasuredWidth(), getMeasuredHeight(), 178);
+            try {
+                drawBackgroundInternal(canvas, true, false);
+            } finally {
+                canvas.restoreToCount(restore);
+            }
+        } else {
+            drawBackgroundInternal(canvas, fromParent, false);
+        }
     }
 
     @SuppressLint("WrongCall")

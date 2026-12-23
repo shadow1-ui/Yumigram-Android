@@ -22087,6 +22087,8 @@ public class ChatActivity extends BaseFragment implements
             getMessagesController().markDialogAsRead(dialog_id, messageObject.getId(), messageObject.getId(), messageObject.messageOwner.date, false, 0, 0, true, 0);
             AndroidUtilities.cancelRunOnUIThread(fragmentTransitionRunnable);
             fragmentTransitionRunnable.run();
+            // This special empty-history branch returns before the normal lookup.
+            if ((Long) args[0] == dialog_id) loadYumigramDeletedForVisibleHistory();
             return;
         }
         if (chatMode != mode && (chatMode != MODE_SAVED || getSavedDialogId() == getUserConfig().getClientUserId())) {
@@ -27960,11 +27962,27 @@ public class ChatActivity extends BaseFragment implements
 
     private void insertYumigramDeleted(ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry> entries) {
         if (!canShowYumigramDeleted() || entries == null || chatAdapter == null || chatAdapter.isFiltered) return;
+        // Keep a real visible message anchored when inserting older local copies.
+        // Its stable id survives replacing an on-screen message with its local copy.
+        int anchorStableId = 0, anchorOffset = 0;
+        if (chatListView != null && chatLayoutManager != null) {
+            for (int i = 0; i < chatListView.getChildCount(); i++) {
+                View child = chatListView.getChildAt(i);
+                if (child instanceof ChatMessageCell) {
+                    MessageObject anchor = ((ChatMessageCell) child).getMessageObject();
+                    if (anchor != null && anchor.getId() > 0) {
+                        anchorStableId = anchor.stableId;
+                        anchorOffset = getScrollingOffsetForView(child);
+                        break;
+                    }
+                }
+            }
+        }
         boolean changed = false;
         for (org.telegram.messenger.YumigramDeletedArchive.Entry entry : entries) {
-            if (entry.dialogId != dialog_id || entry.messageId <= 0 || (TextUtils.isEmpty(entry.text) && entry.photo == null)) continue;
-            File localPhoto = entry.photo == null ? null : org.telegram.messenger.YumigramDeletedArchive.photoFile(getUserConfig().getClientUserId(), entry.photo);
-            if (entry.photo != null && (localPhoto == null || !localPhoto.isFile())) continue;
+            if (entry.dialogId != dialog_id || entry.messageId <= 0 || (TextUtils.isEmpty(entry.text) && entry.localFile == null)) continue;
+            File localMedia = entry.localFile == null ? null : org.telegram.messenger.YumigramDeletedArchive.mediaFile(getUserConfig().getClientUserId(), entry.localFile);
+            if (entry.localFile != null && (localMedia == null || !localMedia.isFile())) continue;
             MessageObject old = messagesDict[0].get(entry.messageId);
             if (old != null && old.yumigramDeleted) continue;
             int min = Integer.MAX_VALUE, max = 0;
@@ -27992,7 +28010,7 @@ public class ChatActivity extends BaseFragment implements
             }
             // Old local copies did not contain serialized entities; keep them readable.
             if (!(raw instanceof TLRPC.TL_message)) {
-                if (localPhoto != null) continue;
+                if (localMedia != null) continue;
                 raw = new TLRPC.TL_message();
                 raw.message = entry.text;
                 raw.peer_id = getMessagesController().getPeer(dialog_id);
@@ -28001,14 +28019,14 @@ public class ChatActivity extends BaseFragment implements
                 raw.out = entry.senderId == getUserConfig().getClientUserId();
             }
             raw.id = entry.messageId; raw.dialog_id = dialog_id; raw.date = entry.date; raw.unread = false;
-            if (localPhoto != null) {
-                if (!(raw.media instanceof TLRPC.TL_messageMediaPhoto)) continue;
-                raw.attachPath = localPhoto.getAbsolutePath();
+            if (localMedia != null) {
+                if (!(raw.media instanceof TLRPC.TL_messageMediaPhoto) && !(raw.media instanceof TLRPC.TL_messageMediaDocument)) continue;
+                raw.attachPath = localMedia.getAbsolutePath();
                 raw.grouped_id = 0;
             }
             MessageObject copy = new MessageObject(currentAccount, raw, true, false);
             copy.yumigramDeleted = true;
-            if (localPhoto != null) { copy.attachPathExists = true; copy.mediaExists = true; }
+            if (localMedia != null) { copy.attachPathExists = true; copy.mediaExists = true; }
             copy.stableId = old == null ? lastStableId++ : old.stableId;
             if (old != null) {
                 int oldPosition = messages.indexOf(old);
@@ -28061,7 +28079,17 @@ public class ChatActivity extends BaseFragment implements
             messagesDict[0].put(copy.getId(), copy);
             changed = true;
         }
-        if (changed) chatAdapter.notifyDataSetChanged(true);
+        if (changed) {
+            chatAdapter.notifyDataSetChanged(true);
+            if (anchorStableId != 0 && chatLayoutManager != null) {
+                for (int i = 0; i < messages.size(); i++) {
+                    if (messages.get(i).stableId == anchorStableId) {
+                        chatLayoutManager.scrollToPositionWithOffset(chatAdapter.messagesStartRow + i, anchorOffset);
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     private void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {

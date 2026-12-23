@@ -12187,7 +12187,7 @@
     <string name="YumiDeletedHeader">Deleted messages</string>
     <string name="YumiDeletedToggle">Show deleted messages in chat</string>
     <string name="YumiDeletedOpen">Deleted text archive</string>
-    <string name="YumiDeletedInfo">Locally keeps eligible cached text and already-downloaded individual photos (up to 16 MB each; 512 MB total). Secret chats, protected or expiring messages, albums and other media are excluded. Copies are stored only on this device and deleted at logout.</string>
+    <string name="YumiDeletedInfo">Locally keeps eligible cached text and already-downloaded individual photos and files (up to 64 MB each; 1 GB total). Secret chats, protected or expiring messages, albums and unsupported media are excluded. Copies are stored only on this device and deleted at logout.</string>
     <string name="YumiDeletedArchiveInfo">Showing up to 500 recent locally saved texts. Tap an item to read or copy it. The archive keeps up to 5,000 texts.</string>
     <string name="YumiDeletedEmpty">No saved deleted texts yet.</string>
     <string name="YumiDeletedClear">Clear deleted text archive</string>
