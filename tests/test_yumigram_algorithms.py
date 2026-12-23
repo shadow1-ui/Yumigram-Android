@@ -48,6 +48,20 @@ class AlgorithmChecks(unittest.TestCase):
         self.assertTrue(all(uid == 1 for uid, _ in rows))
         db.close()
 
+    def test_older_local_history_pages_without_duplicates(self):
+        db = sqlite3.connect(':memory:')
+        db.execute('CREATE TABLE deleted(uid INTEGER, mid INTEGER, PRIMARY KEY(uid,mid))')
+        db.executemany('INSERT INTO deleted VALUES(1,?)', [(i,) for i in range(1, 626)])
+        upper = 10000
+        seen = []
+        while True:
+            page = [row[0] for row in db.execute('SELECT mid FROM deleted WHERE uid=? AND mid>=? AND mid<=? ORDER BY mid DESC LIMIT 250', (1, 0, upper))]
+            seen.extend(page)
+            if len(page) < 250: break
+            upper = min(page) - 1
+        self.assertEqual(seen, list(range(625, 0, -1)))
+        db.close()
+
     def test_deleted_schema_upgrade_preserves_existing_text(self):
         db = sqlite3.connect(':memory:')
         db.execute('CREATE TABLE deleted(uid INTEGER,mid INTEGER,sender INTEGER,date INTEGER,body TEXT NOT NULL,PRIMARY KEY(uid,mid))')

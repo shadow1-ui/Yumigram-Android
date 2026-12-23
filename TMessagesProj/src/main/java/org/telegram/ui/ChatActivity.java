@@ -916,6 +916,8 @@ public class ChatActivity extends BaseFragment implements
     private SparseArray<ArrayList<MessageObject>> messagesByDaysSorted = new SparseArray<>();
     private LongSparseArray<MessageObject> conversionMessages = new LongSparseArray<>();
     public ArrayList<MessageObject> messages = new ArrayList<>();
+    private boolean yumigramLoadingOlder, yumigramOlderExhausted;
+    private int yumigramOlderBoundary, yumigramHistoryGeneration;
     private SparseArray<MessageObject> waitingForReplies = new SparseArray<>();
     private LongSparseArray<ArrayList<MessageObject>> polls = new LongSparseArray<>();
     private LongSparseArray<MessageObject.GroupedMessages> groupedMessagesMap = new LongSparseArray<>();
@@ -7160,6 +7162,10 @@ public class ChatActivity extends BaseFragment implements
                 }
                 scrollUp = dy < 0;
                 int firstVisibleItem = chatLayoutManager.findFirstVisibleItemPosition();
+                if (dy != 0 && chatAdapter != null && endReached[0] &&
+                        chatLayoutManager.findLastVisibleItemPosition() >= chatAdapter.messagesEndRow - 5) {
+                    loadOlderYumigramDeleted();
+                }
                 if (dy != 0 && (scrollByTouch && recyclerView.getScrollState() == RecyclerView.SCROLL_STATE_SETTLING) || recyclerView.getScrollState() == RecyclerView.SCROLL_STATE_DRAGGING) {
                     if (forceNextPinnedMessageId != 0) {
                         if ((!scrollUp || forceScrollToFirst)) {
@@ -22009,6 +22015,9 @@ public class ChatActivity extends BaseFragment implements
         HashMap<Integer, MessageObject> oldMessages = null;
         // a saved chat switched to from the sidebar replaces the messages too (openSavedDialogFromSidebar)
         if (clearOnLoad && (mode == MODE_DEFAULT || mode == MODE_SUGGESTIONS || mode == MODE_SAVED)) {
+            yumigramHistoryGeneration++;
+            yumigramLoadingOlder = yumigramOlderExhausted = false;
+            yumigramOlderBoundary = 0;
             final boolean isBotForum = isInBotForumMode();
             clearOnLoad = false;
             oldMessages = new HashMap();
@@ -23301,6 +23310,7 @@ public class ChatActivity extends BaseFragment implements
 
     private void didReceivedNotification2(int id, int account, final Object... args) {
         if (id == NotificationCenter.yumigramDeletedCached) {
+            yumigramOlderExhausted = false;
             insertYumigramDeleted((ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry>) args[0]);
         } else if (id == NotificationCenter.invalidateMotionBackground) {
             if (chatListView != null) {
@@ -27944,18 +27954,62 @@ public class ChatActivity extends BaseFragment implements
             if (endReached[0]) min = 0;
             if (forwardEndReached[0]) max = Integer.MAX_VALUE;
         }
-        final int lower = min, upper = max;
+        final int lower = min, upper = max, generation = yumigramHistoryGeneration;
         final long selfId = getUserConfig().getClientUserId(), did = dialog_id;
         if (selfId == 0) return;
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
-            ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry> entries = new ArrayList<>();
+            ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry> entries = null;
             try {
                 org.telegram.messenger.YumigramDeletedArchive store = new org.telegram.messenger.YumigramDeletedArchive(selfId);
                 try { entries = store.loadDialog(did, lower, upper); } finally { store.close(); }
             } catch (Exception e) { FileLog.e(e); }
             final ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry> result = entries;
             AndroidUtilities.runOnUIThread(() -> {
-                if (!isFinishing() && getUserConfig().getClientUserId() == selfId && dialog_id == did) insertYumigramDeleted(result);
+                if (isFinishing() || getUserConfig().getClientUserId() != selfId || dialog_id != did ||
+                        generation != yumigramHistoryGeneration || result == null || !canShowYumigramDeleted()) return;
+                if (lower == 0) {
+                    if (!result.isEmpty()) {
+                        int boundary = result.get(result.size() - 1).messageId;
+                        yumigramOlderBoundary = yumigramOlderBoundary == 0 ? boundary : Math.min(yumigramOlderBoundary, boundary);
+                    }
+                    if (result.size() < 250) yumigramOlderExhausted = true;
+                }
+                insertYumigramDeleted(result);
+            });
+        });
+    }
+
+    // Page older local copies only when the user reaches the loaded history's
+    // oldest edge; never fetch server history or materialize the full archive.
+    private void loadOlderYumigramDeleted() {
+        if (!canShowYumigramDeleted() || isFinishing() || yumigramLoadingOlder || yumigramOlderExhausted
+                || chatAdapter == null || chatAdapter.isFiltered || !endReached[0]) return;
+        int oldest = Integer.MAX_VALUE;
+        for (MessageObject message : messages) {
+            if (!message.isDateObject && message.messageOwner != null && message.getId() > 0) {
+                oldest = Math.min(oldest, message.getId());
+            }
+        }
+        if (yumigramOlderBoundary > 0) oldest = yumigramOlderBoundary;
+        if (oldest == Integer.MAX_VALUE || oldest <= 1) return;
+        final int upper = oldest - 1, generation = yumigramHistoryGeneration;
+        final long selfId = getUserConfig().getClientUserId(), did = dialog_id;
+        if (selfId == 0) return;
+        yumigramLoadingOlder = true;
+        getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry> entries = null;
+            try {
+                org.telegram.messenger.YumigramDeletedArchive store = new org.telegram.messenger.YumigramDeletedArchive(selfId);
+                try { entries = store.loadDialog(did, 0, upper); } finally { store.close(); }
+            } catch (Exception e) { FileLog.e(e); }
+            final ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry> result = entries;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (generation != yumigramHistoryGeneration) return;
+                yumigramLoadingOlder = false;
+                if (isFinishing() || getUserConfig().getClientUserId() != selfId || dialog_id != did || result == null || !canShowYumigramDeleted()) return;
+                if (!result.isEmpty()) yumigramOlderBoundary = result.get(result.size() - 1).messageId;
+                yumigramOlderExhausted = result.size() < 250;
+                insertYumigramDeleted(result);
             });
         });
     }
