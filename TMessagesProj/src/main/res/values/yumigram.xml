@@ -127,4 +127,5 @@
     <string name="YumiThemeBlackSakura">Black Sakura</string>
     <string name="YumiDialogsSwipeSettings">Chat list swipe action</string>
     <string name="YumiDialogsSwipeSettingsInfo">Opens Telegram’s appearance settings, where you can choose a chat list swipe action. This setting is shared across accounts and is not included in the Yumigram settings backup.</string>
+    <string name="YumiMenuSendGift">Send a gift</string>
 </resources>

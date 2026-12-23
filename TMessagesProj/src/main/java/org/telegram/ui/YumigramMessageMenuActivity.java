@@ -24,7 +24,8 @@ public class YumigramMessageMenuActivity extends UniversalFragment {
         ChatActivity.OPTION_UNVOTE, ChatActivity.OPTION_STOP_POLL_OR_QUIZ, ChatActivity.OPTION_VIEW_STATISTICS,
         ChatActivity.OPTION_ADD_CONTACT, ChatActivity.OPTION_COPY_PHONE_NUMBER, ChatActivity.OPTION_CALL, ChatActivity.OPTION_CALL_AGAIN, ChatActivity.OPTION_RATE_CALL,
         ChatActivity.OPTION_APPLY_LOCALIZATION_OR_THEME, ChatActivity.OPTION_SEND_NOW, ChatActivity.OPTION_EDIT_SCHEDULE_TIME,
-        ChatActivity.OPTION_EDIT_TODO, ChatActivity.OPTION_ADD_TO_TODO, ChatActivity.OPTION_FACT_CHECK
+        ChatActivity.OPTION_EDIT_TODO, ChatActivity.OPTION_ADD_TO_TODO, ChatActivity.OPTION_FACT_CHECK,
+        ChatActivity.OPTION_GIFT, ChatActivity.OPTION_SUGGESTION_ADD_OFFER
     };
     private static final int[] LABELS = {
         R.string.Copy, R.string.CopyLink, R.string.Forward,
@@ -39,7 +40,8 @@ public class YumigramMessageMenuActivity extends UniversalFragment {
         R.string.Unvote, R.string.YumiMenuStopPoll, R.string.PollV2MenuViewStats,
         R.string.AddContactTitle, R.string.YumiMenuCopyPhone, R.string.Call, R.string.CallAgain, R.string.CallMessageReportProblem,
         R.string.YumiMenuApplyFile, R.string.MessageScheduleSend, R.string.MessageScheduleEditTime,
-        R.string.EditToDo, R.string.AddTasks, R.string.YumiMenuFactCheck
+        R.string.EditToDo, R.string.AddTasks, R.string.YumiMenuFactCheck,
+        R.string.YumiMenuSendGift, R.string.EditOfferAdd
     };
 
     static String keyForOption(int option) {
@@ -80,6 +82,8 @@ public class YumigramMessageMenuActivity extends UniversalFragment {
             case ChatActivity.OPTION_EDIT_TODO: return "yumigram_menu_edit_todo";
             case ChatActivity.OPTION_ADD_TO_TODO: return "yumigram_menu_add_todo";
             case ChatActivity.OPTION_FACT_CHECK: return "yumigram_menu_fact_check";
+            case ChatActivity.OPTION_GIFT: return "yumigram_menu_gift";
+            case ChatActivity.OPTION_SUGGESTION_ADD_OFFER: return "yumigram_menu_add_offer";
             default: return null;
         }
     }

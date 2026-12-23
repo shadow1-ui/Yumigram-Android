@@ -14369,7 +14369,7 @@ public class MessagesController extends BaseController implements NotificationCe
             .remove("yumigram_menu_view_thread").remove("yumigram_menu_view_topic")
             .remove("yumigram_menu_retry").remove("yumigram_menu_cancel_sending")
             .remove("yumigram_menu_unvote").remove("yumigram_menu_stop_poll").remove("yumigram_menu_poll_stats")
-            .remove("yumigram_menu_add_contact").remove("yumigram_menu_copy_phone")
+            .remove("yumigram_menu_add_contact").remove("yumigram_menu_add_offer").remove("yumigram_menu_gift").remove("yumigram_menu_copy_phone")
             .remove("yumigram_menu_call_contact").remove("yumigram_menu_call_again")
             .remove("yumigram_menu_apply_file").remove("yumigram_menu_send_now").remove("yumigram_menu_edit_schedule")
             .remove("yumigram_menu_edit_todo").remove("yumigram_menu_add_todo").remove("yumigram_menu_fact_check").apply();

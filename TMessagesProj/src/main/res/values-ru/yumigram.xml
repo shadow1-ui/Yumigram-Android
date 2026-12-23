@@ -126,4 +126,5 @@
     <string name="YumiThemeBlackSakura">Чёрная сакура</string>
     <string name="YumiDialogsSwipeSettings">Действие свайпа в списке чатов</string>
     <string name="YumiDialogsSwipeSettingsInfo">Открывает настройки оформления Telegram, где можно выбрать действие свайпа в списке чатов. Настройка общая для аккаунтов и не входит в резервную копию настроек Yumigram.</string>
+    <string name="YumiMenuSendGift">Отправить подарок</string>
 </resources>

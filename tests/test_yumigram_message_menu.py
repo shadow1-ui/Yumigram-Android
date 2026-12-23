@@ -41,6 +41,16 @@ class MessageMenuChecks(unittest.TestCase):
         self.assertIn('case ChatActivity.OPTION_RATE_CALL: return "yumigram_menu_rate_call";', menu)
         self.assertIn('"yumigram_menu_rate_call"', backup)
 
+    def test_optional_gift_and_offer_actions_do_not_hide_critical_controls(self):
+        menu = (JAVA / 'YumigramMessageMenuActivity.java').read_text()
+        backup = (JAVA / 'YumigramSettingsBackup.java').read_text()
+        for option, key in (('OPTION_GIFT', 'yumigram_menu_gift'), ('OPTION_SUGGESTION_ADD_OFFER', 'yumigram_menu_add_offer')):
+            self.assertIn('case ChatActivity.' + option + ': return "' + key + '";', menu)
+            self.assertIn('"' + key + '"', backup)
+        # These actions remain available for privacy, safety and accessibility.
+        for option in ('OPTION_STOP_LIVE_LOCATION', 'OPTION_GIFT_ONCHAIN_OFFER_DECLINE', 'OPTION_OPEN_PROFILE'):
+            self.assertNotIn('case ChatActivity.' + option + ':', menu)
+
     def test_gallery_variants_share_a_preference_and_filter_removes_only_items(self):
         menu = (JAVA / 'YumigramMessageMenuActivity.java').read_text()
         self.assertRegex(menu, r'case ChatActivity\.OPTION_SAVE_TO_GALLERY:\s*case ChatActivity\.OPTION_SAVE_TO_GALLERY2: return "yumigram_menu_gallery";')
