@@ -1552,6 +1552,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                 }
                 height -= blurOffset;
                 int cellHeight = AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 70);
+                int archiveHeight = (hasArchive ? cellHeight + 1 : 0);
                 int dialogsHeight = 0;
                 for (int i = 0; i < size; i++) {
                     if (itemInternals.get(i).viewType == VIEW_TYPE_DIALOG) {
@@ -1563,12 +1564,14 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                     } else  if (itemInternals.get(i).viewType == VIEW_TYPE_FLICKER) {
                         dialogsHeight += cellHeight;
                     }
+                    // Once dialogs fill the screen plus the archive allowance,
+                    // remaining nonnegative rows cannot change the zero-height result.
+                    if (dialogsHeight >= height + archiveHeight) break;
                 }
                 dialogsHeight += size - 1;
                 if (onlineContacts != null) {
                     dialogsHeight += onlineContacts.size() * AndroidUtilities.dp(58) + (onlineContacts.size() - 1) + AndroidUtilities.dp(52);
                 }
-                int archiveHeight = (hasArchive ? cellHeight + 1 : 0);
                 if (dialogsHeight < height) {
                     height = height - dialogsHeight + archiveHeight - paddingBottom;
                     if (paddingTop != 0) {
@@ -1866,13 +1869,19 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
         }
 
         if (!messagesController.hiddenUndoChats.isEmpty()) {
-            for (int i = 0; i < itemInternals.size(); ++i) {
-                ItemInternal item = itemInternals.get(i);
-                if (item.viewType == VIEW_TYPE_DIALOG && item.dialog != null && messagesController.isHiddenByUndo(item.dialog.id)) {
-                    itemInternals.remove(i);
-                    i--;
+            // Compact once rather than repeatedly shifting a long dialog list.
+            HashSet<Long> hiddenDialogs = new HashSet<>(messagesController.hiddenUndoChats);
+            int write = 0;
+            int size = itemInternals.size();
+            for (int read = 0; read < size; read++) {
+                ItemInternal item = itemInternals.get(read);
+                if (item.viewType == VIEW_TYPE_DIALOG && item.dialog != null && hiddenDialogs.contains(item.dialog.id)) {
+                    continue;
                 }
+                if (write != read) itemInternals.set(write, item);
+                write++;
             }
+            if (write < size) itemInternals.subList(write, size).clear();
         }
     }
 
