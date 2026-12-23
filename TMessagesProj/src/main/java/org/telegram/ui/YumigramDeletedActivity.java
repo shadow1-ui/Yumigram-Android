@@ -7,7 +7,6 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
-import org.telegram.messenger.Utilities;
 import org.telegram.messenger.YumigramDeletedArchive;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -32,7 +31,8 @@ public class YumigramDeletedActivity extends UniversalFragment {
     }
     private void refresh() {
         final long userId = getUserConfig().getClientUserId();
-        Utilities.globalQueue.postRunnable(() -> {
+        if (userId == 0) return;
+        getMessagesStorage().getStorageQueue().postRunnable(() -> {
             ArrayList<YumigramDeletedArchive.Entry> result = new ArrayList<>();
             try {
                 YumigramDeletedArchive archive = new YumigramDeletedArchive(userId);
@@ -70,7 +70,7 @@ public class YumigramDeletedActivity extends UniversalFragment {
                 .setMessage(getString(R.string.YumiDeletedClearConfirm))
                 .setPositiveButton(getString(R.string.Delete), (dialog, which) -> {
                     final long userId = getUserConfig().getClientUserId();
-                    Utilities.globalQueue.postRunnable(() -> {
+                    getMessagesStorage().getStorageQueue().postRunnable(() -> {
                         try {
                             YumigramDeletedArchive archive = new YumigramDeletedArchive(userId);
                             try { archive.clear(); } finally { archive.close(); }

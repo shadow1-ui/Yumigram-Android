@@ -11,7 +11,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12;
 
     @Override protected CharSequence getTitle() { return getString(R.string.YumiSettings); }
 
@@ -28,6 +28,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(EDITOR_SIZE, getString(R.string.YumiEditorSize), String.valueOf(getMessagesController().getMainSettings().getInt("yumigram_editor_size", 18))));
         items.add(UItem.asButton(DOUBLE_TAP, getString(R.string.YumiDoubleTap), getString(getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1 ? R.string.YumiDoubleTapCopy : R.string.YumiDoubleTapReaction)));
         items.add(UItem.asCheck(EXACT_VIEWS, getString(R.string.YumiExactViews)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_exact_views", false)));
+        items.add(UItem.asCheck(NO_LINK_PREVIEWS, getString(R.string.YumiNoLinkPreviews)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_no_sent_previews", false)));
+        items.add(UItem.asShadow(getString(R.string.YumiNoLinkPreviewsInfo)));
         items.add(UItem.asShadow(getString(R.string.YumiEditorSizeInfo)));
         items.add(UItem.asCheck(LARGE_EMOJI, getString(R.string.LargeEmoji)).setChecked(org.telegram.messenger.SharedConfig.allowBigEmoji));
         items.add(UItem.asCheck(PAUSE_MUSIC, getString(R.string.PauseMusicOnRecord)).setChecked(org.telegram.messenger.SharedConfig.pauseMusicOnRecord));
@@ -52,8 +54,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
         } else if (item.id == PAUSE_MUSIC) {
             org.telegram.messenger.SharedConfig.togglePauseMusicOnRecord();
             listView.adapter.update(true);
-        } else if (item.id == HIDE_CAMERA || item.id == ROUND_BACK || item.id == EXACT_VIEWS) {
-            String key = item.id == HIDE_CAMERA ? "yumigram_hide_attach_camera" : item.id == ROUND_BACK ? "yumigram_round_back_camera" : "yumigram_exact_views";
+        } else if (item.id == HIDE_CAMERA || item.id == ROUND_BACK || item.id == EXACT_VIEWS || item.id == NO_LINK_PREVIEWS) {
+            String key = item.id == HIDE_CAMERA ? "yumigram_hide_attach_camera" : item.id == ROUND_BACK ? "yumigram_round_back_camera" : item.id == NO_LINK_PREVIEWS ? "yumigram_no_sent_previews" : "yumigram_exact_views";
             boolean value = getMessagesController().getMainSettings().getBoolean(key, false);
             getMessagesController().getMainSettings().edit().putBoolean(key, !value).apply();
             listView.adapter.update(true);

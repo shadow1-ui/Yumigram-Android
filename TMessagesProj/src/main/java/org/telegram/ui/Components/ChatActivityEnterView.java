@@ -12370,6 +12370,11 @@ public class ChatActivityEnterView extends FrameLayout implements
                     params.mediaWebPage.force_large_media = parentFragment != null && parentFragment.messagePreviewParams != null && !parentFragment.messagePreviewParams.webpageSmall;
                     params.mediaWebPage.force_small_media = parentFragment != null && parentFragment.messagePreviewParams != null && parentFragment.messagePreviewParams.webpageSmall;
                 }
+                if (MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_no_sent_previews", false)) {
+                    params.searchLinks = false;
+                    params.mediaWebPage = null;
+                    params.webPage = null;
+                }
                 if (parentFragment != null) {
                     parentFragment.editingMessageObject = null;
                     parentFragment.foundWebPage = null;

@@ -275,7 +275,7 @@
     <string name="YumiDeletedHeader">Удалённые сообщения</string>
     <string name="YumiDeletedToggle">Сохранять удалённый текст локально</string>
     <string name="YumiDeletedOpen">Архив удалённого текста</string>
-    <string name="YumiDeletedInfo">При удалении сохраняется только текст, который уже был в кэше этого устройства. Медиа, секретные чаты, сообщения с отметкой защиты и исчезающие сообщения не сохраняются. Копии остаются на устройстве и не восстанавливаются в Telegram.</string>
+    <string name="YumiDeletedInfo">При удалении сохраняется только текст, который уже был в кэше этого устройства. Медиа, секретные чаты, сообщения с отметкой защиты и исчезающие сообщения не сохраняются. Копии остаются на устройстве, не восстанавливаются в Telegram и удаляются при выходе из аккаунта.</string>
     <string name="YumiDeletedArchiveInfo">Показаны до 500 последних сохранённых текстов. Нажми на запись, чтобы прочитать или скопировать. В архиве хранится до 5000 текстов.</string>
     <string name="YumiDeletedEmpty">Сохранённых удалённых текстов пока нет.</string>
     <string name="YumiDeletedClear">Очистить архив удалённого текста</string>
@@ -290,4 +290,6 @@
     <string name="YumiDoubleTapReaction">Реакция</string>
     <string name="YumiDoubleTapCopy">Копировать текст</string>
     <string name="YumiExactViews">Точное число просмотров</string>
+    <string name="YumiNoLinkPreviews">Не прикреплять превью ссылок при отправке</string>
+    <string name="YumiNoLinkPreviewsInfo">Для текстовых сообщений из поля ввода. До отправки превью может отображаться.</string>
 </resources>

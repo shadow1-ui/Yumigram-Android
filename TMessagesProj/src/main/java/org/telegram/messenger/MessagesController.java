@@ -14341,6 +14341,16 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void performLogout(int type) {
+        final long yumigramOldUserId = getUserConfig().getClientUserId();
+        if (yumigramOldUserId != 0) {
+            // Serialize against archive writes/reads; logging out clears local copies.
+            getMessagesStorage().getStorageQueue().postRunnable(() ->
+                YumigramDeletedArchive.deleteForUser(yumigramOldUserId));
+        }
+        mainPreferences.edit().remove("yumigram_ghost_mode").remove("yumigram_archive_deleted")
+            .remove("yumigram_editor_size").remove("yumigram_double_tap").remove("yumigram_exact_views")
+            .remove("yumigram_hide_attach_camera").remove("yumigram_round_back_camera")
+            .remove("yumigram_no_sent_previews").apply();
         if (type == 1) {
             GramWalletStorage.wipeForUser(ApplicationLoader.applicationContext, currentAccount, getUserConfig().getClientUserId());
             unregistedPush();

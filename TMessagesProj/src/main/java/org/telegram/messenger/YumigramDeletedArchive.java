@@ -5,6 +5,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.io.File;
 import java.util.ArrayList;
 
 /** Local-only bounded text archive. Each Telegram user has a separate database. */
@@ -16,8 +17,14 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
         public String text;
     }
 
+    private static File databaseFile(long userId) {
+        return new File(ApplicationLoader.applicationContext.getNoBackupFilesDir(), "yumigram_deleted_" + userId + ".db");
+    }
+    public static void deleteForUser(long userId) {
+        SQLiteDatabase.deleteDatabase(databaseFile(userId));
+    }
     public YumigramDeletedArchive(long userId) {
-        super(ApplicationLoader.applicationContext, "yumigram_deleted_" + userId + ".db", null, 1);
+        super(ApplicationLoader.applicationContext, databaseFile(userId).getAbsolutePath(), null, 1);
     }
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE deleted (uid INTEGER NOT NULL, mid INTEGER NOT NULL, sender INTEGER NOT NULL, date INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY(uid,mid))");

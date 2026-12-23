@@ -12187,7 +12187,7 @@
     <string name="YumiDeletedHeader">Deleted messages</string>
     <string name="YumiDeletedToggle">Keep deleted text locally</string>
     <string name="YumiDeletedOpen">Deleted text archive</string>
-    <string name="YumiDeletedInfo">Only text already cached on this device is kept when a server deletion arrives. Media, secret chats, messages marked as protected and disappearing messages are excluded. Copies are stored on this device, not restored to Telegram.</string>
+    <string name="YumiDeletedInfo">Only text already cached on this device is kept when a server deletion arrives. Media, secret chats, messages marked as protected and disappearing messages are excluded. Copies stay on this device, are not restored to Telegram and are deleted when you log out.</string>
     <string name="YumiDeletedArchiveInfo">Showing up to 500 recent locally saved texts. Tap an item to read or copy it. The archive keeps up to 5,000 texts.</string>
     <string name="YumiDeletedEmpty">No saved deleted texts yet.</string>
     <string name="YumiDeletedClear">Clear deleted text archive</string>
@@ -12202,4 +12202,6 @@
     <string name="YumiDoubleTapReaction">Reaction</string>
     <string name="YumiDoubleTapCopy">Copy text</string>
     <string name="YumiExactViews">Show exact view counts</string>
+    <string name="YumiNoLinkPreviews">Don’t attach link previews when sending</string>
+    <string name="YumiNoLinkPreviewsInfo">Applies to text messages sent from the editor. A preview may still appear before sending.</string>
 </resources>
