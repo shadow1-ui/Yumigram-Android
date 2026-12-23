@@ -46,9 +46,6 @@ class DeletedControlChecks(unittest.TestCase):
             root = ET.parse(RES / language / 'yumigram.xml').getroot()
             self.assertTrue(keys <= {e.get('name') for e in root.findall('string') if e.text})
 
-if __name__ == '__main__':
-    unittest.main()
-
 class AlbumExclusionChecks(unittest.TestCase):
     def test_all_grouped_messages_are_excluded_before_media_handling(self):
         storage=(ROOT/"TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java").read_text()
@@ -62,3 +59,32 @@ class DeletedGestureChecks(unittest.TestCase):
         self.assertIn("messageObject == null || messageObject.yumigramDeleted",tap)
         forward=chat.split("private boolean canYumigramForwardMessage(",1)[1].split("private class ChatActivityEnterViewDelegate",1)[0]
         self.assertIn("!message.yumigramDeleted",forward)
+
+class DeletedPrivacyRegressionChecks(unittest.TestCase):
+    def test_storage_guards_run_before_entries_are_created(self):
+        storage = (JAVA / 'messenger/MessagesStorage.java').read_text()
+        archive = storage.split('public void archiveYumigramDeletedMessages(', 1)[1].split('private boolean isYumigramArchiveAllowed(', 1)[0]
+        before_entry = archive.split('YumigramDeletedArchive.Entry e =', 1)[0]
+        for guard in ('DialogObject.isEncryptedDialog(did)', 'if (!allowed) continue',
+                      'message.noforwards', 'message.ttl_period != 0', 'message.ttl != 0',
+                      'message.grouped_id != 0', 'message.media.ttl_seconds == 0',
+                      'COALESCE(d.ttl_period,0) = 0', 'COALESCE(m.ttl,0) = 0'):
+            self.assertIn(guard, before_entry)
+        allowed = storage.split('private boolean isYumigramArchiveAllowed(', 1)[1].split('private TLRPC.Chat loadYumigramCachedChat(', 1)[0]
+        self.assertIn('chat == null || chat.noforwards', allowed)
+        self.assertIn('full != null && !getMessagesController().isUserNoForwards(full)', allowed)
+
+    def test_missing_media_is_not_requested_and_caption_fallback_is_plain_text(self):
+        storage = (JAVA / 'messenger/MessagesStorage.java').read_text()
+        archive = storage.split('public void archiveYumigramDeletedMessages(', 1)[1].split('private boolean isYumigramArchiveAllowed(', 1)[0]
+        self.assertNotIn('.loadFile(', archive)
+        self.assertIn('candidate.isFile()', archive)
+        self.assertIn('if (e.localFile == null)', archive)
+        self.assertIn('if (TextUtils.isEmpty(e.text)) continue;', archive)
+        self.assertIn('e.payload = null;', archive)
+        store = (JAVA / 'messenger/YumigramDeletedArchive.java').read_text()
+        self.assertIn('!source.isFile()', store)
+        self.assertIn('getNoBackupFilesDir()', store)
+
+if __name__ == '__main__':
+    unittest.main()
