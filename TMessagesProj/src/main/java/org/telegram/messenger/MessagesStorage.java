@@ -16301,12 +16301,12 @@ public class MessagesStorage extends BaseController {
                 }
                 // Never preserve secret, expiring, or protected content. Media is
                 // copied only if Telegram already has the complete file locally.
-                if (!(message instanceof TLRPC.TL_message) || message.noforwards || message.ttl_period != 0 || message.ttl != 0) continue;
+                if (!(message instanceof TLRPC.TL_message) || message.noforwards || message.ttl_period != 0 || message.ttl != 0 || message.grouped_id != 0) continue;
                 boolean textOnly = message.media == null || message.media instanceof TLRPC.TL_messageMediaEmpty;
                 boolean cachedPhoto = message.media instanceof TLRPC.TL_messageMediaPhoto && message.media.photo != null;
                 boolean cachedDocument = message.media instanceof TLRPC.TL_messageMediaDocument && message.media.document != null;
                 boolean cachedMedia = (cachedPhoto || cachedDocument) && message.media.ttl_seconds == 0
-                    && !message.media.live_photo && message.grouped_id == 0 && payload != null;
+                    && !message.media.live_photo && payload != null;
                 if ((!textOnly && !cachedMedia) || (textOnly && TextUtils.isEmpty(message.message))) continue;
                 YumigramDeletedArchive.Entry e = new YumigramDeletedArchive.Entry();
                 e.dialogId = did; e.messageId = cursor.intValue(1);

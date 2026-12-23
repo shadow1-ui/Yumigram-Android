@@ -48,3 +48,9 @@ class DeletedControlChecks(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class AlbumExclusionChecks(unittest.TestCase):
+    def test_all_grouped_messages_are_excluded_before_media_handling(self):
+        storage=(ROOT/"TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java").read_text()
+        section=storage.split("public void archiveYumigramDeletedMessages(",1)[1].split("private boolean isYumigramArchiveAllowed(",1)[0]
+        self.assertLess(section.index("message.grouped_id != 0) continue"),section.index("boolean textOnly"))
