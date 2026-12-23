@@ -267,7 +267,7 @@
     <string name="YumiSettingsSubtitle">Гост-режим</string>
     <string name="YumiGhostHeader">Гост-режим</string>
     <string name="YumiGhostToggle">Скрывать чтение сообщений</string>
-    <string name="YumiGhostInfo">На этом устройстве сокращаются обновления статуса онлайн, а подтверждения прочтения и набор текста в обычных чатах не отправляются. Полная невидимость не гарантируется: активность могут показать отправка сообщений, другие устройства или сам Telegram. Секретные чаты и исчезающие медиа работают как обычно. Для историй используется отдельный режим Telegram Premium.</string>
+    <string name="YumiGhostInfo">На этом устройстве сокращаются обновления статуса онлайн, а подтверждения прочтения и набор текста в обычных чатах не отправляются. Полная невидимость не гарантируется: активность могут показать отправка сообщений, звонки, другие устройства или сам Telegram. Секретные чаты и исчезающие медиа работают как обычно. Для историй используется отдельный режим Telegram Premium.</string>
     <string name="YumiUserId">ID пользователя</string>
     <string name="YumiIdCopied">ID скопирован</string>
     <string name="YumiCopyIdLink">Скопировать ссылку на профиль</string>
@@ -300,4 +300,6 @@
     <string name="YumiPerformanceInfo">Штатные настройки энергосбережения Telegram позволяют уменьшить анимации и эффекты. Это может помочь на медленных телефонах.</string>
     <string name="YumiCopyStableChatLink">Скопировать ссылку на чат по ID (с ограничениями)</string>
     <string name="YumiStableChatLinkInfo">Скопировано. Чат может открыться, только если Telegram уже знает пользователя.</string>
+    <string name="YumiCopySender">Копировать имя отправителя вместе с сообщением</string>
+    <string name="YumiCopySenderInfo">Для обычного текста при копировании из меню, выделения или двойным нажатием.</string>
 </resources>

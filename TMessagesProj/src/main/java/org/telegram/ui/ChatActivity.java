@@ -2020,7 +2020,7 @@ public class ChatActivity extends BaseFragment implements
                 if (!actionBar.isActionModeShowed() && messageObject.type == MessageObject.TYPE_TEXT && !messageObject.isEphemeralAndNotWelcome()
                         && !messageObject.isSending() && !messageObject.isEditing() && !messageObject.isSponsored()
                         && canSaveSelectedMessage(messageObject) && !TextUtils.isEmpty(messageObject.messageText)) {
-                    AndroidUtilities.addToClipboard(getMessageContent(messageObject, 0, false));
+                    AndroidUtilities.addToClipboard(getMessageContent(messageObject, 0, getMessagesController().getMainSettings().getBoolean("yumigram_copy_sender", false)));
                     BulletinFactory.of(ChatActivity.this).createCopyBulletin(getString(R.string.TextCopied), getResourceProvider()).show();
                 }
                 return;
@@ -3875,7 +3875,7 @@ public class ChatActivity extends BaseFragment implements
                             if (str.length() != 0) {
                                 str.append("\n\n");
                             }
-                            str.append(getMessageContent(messageObject, previousUid, ids.size() != 1 && (currentUser == null || !currentUser.self)));
+                            str.append(getMessageContent(messageObject, previousUid, getMessagesController().getMainSettings().getBoolean("yumigram_copy_sender", false) || ids.size() != 1 && (currentUser == null || !currentUser.self)));
                             previousUid = messageObject.getFromChatId();
                         }
                     }
@@ -35106,7 +35106,7 @@ public class ChatActivity extends BaseFragment implements
                     if (caption != null) {
                         AndroidUtilities.addToClipboard(caption);
                     } else {
-                        AndroidUtilities.addToClipboard(getMessageContent(selectedObject, 0, false));
+                        AndroidUtilities.addToClipboard(getMessageContent(selectedObject, 0, getMessagesController().getMainSettings().getBoolean("yumigram_copy_sender", false)));
                     }
                 }
                 createUndoView();

@@ -12179,7 +12179,7 @@
     <string name="YumiSettingsSubtitle">Ghost mode</string>
     <string name="YumiGhostHeader">Ghost mode</string>
     <string name="YumiGhostToggle">Private message reading</string>
-    <string name="YumiGhostInfo">Reduces online status updates and suppresses read receipts and typing indicators for regular chats on this device. It does not guarantee invisibility: sending messages, another session, or Telegram may reveal activity. Secret chats and disappearing media keep their original behavior. Story privacy uses Telegram’s separate Premium stealth mode.</string>
+    <string name="YumiGhostInfo">Reduces online status updates and suppresses read receipts and typing indicators for regular chats on this device. It does not guarantee invisibility: sending messages, calls, another session, or Telegram may reveal activity. Secret chats and disappearing media keep their original behavior. Story privacy uses Telegram’s separate Premium stealth mode.</string>
     <string name="YumiUserId">User ID</string>
     <string name="YumiIdCopied">ID copied</string>
     <string name="YumiCopyIdLink">Copy profile link</string>
@@ -12212,4 +12212,6 @@
     <string name="YumiPerformanceInfo">Telegram’s power-saving settings can reduce animations and effects. This may help on slower phones.</string>
     <string name="YumiCopyStableChatLink">Copy ID-based chat link (limited)</string>
     <string name="YumiStableChatLinkInfo">Copied. It may open the chat only if Telegram already knows this user.</string>
+    <string name="YumiCopySender">Copy sender name with message</string>
+    <string name="YumiCopySenderInfo">For ordinary text copied from the message menu, selection, or double tap.</string>
 </resources>

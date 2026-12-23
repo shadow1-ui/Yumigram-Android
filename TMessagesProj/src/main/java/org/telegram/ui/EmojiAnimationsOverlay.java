@@ -880,6 +880,10 @@ public class EmojiAnimationsOverlay implements NotificationCenter.NotificationCe
     }
 
     private void sendCurrentTaps() {
+        if (MessagesController.getInstance(currentAccount).isYumigramGhostMode()) {
+            clearSendingInfo();
+            return;
+        }
         if (lastTappedMsgId == 0) {
             return;
         }
