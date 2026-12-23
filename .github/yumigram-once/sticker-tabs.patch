@@ -1,0 +1,119 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index e09f2de..534c313 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -14349,7 +14349,7 @@ public class MessagesController extends BaseController implements NotificationCe
+         }
+         mainPreferences.edit().remove("yumigram_ghost_mode").remove("yumigram_archive_deleted")
+             .remove("yumigram_editor_size").remove("yumigram_double_tap").remove("yumigram_avatar_long_press").remove("yumigram_exact_views")
+-            .remove("yumigram_hide_attach_camera").remove("yumigram_round_back_camera").remove("yumigram_expand_profile_bio").remove("yumigram_loop_videos").remove("yumigram_sticker_size_percent").remove("yumigram_heart_checks").remove("yumigram_confirm_message_links").remove("yumigram_hide_greeting_sticker")
++            .remove("yumigram_hide_attach_camera").remove("yumigram_round_back_camera").remove("yumigram_expand_profile_bio").remove("yumigram_loop_videos").remove("yumigram_sticker_size_percent").remove("yumigram_heart_checks").remove("yumigram_confirm_message_links").remove("yumigram_hide_greeting_sticker").remove("yumigram_keep_sticker_tabs")
+             .remove("yumigram_no_sent_previews").remove("yumigram_forward_hide_sender").remove("yumigram_confirm_sticker")
+             .remove("yumigram_confirm_gif").remove("yumigram_copy_sender")
+             .remove("yumigram_exact_subscribers").remove("yumigram_swipe_reply")
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
+index e820d96..a33928b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
+@@ -1203,7 +1203,12 @@ public class EmojiView extends FrameLayout implements
+             checkTabsY(type, dy);
+             checkSearchFieldScroll();
+             if (!smoothScrolling) {
+-                checkBottomTabScroll(dy);
++                if (type == Type.STICKERS && MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_keep_sticker_tabs", false)) {
++                    // Search still takes precedence inside showBottomTab().
++                    showBottomTab(true, true);
++                } else {
++                    checkBottomTabScroll(dy);
++                }
+             }
+         }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java
+index 9bbc310..015f24f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java
+@@ -13,7 +13,7 @@ import java.util.ArrayList;
+ 
+ /** Settings that belong to this client; the switch is stored per Telegram account. */
+ public class YumigramSettingsActivity extends UniversalFragment {
+-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49;
++    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50;
+ 
+     private enum Page { HOME, GENERAL, MESSAGES, GHOST, PROFILE, PHOTO_VIEWER }
+     private final Page page;
+@@ -129,6 +129,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
+         items.add(UItem.asHeader(getString(R.string.YumiEmojiHeader)));
+         items.add(UItem.asCheck(HIDE_GREETING_STICKER, getString(R.string.YumiHideGreetingSticker)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_hide_greeting_sticker", false)));
+         items.add(UItem.asShadow(getString(R.string.YumiHideGreetingStickerInfo)));
++        items.add(UItem.asCheck(KEEP_STICKER_TABS, getString(R.string.YumiKeepStickerTabs)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_keep_sticker_tabs", false)));
++        items.add(UItem.asShadow(getString(R.string.YumiKeepStickerTabsInfo)));
+         items.add(UItem.asButton(STICKER_SIZE, getString(R.string.YumiStickerSize), getMessagesController().getMainSettings().getInt("yumigram_sticker_size_percent", 100) + "%"));
+         items.add(UItem.asShadow(getString(R.string.YumiStickerSizeInfo)));
+         items.add(UItem.asCheck(SYSTEM_EMOJI, getString(R.string.YumiSystemEmoji)).setChecked(org.telegram.messenger.SharedConfig.useSystemEmoji));
+@@ -180,6 +182,10 @@ public class YumigramSettingsActivity extends UniversalFragment {
+             listView.adapter.update(true);
+         } else if (item.id == OPEN_CHAT_APPEARANCE) {
+             presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
++        } else if (item.id == KEEP_STICKER_TABS) {
++            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_keep_sticker_tabs", false);
++            getMessagesController().getMainSettings().edit().putBoolean("yumigram_keep_sticker_tabs", !enabled).apply();
++            listView.adapter.update(true);
+         } else if (item.id == HIDE_GREETING_STICKER) {
+             boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_hide_greeting_sticker", false);
+             getMessagesController().getMainSettings().edit().putBoolean("yumigram_hide_greeting_sticker", !enabled).apply();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java b/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java
+index 6f42d50..4eb363d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java
+@@ -27,6 +27,7 @@ final class YumigramSettingsBackup {
+         "yumigram_hide_displayed_previews",
+         "yumigram_hide_greeting_sticker",
+         "yumigram_keep_chats_on_jump",
++        "yumigram_keep_sticker_tabs",
+         "yumigram_loop_videos",
+         "yumigram_menu_add_contact",
+         "yumigram_menu_call_again",
+diff --git a/TMessagesProj/src/main/res/values-ru/yumigram.xml b/TMessagesProj/src/main/res/values-ru/yumigram.xml
+index bd640b4..ef915be 100644
+--- a/TMessagesProj/src/main/res/values-ru/yumigram.xml
++++ b/TMessagesProj/src/main/res/values-ru/yumigram.xml
+@@ -52,4 +52,6 @@
+     <string name="YumiBackupSaved">Настройки сохранены.</string>
+     <string name="YumiBackupRestored">Настройки восстановлены. Переоткройте чаты, чтобы применить их.</string>
+     <string name="YumiBackupError">Не удалось прочитать или сохранить настройки.</string>
++    <string name="YumiKeepStickerTabs">Не скрывать панель вкладок стикеров</string>
++    <string name="YumiKeepStickerTabsInfo">Не скрывать нижнюю панель вкладок при прокрутке стикеров. Во время поиска она может скрываться. Переоткройте панель эмодзи.</string>
+ </resources>
+diff --git a/TMessagesProj/src/main/res/values/yumigram.xml b/TMessagesProj/src/main/res/values/yumigram.xml
+index 125d622..0e2cf08 100644
+--- a/TMessagesProj/src/main/res/values/yumigram.xml
++++ b/TMessagesProj/src/main/res/values/yumigram.xml
+@@ -53,4 +53,6 @@
+     <string name="YumiBackupSaved">Settings saved.</string>
+     <string name="YumiBackupRestored">Settings restored. Reopen chats to apply them.</string>
+     <string name="YumiBackupError">Could not read or save these settings.</string>
++    <string name="YumiKeepStickerTabs">Keep sticker navigation visible</string>
++    <string name="YumiKeepStickerTabsInfo">Keep the bottom tab bar visible while scrolling stickers. Search can still hide it. Reopen the emoji panel to apply.</string>
+ </resources>
+diff --git a/tests/test_yumigram_sticker_tabs.py b/tests/test_yumigram_sticker_tabs.py
+new file mode 100644
+index 0000000..0493fe5
+--- /dev/null
++++ b/tests/test_yumigram_sticker_tabs.py
+@@ -0,0 +1,15 @@
++from pathlib import Path
++import unittest
++ROOT=Path(__file__).resolve().parents[1]/'TMessagesProj/src/main'
++class StickerTabsChecks(unittest.TestCase):
++    def test_only_sticker_scroll_and_default_off(self):
++        text=(ROOT/'java/org/telegram/ui/Components/EmojiView.java').read_text()
++        method=text.split('public void onScrolled(RecyclerView recyclerView, int dx, int dy)',1)[1].split('private void checkSearchFieldScroll()',1)[0]
++        self.assertIn('type == Type.STICKERS',method)
++        self.assertIn('getMainSettings(currentAccount).getBoolean("yumigram_keep_sticker_tabs", false)',method)
++        self.assertIn('showBottomTab(true, true)',method)
++        self.assertIn('checkBottomTabScroll(dy)',method)
++        method=text.split('private void showBottomTab(boolean show, boolean animated)',1)[1].split('private void checkTabsY(',1)[0]
++        self.assertIn('delegate.isSearchOpened()',method)
++        self.assertIn('show = false;',method)
++        self.assertIn('.remove("yumigram_keep_sticker_tabs")',(ROOT/'java/org/telegram/messenger/MessagesController.java').read_text())
