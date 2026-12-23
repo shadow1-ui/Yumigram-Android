@@ -62,6 +62,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FileStreamLoadOperation;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
@@ -74,6 +75,7 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stories;
 import org.telegram.ui.ActionBar.AdjustPanLayoutHelper;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ArticleViewer;
 import org.telegram.ui.Cells.ChatActionCell;
@@ -116,6 +118,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
 
     Theme.ResourcesProvider resourcesProvider = new DarkThemeResourceProvider();
     private boolean opening;
+    private AlertDialog yumigramStoryConfirmation;
     ValueAnimator openCloseAnimator;
     ValueAnimator swipeToDissmissBackAnimator;
     ValueAnimator swipeToReplyBackAnimator;
@@ -368,6 +371,65 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         open(UserConfig.selectedAccount, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
     }
     public void open(int account, Context context, TL_stories.StoryItem storyItem, ArrayList<Long> peerIds, int position, StoriesController.StoriesList storiesList, TL_stories.PeerStories userStories, PlaceProvider placeProvider, boolean reversed) {
+        // Do not interrupt the handoff to a newly started live broadcast.
+        if (storyItem != null && storyItem.justUploaded) {
+            if (yumigramStoryConfirmation != null) yumigramStoryConfirmation.dismiss();
+            openConfirmed(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
+            return;
+        }
+        if (yumigramStoryConfirmation != null) return;
+        if (!MessagesController.getInstance(account).getMainSettings().getBoolean("yumigram_confirm_story_open", false)) {
+            openConfirmed(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
+            return;
+        }
+        final long owner = UserConfig.getInstance(account).getClientUserId();
+        if (!isContextSafe(context) || owner == 0 || isShowing) {
+            cancelYumigramStoryOpen();
+            return;
+        }
+        final int selectedAccount = UserConfig.selectedAccount;
+        final int savedDayStoryId = dayStoryId;
+        final BaseFragment expectedFragment = LaunchActivity.getLastFragment();
+        final ArrayList<Long> savedPeers = peerIds == null ? null : new ArrayList<>(peerIds);
+        final boolean[] accepted = {false};
+        try {
+            AlertDialog.Builder builder = new AlertDialog.Builder(context, resourcesProvider);
+            builder.setTitle(LocaleController.getString(R.string.YumiConfirmStory));
+            builder.setMessage(LocaleController.getString(R.string.YumiConfirmStoryQuestion));
+            builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+            builder.setPositiveButton(LocaleController.getString(R.string.ViewStory), (dialog, which) -> {
+                if (!isContextSafe(context) || isShowing || UserConfig.selectedAccount != selectedAccount
+                        || UserConfig.getInstance(account).getClientUserId() != owner
+                        || LaunchActivity.getLastFragment() != expectedFragment) return;
+                accepted[0] = true;
+                dayStoryId = savedDayStoryId;
+                openConfirmed(account, context, storyItem, savedPeers, position, storiesList, userStories, placeProvider, reversed);
+            });
+            builder.setOnDismissListener(dialog -> {
+                yumigramStoryConfirmation = null;
+                if (!accepted[0]) cancelYumigramStoryOpen();
+            });
+            yumigramStoryConfirmation = builder.create();
+            yumigramStoryConfirmation.show();
+        } catch (Exception e) {
+            yumigramStoryConfirmation = null;
+            cancelYumigramStoryOpen();
+            FileLog.e(e);
+        }
+    }
+
+    private void cancelYumigramStoryOpen() {
+        // Callers use these to stop loading indicators and release overscroll state.
+        showViewsAfterOpening = false;
+        dayStoryId = 0;
+        ArrayList<Runnable> callbacks = new ArrayList<>(doOnAnimationReadyRunnables);
+        doOnAnimationReadyRunnables.clear();
+        for (Runnable callback : callbacks) {
+            try { callback.run(); } catch (Exception e) { FileLog.e(e); }
+        }
+    }
+
+    private void openConfirmed(int account, Context context, TL_stories.StoryItem storyItem, ArrayList<Long> peerIds, int position, StoriesController.StoriesList storiesList, TL_stories.PeerStories userStories, PlaceProvider placeProvider, boolean reversed) {
         if (!isContextSafe(context)) {
             doOnAnimationReadyRunnables.clear();
             return;

@@ -120,4 +120,7 @@
     <string name="YumiCheckSakura">Сакура</string>
     <string name="YumiGeneralTextSize">Размер текста и оформление чатов</string>
     <string name="YumiGeneralTextSizeInfo">Открывает настройки оформления Telegram, где можно изменить размер текста и форму пузырей. Они общие для аккаунтов и не входят в резервную копию настроек Yumigram.</string>
+    <string name="YumiConfirmStory">Подтверждать открытие историй</string>
+    <string name="YumiConfirmStoryInfo">Спрашивает перед открытием историй, включая собственные, кроме только что опубликованных историй и только что начатых эфиров. Переходы к другим историям внутри просмотра отдельно не подтверждаются. Открытие может засчитать просмотр.</string>
+    <string name="YumiConfirmStoryQuestion">Открыть истории? Автор может увидеть просмотр.</string>
 </resources>

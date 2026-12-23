@@ -121,4 +121,7 @@
     <string name="YumiCheckSakura">Sakura</string>
     <string name="YumiGeneralTextSize">Chat text size and appearance</string>
     <string name="YumiGeneralTextSizeInfo">Opens Telegram’s chat appearance settings, including message text size and bubble radius. These settings apply across accounts and are not included in the Yumigram settings backup.</string>
+    <string name="YumiConfirmStory">Confirm opening stories</string>
+    <string name="YumiConfirmStoryInfo">Asks before opening the story viewer, including your own stories, except just-uploaded stories and newly started live broadcasts. Moving to other stories inside the viewer is not confirmed separately. Opening a story may register a view.</string>
+    <string name="YumiConfirmStoryQuestion">Open the story viewer? Viewing a story may be visible to its owner.</string>
 </resources>

@@ -20,6 +20,7 @@ final class YumigramSettingsBackup {
         "yumigram_confirm_message_links",
         "yumigram_confirm_round",
         "yumigram_confirm_sticker",
+        "yumigram_confirm_story_open",
         "yumigram_confirm_voice",
         "yumigram_contact_avatar_profile",
         "yumigram_show_mutual_contacts",
