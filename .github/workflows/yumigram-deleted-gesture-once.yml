@@ -1,0 +1,30 @@
+name: Apply reviewed Yumigram gesture safety patch once
+on:
+  push:
+    branches: [main]
+    paths: [.github/yumigram-once/deleted-gesture.patch]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply reviewed patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "1cbab53bdc7a1d36626e8b7364e9c69f1e866195"
+          echo '6e7ada9d91581c2ecad3b52cff31174955a03aa7f9c5adec89f4376a46c0698e  .github/yumigram-once/deleted-gesture.patch' | sha256sum --check
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git apply --check .github/yumigram-once/deleted-gesture.patch
+          git apply .github/yumigram-once/deleted-gesture.patch
+          python3 -m unittest discover -s tests -q
+          git diff --check
+          git add TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java tests/test_yumigram_deleted_controls.py
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Guard delayed gestures on local deleted copies'
+          git push origin HEAD:main
