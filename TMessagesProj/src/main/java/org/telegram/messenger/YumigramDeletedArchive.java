@@ -45,7 +45,9 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
                 values.put("body", entry.text);
                 db.insertWithOnConflict("deleted", null, values, SQLiteDatabase.CONFLICT_IGNORE);
             }
-            db.execSQL("DELETE FROM deleted WHERE rowid NOT IN (SELECT rowid FROM deleted ORDER BY rowid DESC LIMIT " + LIMIT + ")");
+            // Delete by indexed rowid range instead of scanning every retained row.
+            // The scalar subquery is NULL below the limit, so nothing is removed.
+            db.execSQL("DELETE FROM deleted WHERE rowid < (SELECT rowid FROM deleted ORDER BY rowid DESC LIMIT 1 OFFSET " + (LIMIT - 1) + ")");
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
