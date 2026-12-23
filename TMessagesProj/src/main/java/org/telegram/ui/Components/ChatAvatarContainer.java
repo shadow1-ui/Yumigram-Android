@@ -1230,7 +1230,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
                 }
             } else if (chat != null) {
                 TLRPC.ChatFull info = parentFragment.getCurrentChatInfo();
-                newSubtitle = getChatSubtitle(chat, info, onlineCount);
+                newSubtitle = getChatSubtitle(chat, info, onlineCount, MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_exact_subscribers", false));
             } else if (user != null) {
                 TLRPC.User newUser = MessagesController.getInstance(currentAccount).getUser(user.id);
                 if (newUser != null) {
@@ -1326,6 +1326,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     }
 
     public static CharSequence getChatSubtitle(TLRPC.Chat chat, TLRPC.ChatFull info, int onlineCount) {
+        return getChatSubtitle(chat, info, onlineCount, false);
+    }
+
+    private static CharSequence getChatSubtitle(TLRPC.Chat chat, TLRPC.ChatFull info, int onlineCount, boolean exactSubscribers) {
         CharSequence newSubtitle = null;
         if (ChatObject.isChannel(chat)) {
             if (info != null && info.participants_count != 0) {
@@ -1337,7 +1341,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
                     }
                 } else {
                     int[] result = new int[1];
-                    boolean ignoreShort = AndroidUtilities.isAccessibilityScreenReaderEnabled();
+                    boolean ignoreShort = exactSubscribers || AndroidUtilities.isAccessibilityScreenReaderEnabled();
                     String shortNumber = ignoreShort ? String.valueOf(result[0] = info.participants_count) : LocaleController.formatShortNumber(info.participants_count, result);
                     if (chat.megagroup) {
                         newSubtitle = LocaleController.formatPluralString("Members", result[0]).replace(String.format("%d", result[0]), shortNumber);

@@ -12214,4 +12214,6 @@
     <string name="YumiStableChatLinkInfo">Copied. It may open the chat only if Telegram already knows this user.</string>
     <string name="YumiCopySender">Copy sender name with message</string>
     <string name="YumiCopySenderInfo">For ordinary text copied from the message menu, selection, or double tap.</string>
+    <string name="YumiDoubleTapEdit">Edit my text message</string>
+    <string name="YumiExactSubscribers">Show full subscriber count in channel header</string>
 </resources>

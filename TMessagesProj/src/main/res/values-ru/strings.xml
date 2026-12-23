@@ -302,4 +302,6 @@
     <string name="YumiStableChatLinkInfo">Скопировано. Чат может открыться, только если Telegram уже знает пользователя.</string>
     <string name="YumiCopySender">Копировать имя отправителя вместе с сообщением</string>
     <string name="YumiCopySenderInfo">Для обычного текста при копировании из меню, выделения или двойным нажатием.</string>
+    <string name="YumiDoubleTapEdit">Редактировать своё текстовое сообщение</string>
+    <string name="YumiExactSubscribers">Полное число подписчиков в шапке канала</string>
 </resources>

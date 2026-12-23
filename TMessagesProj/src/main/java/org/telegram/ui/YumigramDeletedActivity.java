@@ -60,7 +60,16 @@ public class YumigramDeletedActivity extends UniversalFragment {
             if (title.length() > 90) title = title.substring(0, 90) + "…";
             TLRPC.User user = getMessagesController().getUser(e.senderId);
             String sender = user == null ? "id: " + e.senderId : UserObject.getUserName(user);
-            items.add(UItem.asButton(FIRST_ENTRY + i, title, sender));
+            String chatName;
+            if (e.dialogId < 0) {
+                TLRPC.Chat chat = getMessagesController().getChat(-e.dialogId);
+                chatName = chat == null ? "id: " + e.dialogId : chat.title;
+            } else {
+                TLRPC.User chatUser = getMessagesController().getUser(e.dialogId);
+                chatName = chatUser == null ? "id: " + e.dialogId : UserObject.getUserName(chatUser);
+            }
+            String detail = e.dialogId < 0 ? chatName + " · " + sender : chatName;
+            items.add(UItem.asButton(FIRST_ENTRY + i, title, detail));
         }
     }
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {

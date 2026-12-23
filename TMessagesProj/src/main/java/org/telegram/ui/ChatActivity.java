@@ -1970,6 +1970,12 @@ public class ChatActivity extends BaseFragment implements
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 2) {
+                if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || chatActivityEnterView == null || chatActivityEnterView.hasAudioToSend()) return false;
+                MessageObject message = ((ChatMessageCell) view).getPrimaryMessageObject();
+                return message != null && message.isOutOwner() && message.type == MessageObject.TYPE_TEXT && !message.isEphemeralAndNotWelcome()
+                    && !message.isSending() && !message.isEditing() && !message.isSponsored() && message.getDialogId() != mergeDialogId && message.canEditMessage(currentChat);
+            }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed()) return false;
                 MessageObject message = ((ChatMessageCell) view).getPrimaryMessageObject();
@@ -2014,6 +2020,15 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             } else {
+                return;
+            }
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 2) {
+                if (!actionBar.isActionModeShowed() && chatActivityEnterView != null && !chatActivityEnterView.hasAudioToSend()
+                        && messageObject.isOutOwner() && messageObject.type == MessageObject.TYPE_TEXT && !messageObject.isEphemeralAndNotWelcome()
+                        && !messageObject.isSending() && !messageObject.isEditing() && !messageObject.isSponsored()
+                        && messageObject.getDialogId() != mergeDialogId && messageObject.canEditMessage(currentChat)) {
+                    startEditingMessageObject(messageObject, false);
+                }
                 return;
             }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1) {
