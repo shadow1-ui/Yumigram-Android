@@ -12315,6 +12315,11 @@ public class MessageObject {
         File cacheFile = null;
         attachPathExists = false;
         mediaExists = false;
+        if (yumigramDeleted && type == TYPE_PHOTO && !TextUtils.isEmpty(messageOwner.attachPath)) {
+            attachPathExists = FilePathDatabase.fileExists(new File(messageOwner.attachPath));
+            mediaExists = attachPathExists;
+            return;
+        }
         if (type == TYPE_EXTENDED_MEDIA_PREVIEW) {
             TLRPC.TL_messageExtendedMediaPreview preview = (TLRPC.TL_messageExtendedMediaPreview) messageOwner.media.extended_media.get(0);
             if (preview.thumb != null) {

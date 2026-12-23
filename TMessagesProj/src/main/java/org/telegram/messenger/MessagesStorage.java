@@ -16287,18 +16287,48 @@ public class MessagesStorage extends BaseController {
                 NativeByteBuffer buffer = cursor.byteBufferValue(2);
                 if (buffer == null) continue;
                 TLRPC.Message message;
+                byte[] payload = null;
                 try {
+                    if (buffer.limit() <= 262144) {
+                        java.nio.ByteBuffer snapshot = buffer.buffer.duplicate();
+                        snapshot.position(0);
+                        payload = new byte[snapshot.remaining()];
+                        snapshot.get(payload);
+                    }
                     message = TLRPC.Message.TLdeserialize(buffer, buffer.readInt32(false), false);
                 } finally {
                     buffer.reuse();
                 }
-                // Never archive secret/timed/protected content or media; only locally cached plain text.
-                if (!(message instanceof TLRPC.TL_message) || message.noforwards || message.ttl_period != 0 ||
-                    message.ttl != 0 || TextUtils.isEmpty(message.message) ||
-                    (message.media != null && !(message.media instanceof TLRPC.TL_messageMediaEmpty))) continue;
+                // Never preserve secret, expiring, or protected content. Photos are
+                // included only when a local file already exists; never fetch it.
+                if (!(message instanceof TLRPC.TL_message) || message.noforwards || message.ttl_period != 0 || message.ttl != 0) continue;
+                boolean textOnly = message.media == null || message.media instanceof TLRPC.TL_messageMediaEmpty;
+                boolean cachedPhoto = message.media instanceof TLRPC.TL_messageMediaPhoto && message.media.photo != null
+                    && message.media.ttl_seconds == 0 && !message.media.live_photo && message.grouped_id == 0 && payload != null;
+                if ((!textOnly && !cachedPhoto) || (textOnly && TextUtils.isEmpty(message.message))) continue;
                 YumigramDeletedArchive.Entry e = new YumigramDeletedArchive.Entry();
                 e.dialogId = did; e.messageId = cursor.intValue(1);
-                e.senderId = MessageObject.getFromChatId(message); e.date = message.date; e.text = message.message;
+                e.senderId = MessageObject.getFromChatId(message); e.date = message.date;
+                e.text = message.message == null ? "" : message.message;
+                e.payload = payload;
+                if (cachedPhoto) {
+                    File best = getFileLoader().getPathToMessage(message, false);
+                    if (best == null || !best.isFile()) {
+                        best = null;
+                        long bestArea = 0;
+                        for (TLRPC.PhotoSize size : message.media.photo.sizes) {
+                            if (size == null) continue;
+                            File candidate = getFileLoader().getPathToAttach(size, false);
+                            long area = (long) size.w * size.h;
+                            if (candidate != null && candidate.isFile() && (best == null || area > bestArea)) {
+                                best = candidate; bestArea = area;
+                            }
+                        }
+                    }
+                    try { e.photo = YumigramDeletedArchive.copyCachedPhoto(selfId, did, e.messageId, best); }
+                    catch (Exception exception) { FileLog.e(exception); }
+                    if (e.photo == null) continue;
+                }
                 entries.add(e);
             }
             if (!entries.isEmpty()) {

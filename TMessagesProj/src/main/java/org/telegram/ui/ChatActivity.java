@@ -27962,7 +27962,9 @@ public class ChatActivity extends BaseFragment implements
         if (!canShowYumigramDeleted() || entries == null || chatAdapter == null || chatAdapter.isFiltered) return;
         boolean changed = false;
         for (org.telegram.messenger.YumigramDeletedArchive.Entry entry : entries) {
-            if (entry.dialogId != dialog_id || entry.messageId <= 0 || TextUtils.isEmpty(entry.text)) continue;
+            if (entry.dialogId != dialog_id || entry.messageId <= 0 || (TextUtils.isEmpty(entry.text) && entry.photo == null)) continue;
+            File localPhoto = entry.photo == null ? null : org.telegram.messenger.YumigramDeletedArchive.photoFile(getUserConfig().getClientUserId(), entry.photo);
+            if (entry.photo != null && (localPhoto == null || !localPhoto.isFile())) continue;
             MessageObject old = messagesDict[0].get(entry.messageId);
             if (old != null && old.yumigramDeleted) continue;
             int min = Integer.MAX_VALUE, max = 0;
@@ -27973,15 +27975,40 @@ public class ChatActivity extends BaseFragment implements
             }
             if (max > 0 && ((entry.messageId < min && !endReached[0]) || (entry.messageId > max && !forwardEndReached[0]))) continue;
 
-            TLRPC.TL_message raw = new TLRPC.TL_message();
-            raw.id = entry.messageId; raw.dialog_id = dialog_id; raw.date = entry.date; raw.message = entry.text;
-            raw.peer_id = getMessagesController().getPeer(dialog_id);
-            raw.from_id = getMessagesController().getPeer(entry.senderId);
-            raw.flags |= TLRPC.MESSAGE_FLAG_HAS_FROM_ID;
-            raw.out = entry.senderId == getUserConfig().getClientUserId();
-            raw.unread = false;
+            TLRPC.Message raw = null;
+            if (entry.payload != null && entry.payload.length > 4 && entry.payload.length <= 262144) {
+                org.telegram.tgnet.NativeByteBuffer data = null;
+                try {
+                    data = new org.telegram.tgnet.NativeByteBuffer(entry.payload.length);
+                    data.writeBytes(entry.payload);
+                    data.rewind();
+                    raw = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                    if (raw != null) raw.readAttachPath(data, getUserConfig().getClientUserId());
+                } catch (Exception e) {
+                    FileLog.e(e);
+                } finally {
+                    if (data != null) data.reuse();
+                }
+            }
+            // Old local copies did not contain serialized entities; keep them readable.
+            if (!(raw instanceof TLRPC.TL_message)) {
+                if (localPhoto != null) continue;
+                raw = new TLRPC.TL_message();
+                raw.message = entry.text;
+                raw.peer_id = getMessagesController().getPeer(dialog_id);
+                raw.from_id = getMessagesController().getPeer(entry.senderId);
+                raw.flags |= TLRPC.MESSAGE_FLAG_HAS_FROM_ID;
+                raw.out = entry.senderId == getUserConfig().getClientUserId();
+            }
+            raw.id = entry.messageId; raw.dialog_id = dialog_id; raw.date = entry.date; raw.unread = false;
+            if (localPhoto != null) {
+                if (!(raw.media instanceof TLRPC.TL_messageMediaPhoto)) continue;
+                raw.attachPath = localPhoto.getAbsolutePath();
+                raw.grouped_id = 0;
+            }
             MessageObject copy = new MessageObject(currentAccount, raw, true, false);
             copy.yumigramDeleted = true;
+            if (localPhoto != null) { copy.attachPathExists = true; copy.mediaExists = true; }
             copy.stableId = old == null ? lastStableId++ : old.stableId;
             if (old != null) {
                 int oldPosition = messages.indexOf(old);

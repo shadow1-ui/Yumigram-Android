@@ -25,6 +25,18 @@ class AlgorithmChecks(unittest.TestCase):
         self.assertTrue(all(uid == 1 for uid, _ in rows))
         db.close()
 
+    def test_deleted_schema_upgrade_preserves_existing_text(self):
+        db = sqlite3.connect(':memory:')
+        db.execute('CREATE TABLE deleted(uid INTEGER,mid INTEGER,sender INTEGER,date INTEGER,body TEXT NOT NULL,PRIMARY KEY(uid,mid))')
+        db.execute('INSERT INTO deleted VALUES(1,10,2,100,?)', ('old message',))
+        db.execute('ALTER TABLE deleted ADD COLUMN payload BLOB')
+        db.execute('ALTER TABLE deleted ADD COLUMN photo TEXT')
+        self.assertEqual(db.execute('SELECT body,payload FROM deleted').fetchone(), ('old message', None))
+        self.assertEqual(db.execute('SELECT photo FROM deleted').fetchone(), (None,))
+        db.execute('INSERT INTO deleted(uid,mid,sender,date,body,payload) VALUES(1,11,2,101,?,?)', ('new', b'example'))
+        self.assertEqual(db.execute('SELECT payload FROM deleted WHERE mid=11').fetchone(), (b'example',))
+        db.close()
+
     def test_deleted_notification_order_is_idempotent(self):
         # Either the Telegram deletion or persistence callback can reach the UI first.
         for sequence in [('delete', 'saved'), ('saved', 'delete'), ('saved', 'saved', 'delete')]:

@@ -9753,7 +9753,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     } else if (messageObject.type == MessageObject.TYPE_EXTENDED_MEDIA_PREVIEW) {
                         photoImage.setImage(null, null, ImageLocation.getForObject(currentPhotoObjectThumb, photoParentObject), currentPhotoFilterThumb, currentPhotoObjectThumbStripped, 0, null, currentMessageObject, cacheType);
                     } else if (messageObject.type == MessageObject.TYPE_PHOTO) {
-                        if (messageObject.useCustomPhoto) {
+                        if (messageObject.yumigramDeleted && messageObject.attachPathExists && !TextUtils.isEmpty(messageObject.messageOwner.attachPath)) {
+                            photoImage.setImage(ImageLocation.getForPath(messageObject.messageOwner.attachPath), currentPhotoFilter,
+                                ImageLocation.getForObject(currentPhotoObjectThumb, photoParentObject), currentPhotoFilterThumb,
+                                currentPhotoObjectThumbStripped, 0, null, messageObject, cacheType);
+                        } else if (messageObject.useCustomPhoto) {
                             photoImage.setImageBitmap(getResources().getDrawable(R.drawable.theme_preview_image));
                         } else {
                             if (currentPhotoObject != null) {
