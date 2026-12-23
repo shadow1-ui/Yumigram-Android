@@ -44,4 +44,12 @@
     <string name="YumiConfirmMessageLinksInfo">Спрашивать перед открытием обычных внешних HTTP-ссылок в тексте сообщения. Ссылки Telegram, ссылки авторизации, карточки предпросмотра и другие способы могут обрабатываться отдельно.</string>
     <string name="YumiHideGreetingSticker">Скрывать приветственный стикер в чатах</string>
     <string name="YumiHideGreetingStickerInfo">Скрывать стикер приветствия в пустых чатах, сохраняя текст и ограничения отправки. Переоткройте чат, чтобы применить.</string>
+    <string name="YumiBackupTitle">Резервная копия настроек</string>
+    <string name="YumiBackupInfo">Экспорт и восстановление настроек оформления и действий Yumigram для этого аккаунта. Чаты, медиа, данные входа, гост-режим, копии удалённых сообщений и общие настройки Telegram не включены.</string>
+    <string name="YumiBackupExport">Экспортировать настройки</string>
+    <string name="YumiBackupImport">Восстановить настройки</string>
+    <string name="YumiBackupConfirm">Заменить поддерживаемые настройки Yumigram этого аккаунта значениями из файла? Гост-режим и сохранение удалённых сообщений не изменятся.</string>
+    <string name="YumiBackupSaved">Настройки сохранены.</string>
+    <string name="YumiBackupRestored">Настройки восстановлены. Переоткройте чаты, чтобы применить их.</string>
+    <string name="YumiBackupError">Не удалось прочитать или сохранить настройки.</string>
 </resources>

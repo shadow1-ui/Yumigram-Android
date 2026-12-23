@@ -45,4 +45,12 @@
     <string name="YumiConfirmMessageLinksInfo">Ask before opening ordinary external HTTP links in message text. Telegram links, sign-in links, preview cards and other routes may use their own handling.</string>
     <string name="YumiHideGreetingSticker">Hide greeting sticker in chats</string>
     <string name="YumiHideGreetingStickerInfo">Hides the greeting sticker in empty chats while keeping the text and any sending restrictions visible. Reopen the chat to apply.</string>
+    <string name="YumiBackupTitle">Settings backup</string>
+    <string name="YumiBackupInfo">Export or restore Yumigram appearance and action settings for this account. Does not include chats, media, account credentials, ghost mode, deleted-message copies or Telegram-wide settings.</string>
+    <string name="YumiBackupExport">Export settings</string>
+    <string name="YumiBackupImport">Restore settings</string>
+    <string name="YumiBackupConfirm">Replace the supported Yumigram settings for this account with values from this file? Ghost mode and deleted-message settings will not change.</string>
+    <string name="YumiBackupSaved">Settings saved.</string>
+    <string name="YumiBackupRestored">Settings restored. Reopen chats to apply them.</string>
+    <string name="YumiBackupError">Could not read or save these settings.</string>
 </resources>
