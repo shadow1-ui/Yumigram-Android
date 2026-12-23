@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45;
 
     private enum Page { HOME, GENERAL, MESSAGES, GHOST, PROFILE, PHOTO_VIEWER }
     private final Page page;
@@ -121,6 +121,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(CONFIRM_CALL, getString(R.string.YumiConfirmCall)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_call", false)));
         items.add(UItem.asShadow(getString(R.string.YumiConfirmCallInfo)));
         items.add(UItem.asHeader(getString(R.string.YumiEmojiHeader)));
+        items.add(UItem.asButton(STICKER_SIZE, getString(R.string.YumiStickerSize), getMessagesController().getMainSettings().getInt("yumigram_sticker_size_percent", 100) + "%"));
+        items.add(UItem.asShadow(getString(R.string.YumiStickerSizeInfo)));
         items.add(UItem.asCheck(SYSTEM_EMOJI, getString(R.string.YumiSystemEmoji)).setChecked(org.telegram.messenger.SharedConfig.useSystemEmoji));
         items.add(UItem.asShadow(getString(R.string.YumiSystemEmojiInfo)));
         items.add(UItem.asCheck(LARGE_EMOJI, getString(R.string.LargeEmoji)).setChecked(org.telegram.messenger.SharedConfig.allowBigEmoji));
@@ -202,6 +204,16 @@ public class YumigramSettingsActivity extends UniversalFragment {
             boolean value = getMessagesController().getMainSettings().getBoolean(key, item.id == SWIPE_REPLY || item.id == SWIPE_VOICE || item.id == SWIPE_VIBRATION || item.id == NEXT_CHANNEL || item.id == REACTIONS_MENU || item.id == REACTION_EFFECTS);
             getMessagesController().getMainSettings().edit().putBoolean(key, !value).apply();
             listView.adapter.update(true);
+        } else if (item.id == STICKER_SIZE) {
+            final int[] sizes = {50, 65, 80, 100};
+            CharSequence[] choices = new CharSequence[sizes.length];
+            for (int i = 0; i < sizes.length; i++) choices[i] = sizes[i] + "%";
+            new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.YumiStickerSize))
+                .setItems(choices, (dialog, index) -> {
+                    getMessagesController().getMainSettings().edit().putInt("yumigram_sticker_size_percent", sizes[index]).apply();
+                    listView.adapter.update(true);
+                }).show();
         } else if (item.id == AVATAR_ACTION) {
             CharSequence[] choices = {getString(R.string.Default), getString(R.string.OpenProfile), getString(R.string.YumiAvatarOpenChat), getString(R.string.Mention), getString(R.string.AvatarPreviewSearchMessages), getString(R.string.None)};
             new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider())

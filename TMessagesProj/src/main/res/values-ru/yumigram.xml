@@ -34,4 +34,6 @@
     <string name="YumiPhotoViewerHeader">Просмотр медиа</string>
     <string name="YumiLoopVideos">Повторять видео по умолчанию</string>
     <string name="YumiLoopVideosInfo">Действует во встроенном просмотрщике. Личная настройка видео важнее; живые фото, предпросмотр редактирования и встроенные веб-плееры исключены.</string>
+    <string name="YumiStickerSize">Размер стикеров в чатах</string>
+    <string name="YumiStickerSizeInfo">Действует на обычные стикеры, но не на эмодзи и кубики. Чтобы применить, открой чат заново.</string>
 </resources>

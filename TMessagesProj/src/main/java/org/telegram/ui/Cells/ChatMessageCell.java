@@ -9032,6 +9032,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     } else {
                         maxHeight = maxWidth = (int) (Math.min(getParentWidth(), AndroidUtilities.displaySize.y) * 0.5f);
                     }
+                    if (!messageObject.isAnimatedEmoji() && !messageObject.isAnimatedAnimatedEmoji() && !messageObject.isDice()) {
+                        int percent = MessagesController.getMainSettings(currentAccount).getInt("yumigram_sticker_size_percent", 100);
+                        percent = Math.max(50, Math.min(100, percent));
+                        maxWidth = Math.round(maxWidth * percent / 100f);
+                        maxHeight = maxHeight * percent / 100f;
+                    }
                     String filter;
                     if (messageObject.isAnimatedEmoji() || messageObject.isDice()) {
                         float zoom = MessagesController.getInstance(currentAccount).config.animatedEmojisZoom.get();
