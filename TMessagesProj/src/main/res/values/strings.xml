@@ -12229,4 +12229,7 @@
     <string name="YumiMediaHeader">Media</string>
     <string name="YumiDoubleTapDelete">Delete message (with confirmation)</string>
     <string name="YumiConfirmInfo">Applies when sending from the sticker or GIF panel. Other sending paths may not show a confirmation.</string>
+    <string name="YumiEditPencil">Use ✎ instead of “edited”</string>
+    <string name="YumiNextChannel">Swipe to next channel</string>
+    <string name="YumiEditPencilInfo">Applies to the standard edited label; detailed edit dates remain unchanged. Reopen the chat to refresh existing messages.</string>
 </resources>

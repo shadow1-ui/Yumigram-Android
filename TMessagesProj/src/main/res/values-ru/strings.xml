@@ -317,4 +317,7 @@
     <string name="YumiMediaHeader">Медиа</string>
     <string name="YumiDoubleTapDelete">Удалить сообщение (с подтверждением)</string>
     <string name="YumiConfirmInfo">Для отправки из панели стикеров или GIF. При других способах отправки подтверждение может не появиться.</string>
+    <string name="YumiEditPencil">Значок ✎ вместо слова «изменено»</string>
+    <string name="YumiNextChannel">Переход свайпом к следующему каналу</string>
+    <string name="YumiEditPencilInfo">Для обычной отметки; подробная дата редактирования не меняется. Переоткрой чат, чтобы обновить сообщения.</string>
 </resources>
