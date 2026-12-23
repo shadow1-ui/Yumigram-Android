@@ -42,4 +42,6 @@
     <string name="YumiDoubleTapSelectText">Выделить текст для копирования</string>
     <string name="YumiConfirmMessageLinks">Подтверждать ссылки в сообщениях</string>
     <string name="YumiConfirmMessageLinksInfo">Спрашивать перед открытием обычных внешних HTTP-ссылок в тексте сообщения. Ссылки Telegram, ссылки авторизации, карточки предпросмотра и другие способы могут обрабатываться отдельно.</string>
+    <string name="YumiHideGreetingSticker">Скрывать приветственный стикер в чатах</string>
+    <string name="YumiHideGreetingStickerInfo">Скрывать стикер приветствия в пустых чатах, сохраняя текст и ограничения отправки. Переоткройте чат, чтобы применить.</string>
 </resources>

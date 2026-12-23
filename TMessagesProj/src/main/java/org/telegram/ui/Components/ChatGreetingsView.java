@@ -120,6 +120,16 @@ public class ChatGreetingsView extends LinearLayout implements Theme.Colorable {
     private TextView premiumTextView;
     private TextView premiumButtonView;
 
+    private boolean yumigramHideGreetingSticker;
+
+    // Only ChatActivity opts in; business-intro editors remain unchanged.
+    public void setYumigramHideGreetingSticker(boolean hide) {
+        if (yumigramHideGreetingSticker != hide) {
+            yumigramHideGreetingSticker = hide;
+            updateLayout();
+        }
+    }
+
     private boolean premiumLock;
     private boolean isSuggest;
 
@@ -237,7 +247,9 @@ public class ChatGreetingsView extends LinearLayout implements Theme.Colorable {
         } else {
             addView(titleView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 20, 6, 20, 6));
             addView(descriptionView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 20, 6, 20, 6));
-            addView(stickerContainer, LayoutHelper.createLinear(112, 112, Gravity.CENTER_HORIZONTAL, 16, 10, 16, 16));
+            if (!yumigramHideGreetingSticker) {
+                addView(stickerContainer, LayoutHelper.createLinear(112, 112, Gravity.CENTER_HORIZONTAL, 16, 10, 16, 16));
+            }
         }
     }
 

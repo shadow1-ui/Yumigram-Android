@@ -34770,6 +34770,7 @@ public class ChatActivity extends BaseFragment implements
                     setVisiblePart(getY() + emptyViewContent.getY(), getServiceHeight(this));
                 }
             };
+            greetingsViewContainer.setYumigramHideGreetingSticker(getMessagesController().getMainSettings().getBoolean("yumigram_hide_greeting_sticker", false));
             updateGreetingLock();
             greetingsViewContainer.setListener((sticker) -> {
                 animatingDocuments.put(sticker, 0);
@@ -34819,6 +34820,7 @@ public class ChatActivity extends BaseFragment implements
                             setVisiblePart(getY() + emptyViewContent.getY(), getServiceHeight(this));
                         }
                     };
+                    greetingsViewContainer.setYumigramHideGreetingSticker(getMessagesController().getMainSettings().getBoolean("yumigram_hide_greeting_sticker", false));
                     updateGreetingLock();
                     greetingsViewContainer.setListener((sticker) -> {
                         animatingDocuments.put(sticker, 0);
