@@ -8,7 +8,7 @@ class HideStoriesTests(unittest.TestCase):
         visibility=source.split('public void updateStoriesVisibility(boolean animated)',1)[1].split('hasOnlySlefStories = onlySelfStories;',1)[0]
         self.assertIn('getBoolean("yumigram_hide_dialog_stories", false)',visibility)
         self.assertIn('onlySelfStories = false;',visibility)
-        self.assertIn('newVisibility = false;',visibility)
+        self.assertIn('final boolean newVisibility = !hideStories && computedVisibility;',visibility)
         self.assertIn('updateStoriesVisibility(false);', source.split('public void onResume()',1)[1].split('public void onPause()',1)[0])
         self.assertNotIn('markStory',visibility)
     def test_preference_and_translations(self):

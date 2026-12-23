@@ -27,8 +27,19 @@ class BackupChecks(unittest.TestCase):
         apply=backup.split('static void apply(',1)[1]
         self.assertIn('for (String key : BOOLEAN_KEYS)',apply)
         self.assertIn('for (String key : INT_KEYS)',apply)
+    def test_reset_is_confirmed_account_bound_and_limited_to_exportable_keys(self):
+        ui=(ROOT/'java/org/telegram/ui/YumigramBackupActivity.java').read_text()
+        backup=(ROOT/'java/org/telegram/ui/YumigramSettingsBackup.java').read_text()
+        reset=backup.split('static void reset(',1)[1].split('static void apply(',1)[0]
+        self.assertIn('for (String key : BOOLEAN_KEYS) editor.remove(key)',reset)
+        self.assertIn('for (String key : INT_KEYS) editor.remove(key)',reset)
+        self.assertNotIn('.clear()',reset)
+        self.assertIn('YumiBackupResetConfirm',ui)
+        self.assertIn('stillSameAccount(activity, account, userId)',ui)
+        self.assertIn('YumigramSettingsBackup.reset(getMessagesController().getMainSettings())',ui)
+
     def test_localized_strings(self):
-        needed={'YumiBackupTitle','YumiBackupInfo','YumiBackupExport','YumiBackupImport','YumiBackupConfirm','YumiBackupSaved','YumiBackupRestored','YumiBackupError'}
+        needed={'YumiBackupTitle','YumiBackupInfo','YumiBackupExport','YumiBackupImport','YumiBackupConfirm','YumiBackupSaved','YumiBackupRestored','YumiBackupError','YumiBackupReset','YumiBackupResetConfirm','YumiBackupResetDone'}
         for language in ('values','values-ru'):
             names={x.get('name') for x in ET.parse(ROOT/'res'/language/'yumigram.xml').getroot()}
             self.assertTrue(needed<=names)

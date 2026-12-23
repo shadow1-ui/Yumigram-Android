@@ -26,7 +26,7 @@ import java.util.Map;
 
 /** Portable Yumigram settings only; not a Telegram account or message backup. */
 public class YumigramBackupActivity extends UniversalFragment {
-    private static final int EXPORT = 1, IMPORT = 2;
+    private static final int EXPORT = 1, IMPORT = 2, RESET = 3;
     private static final int REQUEST_EXPORT = 46101, REQUEST_IMPORT = 46102;
     private int pendingAccount = -1;
     private long pendingUserId;
@@ -34,13 +34,30 @@ public class YumigramBackupActivity extends UniversalFragment {
     @Override protected CharSequence getTitle() { return getString(R.string.YumiBackupTitle); }
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asShadow(getString(R.string.YumiBackupInfo)));
+        items.add(UItem.asButton(RESET, getString(R.string.YumiBackupReset)));
         items.add(UItem.asButton(EXPORT, getString(R.string.YumiBackupExport)));
         items.add(UItem.asButton(IMPORT, getString(R.string.YumiBackupImport)));
         items.add(UItem.asShadow(null));
     }
     @Override protected boolean onLongClick(UItem item, View view, int position, float x, float y) { return false; }
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (getParentActivity() == null || (item.id != EXPORT && item.id != IMPORT)) return;
+        if (getParentActivity() == null || (item.id != EXPORT && item.id != IMPORT && item.id != RESET)) return;
+        if (item.id == RESET) {
+            final Activity activity = getParentActivity();
+            final int account = currentAccount;
+            final long userId = getUserConfig().getClientUserId();
+            if (!stillSameAccount(activity, account, userId)) return;
+            showDialog(new AlertDialog.Builder(activity, getResourceProvider())
+                .setTitle(getString(R.string.YumiBackupReset))
+                .setMessage(getString(R.string.YumiBackupResetConfirm))
+                .setPositiveButton(getString(R.string.YumiBackupReset), (dialog, which) -> {
+                    if (!stillSameAccount(activity, account, userId)) return;
+                    YumigramSettingsBackup.reset(getMessagesController().getMainSettings());
+                    Toast.makeText(activity, getString(R.string.YumiBackupResetDone), Toast.LENGTH_LONG).show();
+                })
+                .setNegativeButton(getString(R.string.Cancel), null).create());
+            return;
+        }
         pendingAccount = currentAccount;
         pendingUserId = getUserConfig().getClientUserId();
         if (pendingUserId == 0) return;

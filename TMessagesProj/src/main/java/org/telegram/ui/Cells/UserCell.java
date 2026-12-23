@@ -92,6 +92,10 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
     private int currentDrawable;
 
     private boolean selfAsSavedMessages;
+    private boolean showYumigramMutual;
+
+    /** Configured before binding by the contacts list; other uses keep their normal status. */
+    public void setShowYumigramMutual(boolean show) { showYumigramMutual = show; }
 
     private String query;
     private String lastName;
@@ -736,6 +740,10 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
                     statusTextView.setText(LocaleController.formatUserStatus(currentAccount, currentUser));
                 }
             }
+        }
+
+        if (showYumigramMutual && currentStatus == null && currentUser != null && currentUser.mutual_contact && !currentUser.self && !currentUser.bot) {
+            statusTextView.setText(TextUtils.concat(getString(R.string.YumiMutualContact), " · ", statusTextView.getText()));
         }
 
         if (imageView.getVisibility() == VISIBLE && currentDrawable == 0 || imageView.getVisibility() == GONE && currentDrawable != 0) {

@@ -276,6 +276,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private final Paint yumigramDeletedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Paint yumigramHeartPaint;
     private Path yumigramHeartPath;
+    private Paint yumigramMarkPaint;
+    private Path yumigramStarPath;
 
     private final static int TIME_APPEAR_MS = 200;
     private final static int UPLOADING_ALLOWABLE_ERROR = 1024 * 1024;
@@ -22634,6 +22636,36 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         canvas.restore();
     }
 
+    private void drawYumigramStatusMark(Canvas canvas, float x, float y, int color, float alpha, int style) {
+        if (style == 1) { drawYumigramHeart(canvas, x, y, color, alpha); return; }
+        if (yumigramMarkPaint == null) yumigramMarkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        yumigramMarkPaint.setColor(color);
+        yumigramMarkPaint.setAlpha(Math.max(0, Math.min(255, Math.round(Color.alpha(color) * alpha))));
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.scale(dp(7), dp(7));
+        if (style == 2) {
+            if (yumigramStarPath == null) {
+                yumigramStarPath = new Path();
+                for (int i = 0; i < 10; i++) {
+                    double angle = -Math.PI / 2 + Math.PI * i / 5;
+                    float radius = (i % 2 == 0) ? .48f : .21f;
+                    float px = .5f + radius * (float) Math.cos(angle), py = .5f + radius * (float) Math.sin(angle);
+                    if (i == 0) yumigramStarPath.moveTo(px, py); else yumigramStarPath.lineTo(px, py);
+                }
+                yumigramStarPath.close();
+            }
+            canvas.drawPath(yumigramStarPath, yumigramMarkPaint);
+        } else if (style == 3) {
+            for (int i = 0; i < 5; i++) {
+                double angle = -Math.PI / 2 + Math.PI * 2 * i / 5;
+                canvas.drawCircle(.5f + .27f * (float) Math.cos(angle), .5f + .27f * (float) Math.sin(angle), .22f, yumigramMarkPaint);
+            }
+            canvas.drawCircle(.5f, .5f, .16f, yumigramMarkPaint);
+        }
+        canvas.restore();
+    }
+
     private void drawStatusDrawable(Canvas canvas, boolean drawCheck1, boolean drawCheck2, boolean drawClock, boolean drawError, float alpha, boolean bigRadius, float timeYOffset, float layoutHeight, float progress, boolean moveCheck, boolean drawSelectionBackground) {
         if (currentMessageObject != null && currentMessageObject.yumigramDeleted) return;
         final boolean useScale = progress != 1f && !moveCheck;
@@ -22681,7 +22713,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             invalidate();
         }
-        if ((drawCheck1 || drawCheck2) && MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_heart_checks", false)) {
+        android.content.SharedPreferences yumigramSettings = MessagesController.getMainSettings(currentAccount);
+        int yumigramCheckStyle = yumigramSettings.getInt("yumigram_check_style", yumigramSettings.getBoolean("yumigram_heart_checks", false) ? 1 : 0);
+        if ((drawCheck1 || drawCheck2) && yumigramCheckStyle >= 1 && yumigramCheckStyle <= 3) {
             // Retain Telegram's one/two status distinction and its clock/error states.
             final boolean media = shouldDrawTimeOnMedia();
             final int color = media
@@ -22692,8 +22726,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             final float right = layoutWidth - dp(media ? (bigRadius ? 23.5f : 21.5f) : 18.5f) + offsetX;
             final float bottom = media ? timeY + timeYOffset : layoutHeight - dp(pinnedBottom || pinnedTop ? 9 : 8) + timeYOffset;
             final float a = alpha * (media ? timeAlpha : 1f);
-            if (drawCheck2) drawYumigramHeart(canvas, right - dp(7), bottom - dp(8), color, a);
-            if (drawCheck1) drawYumigramHeart(canvas, right - dp(14), bottom - dp(8), color, a * (moveCheck ? progress : 1f));
+            if (drawCheck2) drawYumigramStatusMark(canvas, right - dp(7), bottom - dp(8), color, a, yumigramCheckStyle);
+            if (drawCheck1) drawYumigramStatusMark(canvas, right - dp(14), bottom - dp(8), color, a * (moveCheck ? progress : 1f), yumigramCheckStyle);
             drawCheck1 = false;
             drawCheck2 = false;
         }

@@ -12694,21 +12694,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             animated = false;
         }
         boolean onlySelfStories = !isArchive() && getStoriesController().hasOnlySelfStories();
-        boolean newVisibility;
+        boolean computedVisibility;
         if (communityId != 0) {
-            newVisibility = false;
+            computedVisibility = false;
         } else if (isArchive()) {
-            newVisibility = !getStoriesController().getHiddenList().isEmpty();
+            computedVisibility = !getStoriesController().getHiddenList().isEmpty();
         } else {
-            newVisibility = !onlySelfStories && getStoriesController().hasStories();
+            computedVisibility = !onlySelfStories && getStoriesController().hasStories();
             onlySelfStories = getStoriesController().hasOnlySelfStories();
         }
 
-        if (getMessagesController().getMainSettings().getBoolean("yumigram_hide_dialog_stories", false)) {
+        boolean hideStories = getMessagesController().getMainSettings().getBoolean("yumigram_hide_dialog_stories", false);
+        if (hideStories) {
             // This only hides the strip; stories remain accessible elsewhere.
             onlySelfStories = false;
-            newVisibility = false;
         }
+        final boolean newVisibility = !hideStories && computedVisibility;
         hasOnlySlefStories = onlySelfStories;
 
         boolean oldStoriesCellVisibility = dialogStoriesCellVisible;

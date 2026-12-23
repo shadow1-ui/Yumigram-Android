@@ -22,6 +22,7 @@ final class YumigramSettingsBackup {
         "yumigram_confirm_sticker",
         "yumigram_confirm_voice",
         "yumigram_contact_avatar_profile",
+        "yumigram_show_mutual_contacts",
         "yumigram_copy_sender",
         "yumigram_double_back_exit",
         "yumigram_edit_pencil",
@@ -86,7 +87,7 @@ final class YumigramSettingsBackup {
         "yumigram_swipe_voice",
     };
     private static final String[] INT_KEYS = {
-        "yumigram_editor_size", "yumigram_double_tap", "yumigram_avatar_long_press", "yumigram_sticker_size_percent"
+        "yumigram_editor_size", "yumigram_double_tap", "yumigram_avatar_long_press", "yumigram_sticker_size_percent", "yumigram_check_style"
     };
     private static boolean defaultBoolean(String key) {
         return key.equals("yumigram_cancel_download_on_close") || key.equals("yumigram_auto_download_gif") || key.startsWith("yumigram_menu_") || key.equals("yumigram_swipe_reply") || key.equals("yumigram_swipe_voice")
@@ -97,6 +98,7 @@ final class YumigramSettingsBackup {
         return key.equals("yumigram_editor_size") ? 18 : key.equals("yumigram_sticker_size_percent") ? 100 : 0;
     }
     private static boolean validInteger(String key, int value) {
+        if (key.equals("yumigram_check_style")) return value >= 0 && value <= 3;
         if (key.equals("yumigram_editor_size")) return value >= 14 && value <= 24;
         if (key.equals("yumigram_double_tap")) return value >= 0 && value <= 11;
         if (key.equals("yumigram_avatar_long_press")) return value >= 0 && value <= 5;
@@ -110,7 +112,8 @@ final class YumigramSettingsBackup {
             settings.put(key, preferences.getBoolean(key, fallback));
         }
         for (String key : INT_KEYS) {
-            int value = preferences.getInt(key, defaultInteger(key));
+            int fallback = key.equals("yumigram_check_style") && preferences.getBoolean("yumigram_heart_checks", false) ? 1 : defaultInteger(key);
+            int value = preferences.getInt(key, fallback);
             settings.put(key, validInteger(key, value) ? value : defaultInteger(key));
         }
         JSONObject document = new JSONObject();
@@ -139,6 +142,13 @@ final class YumigramSettingsBackup {
         if (values.isEmpty()) throw new IllegalArgumentException("empty");
         return values;
     }
+    /** Reset only the explicitly exportable account settings, never message or account data. */
+    static void reset(SharedPreferences preferences) {
+        SharedPreferences.Editor editor = preferences.edit();
+        for (String key : BOOLEAN_KEYS) editor.remove(key);
+        for (String key : INT_KEYS) editor.remove(key);
+        editor.apply();
+    }
     static void apply(SharedPreferences preferences, Map<String, Object> values) {
         SharedPreferences.Editor editor = preferences.edit();
         for (String key : BOOLEAN_KEYS) {
@@ -148,6 +158,9 @@ final class YumigramSettingsBackup {
         for (String key : INT_KEYS) {
             Object value = values.get(key);
             if (value instanceof Integer && validInteger(key, (Integer) value)) editor.putInt(key, (Integer) value);
+        }
+        if (values.containsKey("yumigram_heart_checks") && !values.containsKey("yumigram_check_style")) {
+            editor.putInt("yumigram_check_style", Boolean.TRUE.equals(values.get("yumigram_heart_checks")) ? 1 : 0);
         }
         editor.apply();
     }

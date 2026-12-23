@@ -8,7 +8,7 @@ class DraftFeatureTests(unittest.TestCase):
     def test_account_ownership_and_corrupt_input_are_not_overwritten(self):
         store = (UI / 'YumigramDraftsStore.java').read_text()
         self.assertIn('((Number) storedOwner).longValue() != owner', store)
-        self.assertIn('!java.util.Objects.equals(loadedVersion, preferences.getString(KEY, null))', store)
+        self.assertIn('!java.util.Objects.equals(loadedVersion, preferences.getString(key, null))', store)
         self.assertIn('if (array.length() > MAX_ENTRIES)', store)
         self.assertIn('if (!ids.add(entry.id))', store)
         activity = (UI / 'YumigramDraftsActivity.java').read_text()
@@ -22,6 +22,8 @@ class DraftFeatureTests(unittest.TestCase):
         self.assertIn('R.string.YumiDraftsActions', activity)
         self.assertIn('!entries.get(index).id.equals(id)', activity)
         self.assertIn('confirmDelete(index, id)', activity)
+        self.assertIn('java.util.Collections.swap(updated, index, target)', activity)
+        self.assertIn('target < 0 || target >= entries.size()', activity)
         self.assertIn('if (save(updated)) dialog.dismiss()', activity)
 
     def test_snippet_insertion_is_local_and_guarded(self):

@@ -1735,6 +1735,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_topic_create = 73;
     private final static int chat_menu_topics_panel = 75;
     private final static int yumigram_drafts = 76;
+    private final static int yumigram_tags = 77;
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -1743,12 +1744,14 @@ public class ChatActivity extends BaseFragment implements
     }
 
     /** Opens local templates in an ordinary chat without sending a message. */
-    public void openYumigramDrafts() {
+    public void openYumigramDrafts() { openYumigramTextShortcuts(false); }
+    public void openYumigramTags() { openYumigramTextShortcuts(true); }
+    private void openYumigramTextShortcuts(boolean tags) {
         if (!canUseYumigramDrafts() || chatActivityEnterView == null || chatActivityEnterView.getVisibility() != View.VISIBLE) return;
         final int account = currentAccount;
         final long owner = getUserConfig().getClientUserId();
         final long chatId = dialog_id;
-        presentFragment(new YumigramDraftsActivity(text -> {
+        presentFragment(new YumigramDraftsActivity(tags, text -> {
             if (isFinishing() || currentAccount != account || owner == 0 || getUserConfig().getClientUserId() != owner || dialog_id != chatId || chatActivityEnterView == null || chatActivityEnterView.getEditText() == null) return;
             int length = chatActivityEnterView.getEditText().length();
             int cursor = chatActivityEnterView.getCursorPosition();
@@ -4086,6 +4089,8 @@ public class ChatActivity extends BaseFragment implements
                     }
                 } else if (id == yumigram_drafts) {
                     openYumigramDrafts();
+                } else if (id == yumigram_tags) {
+                    openYumigramTags();
                 } else if (id == view_as_topics) {
                     if (getUserConfig().getClientUserId() == dialog_id) {
                         getMessagesController().setSavedViewAs(true);
@@ -4745,6 +4750,7 @@ public class ChatActivity extends BaseFragment implements
 
             if (chatMode == MODE_DEFAULT && !inPreviewMode && currentEncryptedChat == null) {
                 headerItem.lazilyAddSubItem(yumigram_drafts, R.drawable.msg_edit, getString(R.string.YumiDraftsTitle));
+                headerItem.lazilyAddSubItem(yumigram_tags, R.drawable.msg_edit, getString(R.string.YumiTagsTitle));
             }
             if (searchItem != null) {
                 headerItem.lazilyAddSubItem(search, R.drawable.msg_search, LocaleController.getString(R.string.Search));

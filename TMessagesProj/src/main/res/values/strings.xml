@@ -12250,8 +12250,8 @@
     <string name="YumiReactionEffects">Reaction visual effects</string>
     <string name="YumiCompactMenu">Compact message menu</string>
     <string name="YumiDraftsTitle">Saved text templates</string>
-    <string name="YumiDraftsInfo">Reusable text is stored locally for this account. Tap to edit, hold to delete. Templates are not included in Yumigram settings backup.</string>
-    <string name="YumiDraftsPickInfo">Tap to insert at the cursor or hold to edit or delete. Nothing is sent automatically.</string>
+    <string name="YumiDraftsInfo">Reusable text is stored locally for this account. Tap to edit or hold to edit, reorder or delete. Templates are not included in Yumigram settings backup.</string>
+    <string name="YumiDraftsPickInfo">Tap to insert at the cursor or hold to edit, reorder or delete. Nothing is sent automatically.</string>
     <string name="YumiDraftsError">Could not read or save templates. Existing data was not replaced.</string>
     <string name="YumiDraftsEmpty">No saved text templates yet.</string>
     <string name="YumiDraftsAdd">Add template</string>
