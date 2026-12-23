@@ -21,6 +21,8 @@ class RecordingConfirmationChecks(unittest.TestCase):
     def test_release_goes_to_preview_and_excludes_dictation(self):
         text = (JAVA / 'ui/Components/ChatActivityEnterView.java').read_text()
         method = text.split('private boolean prepareYumigramRecordingConfirmation()', 1)[1].split('public boolean sendMessage()', 1)[0]
+        self.assertIn('if (yumigramPendingRecordingPreview) return true;', method)
+        self.assertLess(method.index('if (yumigramPendingRecordingPreview) return true;'), method.index('yumigramPendingRecordingPreview = true;'))
         self.assertIn('dictHoldMode && !isInVideoMode()', method)
         self.assertIn('delegate.needStartRecordVideo(3,', method)
         self.assertIn('stopRecording(2, false, 0, voiceOnce, 0)', method)
@@ -40,7 +42,7 @@ class RecordingConfirmationChecks(unittest.TestCase):
         self.assertEqual(text.count('false, yumigramConfirmed)'), 2)
 
     def test_strings_exist_in_both_languages(self):
-        expected = {'YumiConfirmVoice', 'YumiConfirmRound', 'YumiConfirmVoiceQuestion', 'YumiConfirmRoundQuestion'}
+        expected = {'YumiConfirmVoice', 'YumiConfirmRound', 'YumiConfirmVoiceQuestion', 'YumiConfirmRoundQuestion', 'YumiConfirmRecordingInfo'}
         for language in ('values', 'values-ru'):
             root = ET.parse(RES / language / 'yumigram.xml').getroot()
             names = {node.get('name') for node in root.findall('string') if node.text}

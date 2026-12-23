@@ -118,6 +118,7 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YumiConfirmInfo)));
         items.add(UItem.asCheck(CONFIRM_VOICE, getString(R.string.YumiConfirmVoice)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_voice", false)));
         items.add(UItem.asCheck(CONFIRM_ROUND, getString(R.string.YumiConfirmRound)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_round", false)));
+        items.add(UItem.asShadow(getString(R.string.YumiConfirmRecordingInfo)));
         items.add(UItem.asCheck(CONFIRM_CALL, getString(R.string.YumiConfirmCall)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_call", false)));
         items.add(UItem.asShadow(getString(R.string.YumiConfirmCallInfo)));
         items.add(UItem.asHeader(getString(R.string.YumiEmojiHeader)));

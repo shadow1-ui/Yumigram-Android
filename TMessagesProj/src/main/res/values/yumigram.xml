@@ -12,6 +12,7 @@
     <string name="YumiConfirmGroupCallQuestion">Start or join this group call?</string>
     <string name="YumiConfirmVideoCallQuestion">Start this video call?</string>
     <string name="YumiConfirmVoiceCallQuestion">Start this voice call?</string>
+    <string name="YumiConfirmRecordingInfo">Asks before sending voice and video recordings from the chat composer. Other sending paths may not show a confirmation.</string>
     <string name="YumiConfirmVoice">Confirm voice messages</string>
     <string name="YumiConfirmRound">Confirm video messages</string>
     <string name="YumiConfirmVoiceQuestion">Send this voice message?</string>

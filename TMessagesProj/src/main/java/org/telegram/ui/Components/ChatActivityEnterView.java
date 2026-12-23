@@ -11743,6 +11743,8 @@ public class ChatActivityEnterView extends FrameLayout implements
     // Recording release normally sends immediately. With confirmation enabled,
     // stop into Telegram's existing preview so cancel never sends or discards it.
     private boolean prepareYumigramRecordingConfirmation() {
+        // Consume repeated releases while the asynchronous preview is being prepared.
+        if (yumigramPendingRecordingPreview) return true;
         if (!recordingAudioVideo || (dictHoldMode && !isInVideoMode()) || delegate == null) return false;
         final boolean video = hasRecordVideo && isInVideoMode();
         if (!video && !sendVoiceEnabled) return false;
@@ -18261,6 +18263,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                 recordingAudioVideo = false;
                 updateRecordInterface(RECORD_STATE_CANCEL, true);
                 return;
+            }
+            if (yumigramPendingRecordingPreview && id == NotificationCenter.recordStopped && ((Integer) args[1] == 0 || (Integer) args[1] == 4)) {
+                yumigramPendingRecordingPreview = false;
             }
             if (recordingAudioVideo) {
                 recordingAudioVideo = false;
