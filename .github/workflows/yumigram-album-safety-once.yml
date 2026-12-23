@@ -1,0 +1,30 @@
+name: Apply reviewed Yumigram archive safety patch once
+on:
+  push:
+    branches: [main]
+    paths: [.github/yumigram-once/album-safety.patch]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply reviewed patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "14eb00e0b1c6356557234795b8b4ff371a1c4936"
+          echo '08745f4fca02c2c06f842ad58344e62eb0c7874a93e0e2c5a9d8d0a8a318d2ed  .github/yumigram-once/album-safety.patch' | sha256sum --check
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git apply --check .github/yumigram-once/album-safety.patch
+          git apply .github/yumigram-once/album-safety.patch
+          python3 -m unittest discover -s tests -q
+          git diff --check
+          git add TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java tests/test_yumigram_deleted_controls.py
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Exclude all grouped messages from local archive'
+          git push origin HEAD:main
