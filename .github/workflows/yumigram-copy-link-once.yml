@@ -1,0 +1,30 @@
+name: Apply reviewed Yumigram copy link gesture once
+on:
+  push:
+    branches: [main]
+    paths: [.github/yumigram-once/copy-link.patch]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply reviewed patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "bb72989a935f6d3925f62997ca587d17310b9e97"
+          echo 'fc4905b034c721d42fb8e35bea86c96caf2f2c7ca4d22d963d41967d8fc7bb28  .github/yumigram-once/copy-link.patch' | sha256sum --check
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git apply --check .github/yumigram-once/copy-link.patch
+          git apply .github/yumigram-once/copy-link.patch
+          python3 -m unittest discover -s tests -q
+          git diff --check
+          git add TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java tests/test_yumigram_doubletap_copy_link.py
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Copy channel message links on optional double tap'
+          git push origin HEAD:main
