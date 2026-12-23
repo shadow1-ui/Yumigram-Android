@@ -1,0 +1,30 @@
+name: Apply reviewed Yumigram forward confirmation patch once
+on:
+  push:
+    branches: [main]
+    paths: [.github/yumigram-once/confirm-forward.patch]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply reviewed patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "6caf4fce6d9a93fcfc886f9be268965e5557d0e4"
+          echo '3c8cf91200048c34b5d5b40f558a8fe31bbccbf84850b210efb29a0df6ac105d  .github/yumigram-once/confirm-forward.patch' | sha256sum --check
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git apply --check .github/yumigram-once/confirm-forward.patch
+          git apply .github/yumigram-once/confirm-forward.patch
+          python3 -m unittest discover -s tests -q
+          git diff --check
+          git add TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java TMessagesProj/src/main/res/values-ru/yumigram.xml TMessagesProj/src/main/res/values/yumigram.xml tests/test_yumigram_confirm_direct_forward.py tests/test_yumigram_keep_forward_selection.py
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Confirm direct forwarding from chat chooser'
+          git push origin HEAD:main

@@ -1,0 +1,254 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index b41c930..a06e421 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -14349,7 +14349,7 @@ public class MessagesController extends BaseController implements NotificationCe
+         }
+         mainPreferences.edit().remove("yumigram_ghost_mode").remove("yumigram_archive_deleted")
+             .remove("yumigram_editor_size").remove("yumigram_double_tap").remove("yumigram_avatar_long_press").remove("yumigram_exact_views")
+-            .remove("yumigram_hide_attach_camera").remove("yumigram_round_back_camera").remove("yumigram_expand_profile_bio").remove("yumigram_loop_videos").remove("yumigram_sticker_size_percent").remove("yumigram_heart_checks").remove("yumigram_confirm_message_links").remove("yumigram_hide_greeting_sticker").remove("yumigram_keep_sticker_tabs").remove("yumigram_keep_emoji_tabs").remove("yumigram_confirm_channel_join").remove("yumigram_keep_selection_after_forward").remove("yumigram_auto_download_gif").remove("yumigram_hide_premium_emoji_tabs").remove("yumigram_contact_avatar_profile")
++            .remove("yumigram_hide_attach_camera").remove("yumigram_round_back_camera").remove("yumigram_expand_profile_bio").remove("yumigram_loop_videos").remove("yumigram_sticker_size_percent").remove("yumigram_heart_checks").remove("yumigram_confirm_message_links").remove("yumigram_hide_greeting_sticker").remove("yumigram_keep_sticker_tabs").remove("yumigram_keep_emoji_tabs").remove("yumigram_confirm_channel_join").remove("yumigram_confirm_direct_forward").remove("yumigram_keep_selection_after_forward").remove("yumigram_auto_download_gif").remove("yumigram_hide_premium_emoji_tabs").remove("yumigram_contact_avatar_profile")
+             .remove("yumigram_no_sent_previews").remove("yumigram_forward_hide_sender").remove("yumigram_confirm_sticker")
+             .remove("yumigram_confirm_gif").remove("yumigram_copy_sender")
+             .remove("yumigram_exact_subscribers").remove("yumigram_swipe_reply")
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 11feb81..788469a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -36683,52 +36683,27 @@ public class ChatActivity extends BaseFragment implements
+         }
+ 
+         if (!fragment.isQuote && (dids.size() > 1 || dids.get(0).dialogId == getUserConfig().getClientUserId() || message != null || scheduleDate != 0 || !notify)) {
+-            return !AlertsCreator.ensurePaidMessagesMultiConfirmationTopicKeys(currentAccount, dids, fmessages.size() + (TextUtils.isEmpty(message) ? 0 : 1), prices -> {
+-                if (fragment.resetDelegate) {
+-                    fragment.setDelegate(null);
+-                }
+-
+-                if (forwardingMessage != null) {
+-                    forwardingMessage = null;
+-                    forwardingMessageGroup = null;
+-                } else if (!getMessagesController().getMainSettings().getBoolean("yumigram_keep_selection_after_forward", false)) {
+-                    for (int a = 1; a >= 0; a--) {
+-                        selectedMessagesCanCopyIds[a].clear();
+-                        selectedMessagesCanStarIds[a].clear();
+-                        selectedMessagesIds[a].clear();
+-                    }
+-                    hideActionMode();
+-                    updatePinnedMessageView(true);
+-                    updateVisibleRows();
+-                }
+-
+-                messagePreviewParams = null;
+-                hideFieldPanel(false);
+-                for (int a = 0; a < dids.size(); a++) {
+-                    final long did = dids.get(a).dialogId;
+-                    final Long price = prices == null ? (Long) 0L : prices.get(did);
+-                    if (message != null) {
+-                        final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(message.toString(), did, null, null, null, true, null, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
+-                        params.sendMessageChatArguments = getMessageChatSendParams();
+-                        params.payStars = price == null ? 0 : price;
+-                        params.monoForumPeer = getSendMonoForumPeerId();
+-                        params.suggestionParams = messageSuggestionParams;
+-                        getSendMessagesHelper().sendMessage(params);
+-                    }
+-                    getSendMessagesHelper().sendMessage(fmessages, did, false, false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+-                }
+-                fragment.finishFragment();
+-                createUndoView();
+-                if (undoView != null) {
+-                    if (dids.size() == 1) {
+-                        if (!BulletinFactory.of(ChatActivity.this).showForwardedBulletinWithTag(dids.get(0).dialogId, fmessages.size())) {
+-                            undoView.showWithAction(dids.get(0).dialogId, UndoView.ACTION_FWD_MESSAGES, fmessages.size());
+-                        }
+-                    } else {
+-                        undoView.showWithAction(0, UndoView.ACTION_FWD_MESSAGES, fmessages.size(), dids.size(), null, null);
+-                    }
+-                }
+-            });
++            if (getMessagesController().getMainSettings().getBoolean("yumigram_confirm_direct_forward", false)) {
++                final Activity activity = fragment.getParentActivity();
++                final long expectedUserId = getUserConfig().getClientUserId();
++                if (activity == null || expectedUserId == 0) return false;
++                final ArrayList<MessagesStorage.TopicKey> targets = new ArrayList<>(dids);
++                final ArrayList<MessageObject> copies = new ArrayList<>(fmessages);
++                final String forwardComment = message == null ? null : message.toString();
++                fragment.showDialog(new AlertDialog.Builder(activity, fragment.getResourceProvider())
++                    .setTitle(getString(R.string.YumiConfirmDirectForward))
++                    .setMessage(getString(R.string.YumiConfirmDirectForwardQuestion))
++                    .setNegativeButton(getString(R.string.Cancel), null)
++                    .setPositiveButton(getString(R.string.Forward), (dialog, which) -> {
++                        if (!isFinishing() && getParentActivity() == activity && fragment.getParentActivity() == activity
++                                && getUserConfig().getClientUserId() == expectedUserId) {
++                            performDirectForward(fragment, targets, copies, forwardComment, notify, scheduleDate, scheduleRepeatPeriod);
++                        }
++                    }).create());
++                // The chooser must keep its delegate if confirmation is cancelled.
++                return false;
++            }
++            return performDirectForward(fragment, dids, fmessages, message, notify, scheduleDate, scheduleRepeatPeriod);
+         } else {
+             if (forwardingMessage != null) {
+                 forwardingMessage = null;
+@@ -36847,6 +36822,56 @@ public class ChatActivity extends BaseFragment implements
+         return true;
+     }
+ 
++    private boolean performDirectForward(DialogsActivity fragment, ArrayList<MessagesStorage.TopicKey> dids,
++            ArrayList<MessageObject> fmessages, CharSequence message, boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
++        return !AlertsCreator.ensurePaidMessagesMultiConfirmationTopicKeys(currentAccount, dids, fmessages.size() + (TextUtils.isEmpty(message) ? 0 : 1), prices -> {
++                if (fragment.resetDelegate) {
++                    fragment.setDelegate(null);
++                }
++
++                if (forwardingMessage != null) {
++                    forwardingMessage = null;
++                    forwardingMessageGroup = null;
++                } else if (!getMessagesController().getMainSettings().getBoolean("yumigram_keep_selection_after_forward", false)) {
++                    for (int a = 1; a >= 0; a--) {
++                        selectedMessagesCanCopyIds[a].clear();
++                        selectedMessagesCanStarIds[a].clear();
++                        selectedMessagesIds[a].clear();
++                    }
++                    hideActionMode();
++                    updatePinnedMessageView(true);
++                    updateVisibleRows();
++                }
++
++                messagePreviewParams = null;
++                hideFieldPanel(false);
++                for (int a = 0; a < dids.size(); a++) {
++                    final long did = dids.get(a).dialogId;
++                    final Long price = prices == null ? (Long) 0L : prices.get(did);
++                    if (message != null) {
++                        final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(message.toString(), did, null, null, null, true, null, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
++                        params.sendMessageChatArguments = getMessageChatSendParams();
++                        params.payStars = price == null ? 0 : price;
++                        params.monoForumPeer = getSendMonoForumPeerId();
++                        params.suggestionParams = messageSuggestionParams;
++                        getSendMessagesHelper().sendMessage(params);
++                    }
++                    getSendMessagesHelper().sendMessage(fmessages, did, false, false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
++                }
++                fragment.finishFragment();
++                createUndoView();
++                if (undoView != null) {
++                    if (dids.size() == 1) {
++                        if (!BulletinFactory.of(ChatActivity.this).showForwardedBulletinWithTag(dids.get(0).dialogId, fmessages.size())) {
++                            undoView.showWithAction(dids.get(0).dialogId, UndoView.ACTION_FWD_MESSAGES, fmessages.size());
++                        }
++                    } else {
++                        undoView.showWithAction(0, UndoView.ACTION_FWD_MESSAGES, fmessages.size(), dids.size(), null, null);
++                    }
++                }
++            });
++    }
++
+     public boolean checkRecordLocked(boolean invoked, boolean forceCloseOnDiscard) {
+         if (chatActivityEnterView != null && chatActivityEnterView.isRecordLocked()) {
+             if (invoked) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java
+index 3e9076f..09d3f35 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java
+@@ -13,7 +13,7 @@ import java.util.ArrayList;
+ 
+ /** Settings that belong to this client; the switch is stored per Telegram account. */
+ public class YumigramSettingsActivity extends UniversalFragment {
+-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50, HOME_DIALOGS = 51, DIALOGS_THREE_LINES = 52, DIALOGS_FOLDERS = 53, HOME_CONTACTS = 54, CONTACT_AVATAR_PROFILE = 55, KEEP_EMOJI_TABS = 56, HIDE_PREMIUM_EMOJI_TABS = 57, CONFIRM_CHANNEL_JOIN = 58, KEEP_FORWARD_SELECTION = 59, AUTO_DOWNLOAD_GIF = 60;
++    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50, HOME_DIALOGS = 51, DIALOGS_THREE_LINES = 52, DIALOGS_FOLDERS = 53, HOME_CONTACTS = 54, CONTACT_AVATAR_PROFILE = 55, KEEP_EMOJI_TABS = 56, HIDE_PREMIUM_EMOJI_TABS = 57, CONFIRM_CHANNEL_JOIN = 58, KEEP_FORWARD_SELECTION = 59, AUTO_DOWNLOAD_GIF = 60, CONFIRM_DIRECT_FORWARD = 61;
+ 
+     private enum Page { HOME, GENERAL, DIALOGS, MESSAGES, GHOST, PROFILE, CONTACTS, PHOTO_VIEWER }
+     private final Page page;
+@@ -121,6 +121,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
+         items.add(UItem.asShadow(getString(R.string.YumiNoLinkPreviewsInfo)));
+         items.add(UItem.asCheck(CONFIRM_LINKS, getString(R.string.YumiConfirmMessageLinks)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_message_links", false)));
+         items.add(UItem.asShadow(getString(R.string.YumiConfirmMessageLinksInfo)));
++        items.add(UItem.asCheck(CONFIRM_DIRECT_FORWARD, getString(R.string.YumiConfirmDirectForward)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_direct_forward", false)));
++        items.add(UItem.asShadow(getString(R.string.YumiConfirmDirectForwardInfo)));
+         items.add(UItem.asCheck(KEEP_FORWARD_SELECTION, getString(R.string.YumiKeepForwardSelection)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_keep_selection_after_forward", false)));
+         items.add(UItem.asShadow(getString(R.string.YumiKeepForwardSelectionInfo)));
+         items.add(UItem.asCheck(FORWARD_HIDE_SENDER, getString(R.string.YumiForwardHideSender)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_forward_hide_sender", false)));
+@@ -221,6 +223,10 @@ public class YumigramSettingsActivity extends UniversalFragment {
+             listView.adapter.update(true);
+         } else if (item.id == OPEN_CHAT_APPEARANCE) {
+             presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
++        } else if (item.id == CONFIRM_DIRECT_FORWARD) {
++            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_confirm_direct_forward", false);
++            getMessagesController().getMainSettings().edit().putBoolean("yumigram_confirm_direct_forward", !enabled).apply();
++            listView.adapter.update(true);
+         } else if (item.id == AUTO_DOWNLOAD_GIF) {
+             boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_auto_download_gif", true);
+             getMessagesController().getMainSettings().edit().putBoolean("yumigram_auto_download_gif", !enabled).apply();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java b/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java
+index 3171b3c..e4f0d85 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java
+@@ -13,6 +13,7 @@ final class YumigramSettingsBackup {
+         "yumigram_compact_menu",
+         "yumigram_confirm_call",
+         "yumigram_confirm_channel_join",
++        "yumigram_confirm_direct_forward",
+         "yumigram_confirm_gif",
+         "yumigram_confirm_message_links",
+         "yumigram_confirm_round",
+diff --git a/TMessagesProj/src/main/res/values-ru/yumigram.xml b/TMessagesProj/src/main/res/values-ru/yumigram.xml
+index c4d6834..cc8ae42 100644
+--- a/TMessagesProj/src/main/res/values-ru/yumigram.xml
++++ b/TMessagesProj/src/main/res/values-ru/yumigram.xml
+@@ -72,4 +72,7 @@
+     <string name="YumiKeepForwardSelectionInfo">Сохраняет выделение в этом чате после прямой отправки, например в «Избранное» или несколько чатов. При открытии предпросмотра в другом чате выделение снимается как обычно.</string>
+     <string name="YumiAutoDownloadGif">Автозагрузка GIF в сообщениях</string>
+     <string name="YumiAutoDownloadGifInfo">При включении действуют сетевые ограничения и лимиты Telegram. При выключении новые GIF в сообщениях не загружаются автоматически; начатые и ручные загрузки не отменяются. Переоткройте чат.</string>
++    <string name="YumiConfirmDirectForward">Подтверждать быструю пересылку</string>
++    <string name="YumiConfirmDirectForwardQuestion">Переслать выбранные сообщения сейчас?</string>
++    <string name="YumiConfirmDirectForwardInfo">Спрашивать перед прямой отправкой из выбора получателей, в том числе в «Избранное» и нескольким чатам. Обычный предпросмотр не меняется.</string>
+ </resources>
+diff --git a/TMessagesProj/src/main/res/values/yumigram.xml b/TMessagesProj/src/main/res/values/yumigram.xml
+index aadb2aa..9f4a392 100644
+--- a/TMessagesProj/src/main/res/values/yumigram.xml
++++ b/TMessagesProj/src/main/res/values/yumigram.xml
+@@ -73,4 +73,7 @@
+     <string name="YumiKeepForwardSelectionInfo">Keeps selected messages in this chat after a direct send, such as forwarding to Saved Messages or multiple chats. Opening a destination preview clears the selection as usual.</string>
+     <string name="YumiAutoDownloadGif">Auto-download GIFs in messages</string>
+     <string name="YumiAutoDownloadGifInfo">When enabled, GIFs follow Telegram’s network and size limits. Turning this off blocks new automatic GIF downloads in messages, not downloads already in progress or manual downloads. Reopen the chat to apply.</string>
++    <string name="YumiConfirmDirectForward">Confirm direct forwarding</string>
++    <string name="YumiConfirmDirectForwardQuestion">Forward the selected messages now?</string>
++    <string name="YumiConfirmDirectForwardInfo">Ask before direct sending from the chat’s forward chooser, including Saved Messages and multiple recipients. The regular destination preview is unchanged.</string>
+ </resources>
+diff --git a/tests/test_yumigram_confirm_direct_forward.py b/tests/test_yumigram_confirm_direct_forward.py
+new file mode 100644
+index 0000000..191a818
+--- /dev/null
++++ b/tests/test_yumigram_confirm_direct_forward.py
+@@ -0,0 +1,17 @@
++from pathlib import Path
++import unittest
++ROOT = Path(__file__).resolve().parents[1] / "TMessagesProj/src/main"
++class ForwardConfirmationChecks(unittest.TestCase):
++    def test_cancellation_and_paid_checks(self):
++        s = (ROOT / "java/org/telegram/ui/ChatActivity.java").read_text()
++        m = s.split("public boolean didSelectDialogs(DialogsActivity fragment,", 1)[1].split("public boolean checkRecordLocked", 1)[0]
++        self.assertIn('getBoolean("yumigram_confirm_direct_forward", false)', m)
++        self.assertIn("getClientUserId() == expectedUserId", m)
++        self.assertIn("fragment.getParentActivity() == activity", m)
++        self.assertIn("chooser must keep its delegate", m)
++        self.assertIn("ensurePaidMessagesMultiConfirmationTopicKeys", m)
++        self.assertIn("setNegativeButton(getString(R.string.Cancel), null)", m)
++        self.assertIn("performDirectForward(fragment, targets, copies", m)
++    def test_lifecycle(self):
++        for path in ["java/org/telegram/ui/YumigramSettingsActivity.java", "java/org/telegram/ui/YumigramSettingsBackup.java", "java/org/telegram/messenger/MessagesController.java"]:
++            self.assertIn("yumigram_confirm_direct_forward", (ROOT / path).read_text())
+diff --git a/tests/test_yumigram_keep_forward_selection.py b/tests/test_yumigram_keep_forward_selection.py
+index 01af616..bacae1b 100644
+--- a/tests/test_yumigram_keep_forward_selection.py
++++ b/tests/test_yumigram_keep_forward_selection.py
+@@ -5,7 +5,8 @@ class ForwardSelectionChecks(unittest.TestCase):
+     def test_direct_send_only(self):
+         s = (ROOT / "java/org/telegram/ui/ChatActivity.java").read_text()
+         m = s.split("public boolean didSelectDialogs(DialogsActivity fragment,", 1)[1].split("public boolean checkRecordLocked", 1)[0]
+-        direct, preview = m.split("} else {\n            if (forwardingMessage != null)", 1)
++        _, direct = m.split("private boolean performDirectForward(", 1)
++        preview = m.split("} else {\n            if (forwardingMessage != null)", 1)[1].split("private boolean performDirectForward(", 1)[0]
+         self.assertIn('getBoolean("yumigram_keep_selection_after_forward", false)', direct)
+         self.assertNotIn("yumigram_keep_selection_after_forward", preview)
+         self.assertIn("selectedMessagesIds[a].clear()", direct)
