@@ -1,0 +1,30 @@
+name: Apply reviewed Yumigram contacts patch once
+on:
+  push:
+    branches: [main]
+    paths: [.github/yumigram-once/contacts.patch]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Apply the reviewed patch and run tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 15cc9e172a996f6f536a4de3a560eef978561bce
+          echo '00317d8f2b6372ec0ef05b6d6af3fab3c0aa8bdb7f7ec1cb6338c2972d9a9545  .github/yumigram-once/contacts.patch' | sha256sum -c -
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git apply --check .github/yumigram-once/contacts.patch
+          git apply .github/yumigram-once/contacts.patch
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q
+          git diff --check
+          git add TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java TMessagesProj/src/main/res/values-ru/yumigram.xml TMessagesProj/src/main/res/values/yumigram.xml tests/test_yumigram_contacts_settings.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Add contact avatar profile setting'
+          git push origin HEAD:refs/heads/main
