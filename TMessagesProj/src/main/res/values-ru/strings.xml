@@ -275,7 +275,7 @@
     <string name="YumiDeletedHeader">Удалённые сообщения</string>
     <string name="YumiDeletedToggle">Сохранять удалённый текст локально</string>
     <string name="YumiDeletedOpen">Архив удалённого текста</string>
-    <string name="YumiDeletedInfo">При удалении сохраняется только текст, который уже был в кэше этого устройства. Медиа, секретные чаты, сообщения с отметкой защиты и исчезающие сообщения не сохраняются. Копии остаются на устройстве, не восстанавливаются в Telegram и удаляются при выходе из аккаунта.</string>
+    <string name="YumiDeletedInfo">При удалении может сохраниться только текст, уже находящийся в кэше этого устройства, если известны настройки защиты чата. Медиа, секретные чаты, сообщения с отметкой защиты и исчезающие сообщения не сохраняются. Копии остаются на устройстве, не восстанавливаются в Telegram и удаляются при выходе из аккаунта.</string>
     <string name="YumiDeletedArchiveInfo">Показаны до 500 последних сохранённых текстов. Нажми на запись, чтобы прочитать или скопировать. В архиве хранится до 5000 текстов.</string>
     <string name="YumiDeletedEmpty">Сохранённых удалённых текстов пока нет.</string>
     <string name="YumiDeletedClear">Очистить архив удалённого текста</string>
@@ -304,4 +304,9 @@
     <string name="YumiCopySenderInfo">Для обычного текста при копировании из меню, выделения или двойным нажатием.</string>
     <string name="YumiDoubleTapEdit">Редактировать своё текстовое сообщение</string>
     <string name="YumiExactSubscribers">Полное число подписчиков в шапке канала</string>
+    <string name="YumiDeletedLoadError">Не удалось прочитать локальный архив. Попробуй открыть его снова.</string>
+    <string name="YumiOpenSourceChat">Открыть чат</string>
+    <string name="YumiSwipeReply">Ответ свайпом</string>
+    <string name="YumiSwipeVoice">Ответ свайпом на голосовых сообщениях</string>
+    <string name="YumiSwipeVibration">Вибрация при ответе свайпом</string>
 </resources>

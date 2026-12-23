@@ -16279,9 +16279,10 @@ public class MessagesStorage extends BaseController {
                 if (did == selfId || DialogObject.isEncryptedDialog(did)) continue;
                 if (did < 0) {
                     TLRPC.Chat chat = getMessagesController().getChat(-did);
-                    if (chat == null || getMessagesController().isChatNoForwards(chat)) continue;
-                } else if (getMessagesController().isUserNoForwards(did)) {
-                    continue;
+                    if (chat == null || chat.migrated_to != null && getMessagesController().getChat(chat.migrated_to.channel_id) == null || getMessagesController().isChatNoForwards(chat)) continue;
+                } else {
+                    TLRPC.UserFull full = getMessagesController().getUserFull(did);
+                    if (full == null || getMessagesController().isUserNoForwards(full)) continue;
                 }
                 NativeByteBuffer buffer = cursor.byteBufferValue(2);
                 if (buffer == null) continue;

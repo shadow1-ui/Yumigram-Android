@@ -24,6 +24,7 @@ public class YumigramDeletedActivity extends UniversalFragment {
     private static final int CLEAR = 1, FIRST_ENTRY = 100;
     private ArrayList<YumigramDeletedArchive.Entry> entries = new ArrayList<>();
     private boolean loaded;
+    private boolean loadFailed;
 
     @Override public boolean onFragmentCreate() {
         refresh();
@@ -34,13 +35,16 @@ public class YumigramDeletedActivity extends UniversalFragment {
         if (userId == 0) return;
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             ArrayList<YumigramDeletedArchive.Entry> result = new ArrayList<>();
+            boolean failed = false;
             try {
                 YumigramDeletedArchive archive = new YumigramDeletedArchive(userId);
                 try { result = archive.load(); } finally { archive.close(); }
-            } catch (Exception e) { FileLog.e(e); }
+            } catch (Exception e) { FileLog.e(e); failed = true; }
             final ArrayList<YumigramDeletedArchive.Entry> copy = result;
+            final boolean didFail = failed;
             AndroidUtilities.runOnUIThread(() -> {
                 entries = copy;
+                loadFailed = didFail;
                 loaded = true;
                 if (listView != null) listView.adapter.update(true);
             });
@@ -49,7 +53,8 @@ public class YumigramDeletedActivity extends UniversalFragment {
     @Override protected CharSequence getTitle() { return getString(R.string.YumiDeletedOpen); }
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asShadow(getString(R.string.YumiDeletedArchiveInfo)));
-        if (loaded && entries.isEmpty()) items.add(UItem.asShadow(getString(R.string.YumiDeletedEmpty)));
+        if (loaded && loadFailed) items.add(UItem.asShadow(getString(R.string.YumiDeletedLoadError)));
+        else if (loaded && entries.isEmpty()) items.add(UItem.asShadow(getString(R.string.YumiDeletedEmpty)));
         if (!entries.isEmpty()) {
             items.add(UItem.asButton(CLEAR, getString(R.string.YumiDeletedClear)));
             items.add(UItem.asShadow(null));
@@ -58,8 +63,9 @@ public class YumigramDeletedActivity extends UniversalFragment {
             YumigramDeletedArchive.Entry e = entries.get(i);
             String title = e.text.replace('\n', ' ').trim();
             if (title.length() > 90) title = title.substring(0, 90) + "…";
-            TLRPC.User user = getMessagesController().getUser(e.senderId);
-            String sender = user == null ? "id: " + e.senderId : UserObject.getUserName(user);
+            TLRPC.User user = e.senderId > 0 ? getMessagesController().getUser(e.senderId) : null;
+            TLRPC.Chat senderChat = e.senderId < 0 ? getMessagesController().getChat(-e.senderId) : null;
+            String sender = user != null ? UserObject.getUserName(user) : senderChat != null ? senderChat.title : "id: " + e.senderId;
             String chatName;
             if (e.dialogId < 0) {
                 TLRPC.Chat chat = getMessagesController().getChat(-e.dialogId);
@@ -98,6 +104,7 @@ public class YumigramDeletedActivity extends UniversalFragment {
                     AndroidUtilities.addToClipboard(e.text);
                     BulletinFactory.of(this).createCopyBulletin(getString(R.string.TextCopied), getResourceProvider()).show();
                 })
+                .setNeutralButton(getString(R.string.YumiOpenSourceChat), (dialog, which) -> presentFragment(ChatActivity.of(e.dialogId)))
                 .setNegativeButton(getString(R.string.Close), null).show();
         }
     }

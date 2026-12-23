@@ -12187,7 +12187,7 @@
     <string name="YumiDeletedHeader">Deleted messages</string>
     <string name="YumiDeletedToggle">Keep deleted text locally</string>
     <string name="YumiDeletedOpen">Deleted text archive</string>
-    <string name="YumiDeletedInfo">Only text already cached on this device is kept when a server deletion arrives. Media, secret chats, messages marked as protected and disappearing messages are excluded. Copies stay on this device, are not restored to Telegram and are deleted when you log out.</string>
+    <string name="YumiDeletedInfo">Only text already cached on this device may be kept when a server deletion arrives, if the chat’s protection settings are known. Media, secret chats, messages marked as protected and disappearing messages are excluded. Copies stay on this device, are not restored to Telegram and are deleted when you log out.</string>
     <string name="YumiDeletedArchiveInfo">Showing up to 500 recent locally saved texts. Tap an item to read or copy it. The archive keeps up to 5,000 texts.</string>
     <string name="YumiDeletedEmpty">No saved deleted texts yet.</string>
     <string name="YumiDeletedClear">Clear deleted text archive</string>
@@ -12216,4 +12216,9 @@
     <string name="YumiCopySenderInfo">For ordinary text copied from the message menu, selection, or double tap.</string>
     <string name="YumiDoubleTapEdit">Edit my text message</string>
     <string name="YumiExactSubscribers">Show full subscriber count in channel header</string>
+    <string name="YumiDeletedLoadError">Could not read the local archive. Try reopening it.</string>
+    <string name="YumiOpenSourceChat">Open chat</string>
+    <string name="YumiSwipeReply">Swipe to reply</string>
+    <string name="YumiSwipeVoice">Swipe to reply on voice messages</string>
+    <string name="YumiSwipeVibration">Vibrate when swiping to reply</string>
 </resources>

@@ -5199,7 +5199,7 @@ public class ChatActivity extends BaseFragment implements
                 if (isTopicsSidebarEnabled() && slidingView == null && processTopicsPanelSwipe(e)) {
                     return;
                 }
-                if (e != null && e.getAction() == MotionEvent.ACTION_DOWN && !startedTrackingSlidingView && !maybeStartTrackingSlidingView && slidingView == null && !inPreviewMode) {
+                if (e != null && e.getAction() == MotionEvent.ACTION_DOWN && !startedTrackingSlidingView && !maybeStartTrackingSlidingView && slidingView == null && !inPreviewMode && getMessagesController().getMainSettings().getBoolean("yumigram_swipe_reply", true)) {
                     View view = getPressedChildView();
                     if (view instanceof ChatMessageCell || view instanceof ChatActionCell
                             && ((ChatActionCell) view).canSwipeGramTransferReply(e.getX() - view.getX(), e.getY() - view.getY())) {
@@ -5216,6 +5216,7 @@ public class ChatActivity extends BaseFragment implements
                             currentEncryptedChat == null && message.getId() < 0 ||
                             currentChat != null && ChatObject.isForum(currentChat) && !allowReplyOnOpenTopic ||
                             hasTextSelection() ||
+                            message.isVoice() && !getMessagesController().getMainSettings().getBoolean("yumigram_swipe_voice", true) ||
                             message.isEphemeral() && message.isOut()
                         ) {
                             slidingViewSetOffset(0);
@@ -5245,9 +5246,11 @@ public class ChatActivity extends BaseFragment implements
                     } else if (startedTrackingSlidingView) {
                         if (Math.abs(dx) >= AndroidUtilities.dp(50)) {
                             if (!wasTrackingVibrate) {
-                                try {
-                                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-                                } catch (Exception ignore) {}
+                                if (getMessagesController().getMainSettings().getBoolean("yumigram_swipe_vibration", true)) {
+                                    try {
+                                        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                                    } catch (Exception ignore) {}
+                                }
                                 wasTrackingVibrate = true;
                             }
                         } else {

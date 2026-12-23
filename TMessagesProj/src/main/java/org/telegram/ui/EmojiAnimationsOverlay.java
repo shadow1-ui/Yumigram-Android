@@ -880,7 +880,7 @@ public class EmojiAnimationsOverlay implements NotificationCenter.NotificationCe
     }
 
     private void sendCurrentTaps() {
-        if (MessagesController.getInstance(currentAccount).isYumigramGhostMode()) {
+        if (MessagesController.getInstance(currentAccount).isYumigramGhostMode() && !org.telegram.messenger.DialogObject.isEncryptedDialog(dialogId)) {
             clearSendingInfo();
             return;
         }

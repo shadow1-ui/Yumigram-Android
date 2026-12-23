@@ -11,7 +11,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20;
 
     @Override protected CharSequence getTitle() { return getString(R.string.YumiSettings); }
 
@@ -29,6 +29,9 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(DOUBLE_TAP, getString(R.string.YumiDoubleTap), getString(getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1 ? R.string.YumiDoubleTapCopy : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 2 ? R.string.YumiDoubleTapEdit : R.string.YumiDoubleTapReaction)));
         items.add(UItem.asCheck(EXACT_SUBSCRIBERS, getString(R.string.YumiExactSubscribers)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_exact_subscribers", false)));
         items.add(UItem.asCheck(EXACT_VIEWS, getString(R.string.YumiExactViews)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_exact_views", false)));
+        items.add(UItem.asCheck(SWIPE_REPLY, getString(R.string.YumiSwipeReply)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_reply", true)));
+        items.add(UItem.asCheck(SWIPE_VOICE, getString(R.string.YumiSwipeVoice)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_voice", true)));
+        items.add(UItem.asCheck(SWIPE_VIBRATION, getString(R.string.YumiSwipeVibration)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_vibration", true)));
         items.add(UItem.asCheck(COPY_SENDER, getString(R.string.YumiCopySender)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_copy_sender", false)));
         items.add(UItem.asShadow(getString(R.string.YumiCopySenderInfo)));
         items.add(UItem.asCheck(CONFIRM_STICKER, getString(R.string.YumiConfirmSticker)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_sticker", false)));
@@ -64,9 +67,9 @@ public class YumigramSettingsActivity extends UniversalFragment {
         } else if (item.id == PAUSE_MUSIC) {
             org.telegram.messenger.SharedConfig.togglePauseMusicOnRecord();
             listView.adapter.update(true);
-        } else if (item.id == HIDE_CAMERA || item.id == ROUND_BACK || item.id == EXACT_VIEWS || item.id == NO_LINK_PREVIEWS || item.id == CONFIRM_STICKER || item.id == CONFIRM_GIF || item.id == COPY_SENDER || item.id == EXACT_SUBSCRIBERS) {
-            String key = item.id == HIDE_CAMERA ? "yumigram_hide_attach_camera" : item.id == ROUND_BACK ? "yumigram_round_back_camera" : item.id == NO_LINK_PREVIEWS ? "yumigram_no_sent_previews" : item.id == CONFIRM_STICKER ? "yumigram_confirm_sticker" : item.id == CONFIRM_GIF ? "yumigram_confirm_gif" : item.id == COPY_SENDER ? "yumigram_copy_sender" : item.id == EXACT_SUBSCRIBERS ? "yumigram_exact_subscribers" : "yumigram_exact_views";
-            boolean value = getMessagesController().getMainSettings().getBoolean(key, false);
+        } else if (item.id == HIDE_CAMERA || item.id == ROUND_BACK || item.id == EXACT_VIEWS || item.id == NO_LINK_PREVIEWS || item.id == CONFIRM_STICKER || item.id == CONFIRM_GIF || item.id == COPY_SENDER || item.id == EXACT_SUBSCRIBERS || item.id == SWIPE_REPLY || item.id == SWIPE_VOICE || item.id == SWIPE_VIBRATION) {
+            String key = item.id == HIDE_CAMERA ? "yumigram_hide_attach_camera" : item.id == ROUND_BACK ? "yumigram_round_back_camera" : item.id == NO_LINK_PREVIEWS ? "yumigram_no_sent_previews" : item.id == CONFIRM_STICKER ? "yumigram_confirm_sticker" : item.id == CONFIRM_GIF ? "yumigram_confirm_gif" : item.id == COPY_SENDER ? "yumigram_copy_sender" : item.id == EXACT_SUBSCRIBERS ? "yumigram_exact_subscribers" : item.id == SWIPE_REPLY ? "yumigram_swipe_reply" : item.id == SWIPE_VOICE ? "yumigram_swipe_voice" : item.id == SWIPE_VIBRATION ? "yumigram_swipe_vibration" : "yumigram_exact_views";
+            boolean value = getMessagesController().getMainSettings().getBoolean(key, item.id == SWIPE_REPLY || item.id == SWIPE_VOICE || item.id == SWIPE_VIBRATION);
             getMessagesController().getMainSettings().edit().putBoolean(key, !value).apply();
             listView.adapter.update(true);
         } else if (item.id == DOUBLE_TAP) {
