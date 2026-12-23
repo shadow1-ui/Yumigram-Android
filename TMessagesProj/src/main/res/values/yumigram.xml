@@ -55,4 +55,8 @@
     <string name="YumiBackupError">Could not read or save these settings.</string>
     <string name="YumiKeepStickerTabs">Keep sticker navigation visible</string>
     <string name="YumiKeepStickerTabsInfo">Keep the bottom tab bar visible while scrolling stickers. Search can still hide it. Reopen the emoji panel to apply.</string>
+    <string name="YumiDialogsHeader">Dialogs</string>
+    <string name="YumiDialogsThreeLines">Three-line chat list</string>
+    <string name="YumiDialogsThreeLinesInfo">Use Telegram’s three-line layout for the chat list. This setting applies across accounts.</string>
+    <string name="YumiDialogsFoldersInfo">Open Telegram’s chat folder settings.</string>
 </resources>

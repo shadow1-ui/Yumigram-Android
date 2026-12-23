@@ -54,4 +54,8 @@
     <string name="YumiBackupError">Не удалось прочитать или сохранить настройки.</string>
     <string name="YumiKeepStickerTabs">Не скрывать панель вкладок стикеров</string>
     <string name="YumiKeepStickerTabsInfo">Не скрывать нижнюю панель вкладок при прокрутке стикеров. Во время поиска она может скрываться. Переоткройте панель эмодзи.</string>
+    <string name="YumiDialogsHeader">Диалоги</string>
+    <string name="YumiDialogsThreeLines">Трёхстрочный список чатов</string>
+    <string name="YumiDialogsThreeLinesInfo">Использовать стандартный трёхстрочный список чатов Telegram. Настройка общая для аккаунтов.</string>
+    <string name="YumiDialogsFoldersInfo">Открыть настройки папок чатов Telegram.</string>
 </resources>

@@ -13,9 +13,9 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50, HOME_DIALOGS = 51, DIALOGS_THREE_LINES = 52, DIALOGS_FOLDERS = 53;
 
-    private enum Page { HOME, GENERAL, MESSAGES, GHOST, PROFILE, PHOTO_VIEWER }
+    private enum Page { HOME, GENERAL, DIALOGS, MESSAGES, GHOST, PROFILE, PHOTO_VIEWER }
     private final Page page;
 
     public YumigramSettingsActivity() { this(Page.HOME); }
@@ -23,6 +23,7 @@ public class YumigramSettingsActivity extends UniversalFragment {
 
     @Override protected CharSequence getTitle() {
         switch (page) {
+            case DIALOGS: return getString(R.string.YumiDialogsHeader);
             case MESSAGES: return getString(R.string.YumiMessagesHeader);
             case GHOST: return getString(R.string.YumiGhostHeader);
             case GENERAL: return getString(R.string.General);
@@ -41,6 +42,7 @@ public class YumigramSettingsActivity extends UniversalFragment {
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         if (page == Page.HOME) {
             items.add(SettingsActivity.SettingCell.Factory.of(HOME_GENERAL, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_data, getString(R.string.General)));
+            items.add(SettingsActivity.SettingCell.Factory.of(HOME_DIALOGS, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_chat, getString(R.string.YumiDialogsHeader)));
             items.add(SettingsActivity.SettingCell.Factory.of(HOME_MESSAGES, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_chat, getString(R.string.YumiMessagesHeader)));
             items.add(SettingsActivity.SettingCell.Factory.of(HOME_PROFILE, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_account, getString(R.string.YumiProfileHeader)));
             items.add(SettingsActivity.SettingCell.Factory.of(HOME_PHOTO_VIEWER, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_data, getString(R.string.YumiPhotoViewerHeader)));
@@ -50,6 +52,13 @@ public class YumigramSettingsActivity extends UniversalFragment {
             items.add(UItem.asShadow(null));
             items.add(SettingsActivity.SettingCell.Factory.of(PERFORMANCE, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_power, getString(R.string.PowerUsage)));
             items.add(UItem.asShadow(getString(R.string.YumiPerformanceInfo)));
+            return;
+        }
+        if (page == Page.DIALOGS) {
+            items.add(UItem.asCheck(DIALOGS_THREE_LINES, getString(R.string.YumiDialogsThreeLines)).setChecked(org.telegram.messenger.SharedConfig.useThreeLinesLayout));
+            items.add(UItem.asShadow(getString(R.string.YumiDialogsThreeLinesInfo)));
+            items.add(UItem.asButton(DIALOGS_FOLDERS, getString(R.string.Filters)));
+            items.add(UItem.asShadow(getString(R.string.YumiDialogsFoldersInfo)));
             return;
         }
         if (page == Page.PHOTO_VIEWER) {
@@ -144,7 +153,14 @@ public class YumigramSettingsActivity extends UniversalFragment {
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == HOME_BACKUP) {
+        if (item.id == HOME_DIALOGS) {
+            presentFragment(new YumigramSettingsActivity(Page.DIALOGS));
+        } else if (item.id == DIALOGS_THREE_LINES) {
+            org.telegram.messenger.SharedConfig.setUseThreeLinesLayout(!org.telegram.messenger.SharedConfig.useThreeLinesLayout);
+            listView.adapter.update(true);
+        } else if (item.id == DIALOGS_FOLDERS) {
+            presentFragment(new FiltersSetupActivity());
+        } else if (item.id == HOME_BACKUP) {
             presentFragment(new YumigramBackupActivity());
         } else if (item.id == HOME_MESSAGES) {
             presentFragment(new YumigramSettingsActivity(Page.MESSAGES));
