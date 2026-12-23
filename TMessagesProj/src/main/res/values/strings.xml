@@ -12221,4 +12221,10 @@
     <string name="YumiSwipeReply">Swipe to reply</string>
     <string name="YumiSwipeVoice">Swipe to reply on voice messages</string>
     <string name="YumiSwipeVibration">Vibrate when swiping to reply</string>
+    <string name="YumiSystemEmoji">Use system emoji</string>
+    <string name="YumiSystemEmojiInfo">Restart the app to apply this setting everywhere. This applies to all accounts on the device.</string>
+    <string name="YumiGesturesHeader">Gestures</string>
+    <string name="YumiConfirmationsHeader">Confirmations</string>
+    <string name="YumiEmojiHeader">Emoji</string>
+    <string name="YumiMediaHeader">Media</string>
 </resources>
