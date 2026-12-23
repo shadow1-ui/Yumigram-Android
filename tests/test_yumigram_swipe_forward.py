@@ -20,6 +20,16 @@ class SwipeForwardTests(unittest.TestCase):
         self.assertIn('processSelectedOption(OPTION_FORWARD)', action)
         self.assertNotIn('sendMessage(', action)
         self.assertNotIn('sendMessageToPeer(', action)
+    def test_forward_eligibility_keeps_telegram_protections(self):
+        chat = (UI / 'ChatActivity.java').read_text()
+        message = (MESSENGER / 'MessageObject.java').read_text()
+        eligibility = chat.split('private boolean canYumigramForwardMessage(', 1)[1].split('private class ChatActivityEnterViewDelegate', 1)[0]
+        for guard in ('!message.yumigramDeleted', 'message.getId() > 0', '!message.isSending()', '!message.isEditing()', '!message.isEphemeralAndNotWelcome()', '!message.isExpiredStory()', 'message.canForwardMessage()', '!isPeerNoForwards()', '!message.isSponsored()', 'chatMode != MODE_SCHEDULED'):
+            self.assertIn(guard, eligibility)
+        upstream = message.split('public boolean canForwardMessage()', 1)[1].split('public boolean canEditMedia()', 1)[0]
+        self.assertIn('!messageOwner.noforwards', upstream)
+        self.assertIn('!(messageOwner instanceof TLRPC.TL_message_secret)', upstream)
+
     def test_setting_backup_logout_and_locales(self):
         settings = (UI / 'YumigramSettingsActivity.java').read_text()
         backup = (UI / 'YumigramSettingsBackup.java').read_text()
