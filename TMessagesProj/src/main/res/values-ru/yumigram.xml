@@ -39,4 +39,5 @@
     <string name="YumiStickerSizeInfo">Действует на обычные стикеры, но не на эмодзи и кубики. Чтобы применить, открой чат заново.</string>
     <string name="YumiHeartChecks">Сердечки вместо галочек</string>
     <string name="YumiHeartChecksInfo">Заменить галочки исходящих сообщений сердечками: одно — отправлено, два — прочитано. Переоткройте чат, чтобы обновить.</string>
+    <string name="YumiDoubleTapSelectText">Выделить текст для копирования</string>
 </resources>

@@ -1974,6 +1974,10 @@ public class ChatActivity extends BaseFragment implements
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).getPrimaryMessageObject() != null
                     && ((ChatMessageCell) view).getPrimaryMessageObject().yumigramDeleted) return false;
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 10) {
+                if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
+                return canYumigramSelectText((ChatMessageCell) view);
+            }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 9) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
                 return canYumigramReply(((ChatMessageCell) view).getPrimaryMessageObject());
@@ -2057,6 +2061,12 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             } else {
+                return;
+            }
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 10) {
+                if (view instanceof ChatMessageCell && !actionBar.isActionModeShowed() && !isReport() && canYumigramSelectText((ChatMessageCell) view)) {
+                    textSelectionHelper.selectYumigramText((ChatMessageCell) view);
+                }
                 return;
             }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 9) {
@@ -2179,6 +2189,17 @@ public class ChatActivity extends BaseFragment implements
     };
 
     // Only offer a direct reply where the regular composer can actually send it.
+    private boolean canYumigramSelectText(ChatMessageCell cell) {
+        MessageObject message = cell.getMessageObject();
+        return textSelectionHelper != null && !textSelectionHelper.isInSelectionMode() && !textSelectionHelper.isMenuEmpty()
+            && message != null && message == cell.getPrimaryMessageObject() && message.messageOwner != null
+            && message.type == MessageObject.TYPE_TEXT && message.richLayout == null && !cell.hasCaptionLayout()
+            && message.getId() > 0 && !message.yumigramDeleted && !message.isSending() && !message.isEditing()
+            && !message.isSponsored() && !message.isEphemeralAndNotWelcome() && !message.isExpiredStory()
+            && !message.needDrawBluredPreview() && canSaveSelectedMessage(message) && getDialogId() != UserObject.VERIFY
+            && !TextUtils.isEmpty(message.messageText) && message.textLayoutBlocks != null && !message.textLayoutBlocks.isEmpty();
+    }
+
     private boolean canYumigramReply(MessageObject message) {
         if (message == null || message.messageOwner == null || message.yumigramDeleted || message.isSponsored()
                 || message.isSending() || message.isEditing() || message.isEphemeral() || message.isExpiredStory()
@@ -3695,6 +3716,14 @@ public class ChatActivity extends BaseFragment implements
 
     private static class ChatActivityTextSelectionHelper extends TextSelectionHelper.ChatListTextSelectionHelper {
         ChatActivity chatActivity;
+        void selectYumigramText(ChatMessageCell cell) {
+            clear();
+            select(cell, 0, cell.getMessageObject().messageText.length());
+            updateTextPosition(cell.getTextX(), cell.getTextY());
+            AndroidUtilities.cancelRunOnUIThread(showActionsRunnable);
+            AndroidUtilities.runOnUIThread(showActionsRunnable);
+        }
+
         public void setChatActivity(ChatActivity chatActivity) {
             cancelAllAnimators();
             clear();
