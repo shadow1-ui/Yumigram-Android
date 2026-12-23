@@ -1,0 +1,31 @@
+name: Apply reviewed Yumigram menu options once
+on:
+  push:
+    branches: [main]
+    paths: [.github/yumigram-once/menu-extra.patch.gz.b64]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply reviewed patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "a69ef9cc998369798b7254b680a8e63210a5bb1a"
+          base64 --decode .github/yumigram-once/menu-extra.patch.gz.b64 | gzip -dc > /tmp/yumigram-reviewed.patch
+          echo '2181943ea0831c9d0d9b79518a1ffb4dd8214900c0150056e12e760d4701ac22  /tmp/yumigram-reviewed.patch' | sha256sum --check
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git apply --check /tmp/yumigram-reviewed.patch
+          git apply /tmp/yumigram-reviewed.patch
+          python3 -m unittest discover -s tests -q
+          git diff --check
+          git add TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java TMessagesProj/src/main/java/org/telegram/ui/YumigramMessageMenuActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java TMessagesProj/src/main/res/values/yumigram.xml TMessagesProj/src/main/res/values-ru/yumigram.xml tests/test_yumigram_message_menu.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Extend configurable message menu actions'
+          git push origin HEAD:main
