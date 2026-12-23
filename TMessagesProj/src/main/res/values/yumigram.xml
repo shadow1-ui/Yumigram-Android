@@ -3,4 +3,7 @@
     <string name="yumigram_app_name" translatable="false">Yumigram</string>
     <string name="yumigram_icon_cat">Cat</string>
     <string name="yumigram_icon_sakura">Sakura</string>
+    <string name="YumiMenuSaveFiles">Save to downloads or music</string>
+    <string name="YumiMenuSaveStickers">Add stickers or masks</string>
+    <string name="YumiMenuViewThread">View replies or thread</string>
 </resources>

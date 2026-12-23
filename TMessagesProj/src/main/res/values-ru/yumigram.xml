@@ -2,4 +2,7 @@
 <resources>
     <string name="yumigram_icon_cat">Котик</string>
     <string name="yumigram_icon_sakura">Сакура</string>
+    <string name="YumiMenuSaveFiles">Сохранить в загрузки или музыку</string>
+    <string name="YumiMenuSaveStickers">Добавить стикеры или маски</string>
+    <string name="YumiMenuViewThread">Посмотреть ответы или обсуждение</string>
 </resources>
