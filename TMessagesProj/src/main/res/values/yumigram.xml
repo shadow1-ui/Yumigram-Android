@@ -71,4 +71,6 @@
     <string name="YumiConfirmChannelJoinInfo">Ask before using the join button at the bottom of a channel. Other join paths may use their own confirmation.</string>
     <string name="YumiKeepForwardSelection">Keep selection after direct forwarding</string>
     <string name="YumiKeepForwardSelectionInfo">Keeps selected messages in this chat after a direct send, such as forwarding to Saved Messages or multiple chats. Opening a destination preview clears the selection as usual.</string>
+    <string name="YumiAutoDownloadGif">Auto-download GIFs in messages</string>
+    <string name="YumiAutoDownloadGifInfo">When enabled, GIFs follow Telegram’s network and size limits. Turning this off blocks new automatic GIF downloads in messages, not downloads already in progress or manual downloads. Reopen the chat to apply.</string>
 </resources>

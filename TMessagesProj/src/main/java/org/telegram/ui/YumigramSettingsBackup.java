@@ -9,6 +9,7 @@ import java.util.Map;
 final class YumigramSettingsBackup {
     static final int MAX_BYTES = 65536;
     private static final String[] BOOLEAN_KEYS = {
+        "yumigram_auto_download_gif",
         "yumigram_compact_menu",
         "yumigram_confirm_call",
         "yumigram_confirm_channel_join",
@@ -75,7 +76,7 @@ final class YumigramSettingsBackup {
         "yumigram_editor_size", "yumigram_double_tap", "yumigram_avatar_long_press", "yumigram_sticker_size_percent"
     };
     private static boolean defaultBoolean(String key) {
-        return key.startsWith("yumigram_menu_") || key.equals("yumigram_swipe_reply") || key.equals("yumigram_swipe_voice")
+        return key.equals("yumigram_auto_download_gif") || key.startsWith("yumigram_menu_") || key.equals("yumigram_swipe_reply") || key.equals("yumigram_swipe_voice")
             || key.equals("yumigram_swipe_vibration") || key.equals("yumigram_next_channel")
             || key.equals("yumigram_reactions_menu") || key.equals("yumigram_reaction_effects");
     }

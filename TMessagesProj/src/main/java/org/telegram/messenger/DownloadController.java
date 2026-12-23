@@ -691,6 +691,7 @@ public class DownloadController extends BaseController implements NotificationCe
             return canPreloadStories() ? 2 : 0;
         }
         TLRPC.Message msg = message.messageOwner;
+        if (MessageObject.isGifMessage(msg) && !getMessagesController().getMainSettings().getBoolean("yumigram_auto_download_gif", true)) return 0;
         int type;
         boolean isVideo;
         if ((isVideo = MessageObject.isVideoMessage(msg)) || MessageObject.isGifMessage(msg) || MessageObject.isRoundVideoMessage(msg) || MessageObject.isGameMessage(msg)) {
@@ -781,6 +782,7 @@ public class DownloadController extends BaseController implements NotificationCe
             return canPreloadStories() ? 2 : 0;
         }
         TLRPC.Message msg = message.messageOwner;
+        if (MessageObject.isGifMessage(msg) && !getMessagesController().getMainSettings().getBoolean("yumigram_auto_download_gif", true)) return 0;
         int type;
         boolean isVideo;
         if ((isVideo = MessageObject.isVideoMessage(msg)) || MessageObject.isGifMessage(msg) || MessageObject.isRoundVideoMessage(msg) || MessageObject.isGameMessage(msg)) {
@@ -862,6 +864,7 @@ public class DownloadController extends BaseController implements NotificationCe
         if (message == null || message.media instanceof TLRPC.TL_messageMediaStory) {
             return canPreloadStories() ? 2 : 0;
         }
+        if (MessageObject.isGifMessage(message) && !getMessagesController().getMainSettings().getBoolean("yumigram_auto_download_gif", true)) return 0;
         int type;
         boolean isVideo;
         if ((isVideo = MessageObject.isVideoMessage(message)) || MessageObject.isGifMessage(message) || MessageObject.isRoundVideoMessage(message) || MessageObject.isGameMessage(message)) {
@@ -943,6 +946,7 @@ public class DownloadController extends BaseController implements NotificationCe
         if (message == null || media instanceof TLRPC.TL_messageMediaStory) {
             return canPreloadStories() ? 2 : 0;
         }
+        if (media != null && MessageObject.isGifDocument(media.document) && !getMessagesController().getMainSettings().getBoolean("yumigram_auto_download_gif", true)) return 0;
         int type;
         boolean isVideo = false;
         if (MessageObject.isVideoDocument(media.document)) {
