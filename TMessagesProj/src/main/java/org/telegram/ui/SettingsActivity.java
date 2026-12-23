@@ -794,7 +794,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(1001, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_privacy, getString(R.string.YumiSettings), getString(R.string.YumiSettingsSubtitle)));
+        items.add(SettingCell.Factory.of(1001, 0xFF171014, 0xFF09080A, R.drawable.yumi_settings_cat, getString(R.string.YumiSettings), getString(R.string.YumiSettingsSubtitle)));
         items.add(UItem.asShadow(null));
 
         items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));

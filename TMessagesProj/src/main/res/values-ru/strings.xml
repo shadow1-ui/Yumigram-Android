@@ -323,6 +323,8 @@
     <string name="YumiDoubleTapSelect">Выделить сообщение</string>
     <string name="YumiDoubleTapNone">Ничего не делать</string>
     <string name="YumiDoubleTapForward">Переслать текст (выбрать получателя)</string>
+    <string name="YumiDoubleTapTranslate">Перевести текст</string>
+    <string name="YumiDoubleTapSave">Сохранить текст в Избранное</string>
     <string name="YumiHideDisplayedPreviews">Скрывать предпросмотр ссылок в чатах</string>
     <string name="YumiHideDisplayedPreviewsInfo">Скрывает обычные карточки сайтов только в этом приложении. Ссылки и сообщения не меняются. Переоткройте чат.</string>
     <string name="YumiMenuHeader">Меню сообщения</string>

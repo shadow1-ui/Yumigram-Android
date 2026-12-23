@@ -12235,6 +12235,8 @@
     <string name="YumiDoubleTapSelect">Select message</string>
     <string name="YumiDoubleTapNone">Do nothing</string>
     <string name="YumiDoubleTapForward">Forward text (choose recipient)</string>
+    <string name="YumiDoubleTapTranslate">Translate text</string>
+    <string name="YumiDoubleTapSave">Save text to Saved Messages</string>
     <string name="YumiHideDisplayedPreviews">Hide link previews in chats</string>
     <string name="YumiHideDisplayedPreviewsInfo">Hides ordinary webpage cards in this client; links and messages remain unchanged. Reopen the chat to refresh.</string>
     <string name="YumiMenuHeader">Message menu</string>

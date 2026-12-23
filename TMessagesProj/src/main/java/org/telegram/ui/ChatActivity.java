@@ -1970,6 +1970,14 @@ public class ChatActivity extends BaseFragment implements
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 8) {
+                if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
+                return canYumigramForwardText(((ChatMessageCell) view).getPrimaryMessageObject());
+            }
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 7) {
+                if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
+                return canYumigramTranslateText(((ChatMessageCell) view).getPrimaryMessageObject());
+            }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 6) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
                 return canYumigramForwardText(((ChatMessageCell) view).getPrimaryMessageObject());
@@ -2041,6 +2049,41 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             } else {
+                return;
+            }
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 8) {
+                if (!actionBar.isActionModeShowed() && !isReport() && canYumigramForwardText(messageObject)) {
+                    if (getMessagesController().isFrozen()) {
+                        AccountFrozenAlert.show(currentAccount);
+                        return;
+                    }
+                    long savedDialogId = getUserConfig().getClientUserId();
+                    ArrayList<MessageObject> messages = new ArrayList<>();
+                    messages.add(messageObject);
+                    int result = getSendMessagesHelper().sendMessage(messages, savedDialogId, false, false, true, 0, 0);
+                    if (result != 0) {
+                        AlertsCreator.showSendMediaAlert(result, ChatActivity.this, null);
+                    } else {
+                        BulletinFactory.createForwardedBulletin(getContext(), ChatActivity.this, null, 1, savedDialogId, 1,
+                            getThemedColor(Theme.key_undo_background), getThemedColor(Theme.key_undo_infoColor), Bulletin.DURATION_PROLONG).allowBlur().show();
+                    }
+                }
+                return;
+            }
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 7) {
+                if (!actionBar.isActionModeShowed() && !isReport() && canYumigramTranslateText(messageObject)) {
+                    String fromLang = messageObject.messageOwner.originalLanguage;
+                    if (TextUtils.isEmpty(fromLang)) fromLang = "und";
+                    String toLang = TranslateAlert2.getToLanguage();
+                    if (TextUtils.isEmpty(toLang) || fromLang.equals(toLang)) {
+                        toLang = LocaleController.getInstance().getCurrentLocale().getLanguage();
+                    }
+                    boolean noforwards = isPeerNoForwards() || messageObject.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
+                    TranslateAlert2.showAlert(getParentActivity(), ChatActivity.this, currentAccount,
+                        getMessagesController().getInputPeer(messageObject.getDialogId()), messageObject.getId(),
+                        messageObject.summarized, fromLang, toLang, messageObject.messageText,
+                        messageObject.messageOwner.entities, noforwards, null, null);
+                }
                 return;
             }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 6) {
@@ -2120,6 +2163,13 @@ public class ChatActivity extends BaseFragment implements
             }
         }
     };
+
+    // Translate ordinary, already-sent text through Telegram's standard translation dialog.
+    private boolean canYumigramTranslateText(MessageObject message) {
+        return message != null && message.messageOwner != null && message.type == MessageObject.TYPE_TEXT
+            && message.getId() > 0 && !message.isSending() && !message.isEditing() && !message.isSponsored()
+            && !message.isEphemeralAndNotWelcome() && !message.isExpiredStory() && !TextUtils.isEmpty(message.messageText);
+    }
 
     // Restrict the shortcut to eligible text and use Telegram's regular recipient picker.
     private boolean canYumigramForwardText(MessageObject message) {

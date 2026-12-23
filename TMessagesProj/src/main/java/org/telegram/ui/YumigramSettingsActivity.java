@@ -2,7 +2,9 @@ package org.telegram.ui;
 
 import static org.telegram.messenger.LocaleController.getString;
 
+import android.content.Context;
 import android.view.View;
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -11,19 +13,54 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_DELETED = 31;
 
-    @Override protected CharSequence getTitle() { return getString(R.string.YumiSettings); }
+    private enum Page { HOME, MESSAGES, GHOST, DELETED }
+    private final Page page;
+
+    public YumigramSettingsActivity() { this(Page.HOME); }
+    private YumigramSettingsActivity(Page page) { this.page = page; }
+
+    @Override protected CharSequence getTitle() {
+        switch (page) {
+            case MESSAGES: return getString(R.string.YumiMessagesHeader);
+            case GHOST: return getString(R.string.YumiGhostHeader);
+            case DELETED: return getString(R.string.YumiDeletedHeader);
+            default: return getString(R.string.YumiSettings);
+        }
+    }
+
+    @Override public View createView(Context context) {
+        View view = super.createView(context);
+        listView.setSections(AndroidUtilities.dp(12), AndroidUtilities.dp(14), true);
+        return view;
+    }
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        if (page == Page.HOME) {
+            items.add(SettingsActivity.SettingCell.Factory.of(HOME_MESSAGES, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_chat, getString(R.string.YumiMessagesHeader)));
+            items.add(SettingsActivity.SettingCell.Factory.of(HOME_DELETED, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_data, getString(R.string.YumiDeletedHeader)));
+            items.add(UItem.asShadow(null));
+            items.add(SettingsActivity.SettingCell.Factory.of(HOME_GHOST, 0xFF5D364A, 0xFF3D2632, R.drawable.yumi_settings_cat, getString(R.string.YumiGhostHeader)));
+            items.add(UItem.asShadow(null));
+            items.add(SettingsActivity.SettingCell.Factory.of(PERFORMANCE, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_power, getString(R.string.PowerUsage)));
+            items.add(UItem.asShadow(getString(R.string.YumiPerformanceInfo)));
+            return;
+        }
+        if (page == Page.GHOST) {
         items.add(UItem.asHeader(getString(R.string.YumiGhostHeader)));
         items.add(UItem.asCheck(GHOST, getString(R.string.YumiGhostToggle)).setChecked(getMessagesController().isYumigramGhostMode()));
         items.add(UItem.asButton(STORY_STEALTH, getString(R.string.StealthModeButton)));
         items.add(UItem.asShadow(getString(R.string.YumiGhostInfo)));
+        return;
+        }
+        if (page == Page.DELETED) {
         items.add(UItem.asHeader(getString(R.string.YumiDeletedHeader)));
         items.add(UItem.asCheck(ARCHIVE, getString(R.string.YumiDeletedToggle)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", false)));
         items.add(UItem.asButton(OPEN_ARCHIVE, getString(R.string.YumiDeletedOpen)));
         items.add(UItem.asShadow(getString(R.string.YumiDeletedInfo)));
+        return;
+        }
         items.add(UItem.asHeader(getString(R.string.YumiMessagesHeader)));
         items.add(UItem.asButton(EDITOR_SIZE, getString(R.string.YumiEditorSize), String.valueOf(getMessagesController().getMainSettings().getInt("yumigram_editor_size", 18))));
         items.add(UItem.asShadow(getString(R.string.YumiEditorSizeInfo)));
@@ -44,7 +81,7 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(REACTIONS_MENU, getString(R.string.YumiReactionsMenu)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_reactions_menu", true)));
         items.add(UItem.asCheck(REACTION_EFFECTS, getString(R.string.YumiReactionEffects)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_reaction_effects", true)));
         items.add(UItem.asHeader(getString(R.string.YumiGesturesHeader)));
-        items.add(UItem.asButton(DOUBLE_TAP, getString(R.string.YumiDoubleTap), getString(getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1 ? R.string.YumiDoubleTapCopy : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 2 ? R.string.YumiDoubleTapEdit : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 3 ? R.string.YumiDoubleTapDelete : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 4 ? R.string.YumiDoubleTapSelect : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 5 ? R.string.YumiDoubleTapNone : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 6 ? R.string.YumiDoubleTapForward : R.string.YumiDoubleTapReaction)));
+        items.add(UItem.asButton(DOUBLE_TAP, getString(R.string.YumiDoubleTap), getString(getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 1 ? R.string.YumiDoubleTapCopy : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 2 ? R.string.YumiDoubleTapEdit : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 3 ? R.string.YumiDoubleTapDelete : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 4 ? R.string.YumiDoubleTapSelect : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 5 ? R.string.YumiDoubleTapNone : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 6 ? R.string.YumiDoubleTapForward : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 7 ? R.string.YumiDoubleTapTranslate : getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 8 ? R.string.YumiDoubleTapSave : R.string.YumiDoubleTapReaction)));
         items.add(UItem.asCheck(SWIPE_REPLY, getString(R.string.YumiSwipeReply)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_reply", true)));
         items.add(UItem.asCheck(SWIPE_VOICE, getString(R.string.YumiSwipeVoice)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_voice", true)));
         items.add(UItem.asCheck(SWIPE_VIBRATION, getString(R.string.YumiSwipeVibration)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_swipe_vibration", true)));
@@ -61,13 +98,16 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(HIDE_CAMERA, getString(R.string.YumiHideCamera)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_hide_attach_camera", false)));
         items.add(UItem.asCheck(ROUND_BACK, getString(R.string.YumiRoundBack)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_round_back_camera", false)));
         items.add(UItem.asShadow(getString(R.string.YumiMediaSettingsInfo)));
-        items.add(UItem.asHeader(getString(R.string.YumiPerformanceHeader)));
-        items.add(UItem.asButton(PERFORMANCE, getString(R.string.PowerUsage)));
-        items.add(UItem.asShadow(getString(R.string.YumiPerformanceInfo)));
     }
 
     @Override protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == GHOST) {
+        if (item.id == HOME_MESSAGES) {
+            presentFragment(new YumigramSettingsActivity(Page.MESSAGES));
+        } else if (item.id == HOME_GHOST) {
+            presentFragment(new YumigramSettingsActivity(Page.GHOST));
+        } else if (item.id == HOME_DELETED) {
+            presentFragment(new YumigramSettingsActivity(Page.DELETED));
+        } else if (item.id == GHOST) {
             getMessagesController().setYumigramGhostMode(!getMessagesController().isYumigramGhostMode());
             listView.adapter.update(true);
         } else if (item.id == ARCHIVE) {
@@ -96,7 +136,7 @@ public class YumigramSettingsActivity extends UniversalFragment {
             getMessagesController().getMainSettings().edit().putBoolean(key, !value).apply();
             listView.adapter.update(true);
         } else if (item.id == DOUBLE_TAP) {
-            CharSequence[] choices = {getString(R.string.YumiDoubleTapReaction), getString(R.string.YumiDoubleTapCopy), getString(R.string.YumiDoubleTapEdit), getString(R.string.YumiDoubleTapDelete), getString(R.string.YumiDoubleTapSelect), getString(R.string.YumiDoubleTapNone), getString(R.string.YumiDoubleTapForward)};
+            CharSequence[] choices = {getString(R.string.YumiDoubleTapReaction), getString(R.string.YumiDoubleTapCopy), getString(R.string.YumiDoubleTapEdit), getString(R.string.YumiDoubleTapDelete), getString(R.string.YumiDoubleTapSelect), getString(R.string.YumiDoubleTapNone), getString(R.string.YumiDoubleTapForward), getString(R.string.YumiDoubleTapTranslate), getString(R.string.YumiDoubleTapSave)};
             new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider())
                 .setTitle(getString(R.string.YumiDoubleTap))
                 .setItems(choices, (dialog, index) -> {
