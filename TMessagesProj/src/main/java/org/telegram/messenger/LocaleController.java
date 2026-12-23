@@ -728,7 +728,7 @@ public class LocaleController {
         }
 
         systemDefaultLocale = Locale.getDefault();
-        is24HourFormat = DateFormat.is24HourFormat(ApplicationLoader.applicationContext);
+        is24HourFormat = MessagesController.getGlobalMainSettings().getBoolean("yumigram_clock_24h", DateFormat.is24HourFormat(ApplicationLoader.applicationContext));
         LocaleInfo currentInfo = null;
         boolean override = false;
 
@@ -2074,7 +2074,9 @@ public class LocaleController {
         if (changingConfiguration) {
             return;
         }
-        is24HourFormat = DateFormat.is24HourFormat(ApplicationLoader.applicationContext);
+        boolean previous24HourFormat = is24HourFormat;
+        is24HourFormat = MessagesController.getGlobalMainSettings().getBoolean("yumigram_clock_24h", DateFormat.is24HourFormat(ApplicationLoader.applicationContext));
+        if (previous24HourFormat != is24HourFormat) recreateFormatters();
         systemDefaultLocale = newConfig.locale;
         if (languageOverride != null) {
             LocaleInfo toSet = currentLocaleInfo;

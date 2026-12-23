@@ -13,9 +13,9 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_DELETED = 31;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33;
 
-    private enum Page { HOME, MESSAGES, GHOST, DELETED }
+    private enum Page { HOME, GENERAL, MESSAGES, GHOST }
     private final Page page;
 
     public YumigramSettingsActivity() { this(Page.HOME); }
@@ -25,7 +25,7 @@ public class YumigramSettingsActivity extends UniversalFragment {
         switch (page) {
             case MESSAGES: return getString(R.string.YumiMessagesHeader);
             case GHOST: return getString(R.string.YumiGhostHeader);
-            case DELETED: return getString(R.string.YumiDeletedHeader);
+            case GENERAL: return getString(R.string.General);
             default: return getString(R.string.YumiSettings);
         }
     }
@@ -38,8 +38,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
 
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         if (page == Page.HOME) {
+            items.add(SettingsActivity.SettingCell.Factory.of(HOME_GENERAL, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_data, getString(R.string.General)));
             items.add(SettingsActivity.SettingCell.Factory.of(HOME_MESSAGES, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_chat, getString(R.string.YumiMessagesHeader)));
-            items.add(SettingsActivity.SettingCell.Factory.of(HOME_DELETED, 0xFF5D364A, 0xFF3D2632, R.drawable.settings_data, getString(R.string.YumiDeletedHeader)));
             items.add(UItem.asShadow(null));
             items.add(SettingsActivity.SettingCell.Factory.of(HOME_GHOST, 0xFF5D364A, 0xFF3D2632, R.drawable.yumi_settings_cat, getString(R.string.YumiGhostHeader)));
             items.add(UItem.asShadow(null));
@@ -54,11 +54,14 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YumiGhostInfo)));
         return;
         }
-        if (page == Page.DELETED) {
-        items.add(UItem.asHeader(getString(R.string.YumiDeletedHeader)));
-        items.add(UItem.asCheck(ARCHIVE, getString(R.string.YumiDeletedToggle)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", true)));
-        items.add(UItem.asShadow(getString(R.string.YumiDeletedInfo)));
-        return;
+        if (page == Page.GENERAL) {
+            items.add(UItem.asCheck(CLOCK_24, getString(R.string.Yumi24HourTime)).setChecked(org.telegram.messenger.LocaleController.is24HourFormat));
+            items.add(UItem.asShadow(null));
+            items.add(UItem.asButton(OPEN_LANGUAGE, getString(R.string.Language)));
+            items.add(UItem.asShadow(null));
+            items.add(UItem.asCheck(ARCHIVE, getString(R.string.YumiDeletedToggle)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_archive_deleted", true)));
+            items.add(UItem.asShadow(getString(R.string.YumiDeletedInfo)));
+            return;
         }
         items.add(UItem.asHeader(getString(R.string.YumiMessagesHeader)));
         items.add(UItem.asButton(EDITOR_SIZE, getString(R.string.YumiEditorSize), String.valueOf(getMessagesController().getMainSettings().getInt("yumigram_editor_size", 18))));
@@ -104,8 +107,17 @@ public class YumigramSettingsActivity extends UniversalFragment {
             presentFragment(new YumigramSettingsActivity(Page.MESSAGES));
         } else if (item.id == HOME_GHOST) {
             presentFragment(new YumigramSettingsActivity(Page.GHOST));
-        } else if (item.id == HOME_DELETED) {
-            presentFragment(new YumigramSettingsActivity(Page.DELETED));
+        } else if (item.id == HOME_GENERAL) {
+            presentFragment(new YumigramSettingsActivity(Page.GENERAL));
+        } else if (item.id == OPEN_LANGUAGE) {
+            presentFragment(new LanguageSelectActivity());
+        } else if (item.id == CLOCK_24) {
+            boolean value = !org.telegram.messenger.LocaleController.is24HourFormat;
+            org.telegram.messenger.MessagesController.getGlobalMainSettings().edit().putBoolean("yumigram_clock_24h", value).apply();
+            org.telegram.messenger.LocaleController.is24HourFormat = value;
+            org.telegram.messenger.LocaleController.getInstance().recreateFormatters();
+            listView.adapter.update(true);
+            org.telegram.messenger.NotificationCenter.getGlobalInstance().postNotificationName(org.telegram.messenger.NotificationCenter.reloadInterface);
         } else if (item.id == GHOST) {
             getMessagesController().setYumigramGhostMode(!getMessagesController().isYumigramGhostMode());
             listView.adapter.update(true);

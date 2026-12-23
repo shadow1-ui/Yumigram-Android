@@ -12184,6 +12184,7 @@
     <string name="YumiIdCopied">ID copied</string>
     <string name="YumiCopyIdLink">Copy profile link</string>
     <string name="YumiIdLinkCopied">Link copied; it changes if the username changes</string>
+    <string name="Yumi24HourTime">24-hour time format</string>
     <string name="YumiDeletedHeader">Deleted messages</string>
     <string name="YumiDeletedToggle">Show deleted messages in chat</string>
     <string name="YumiDeletedOpen">Deleted text archive</string>
