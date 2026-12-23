@@ -3113,6 +3113,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.closeChatActivity)
             .add(NotificationCenter.messagesDeleted)
             .add(NotificationCenter.yumigramDeletedCached)
+            .add(NotificationCenter.yumigramDeletedCleared)
             .add(NotificationCenter.historyCleared)
             .add(NotificationCenter.messageReceivedByServer)
             .add(NotificationCenter.messageReceivedByAck)
@@ -23317,7 +23318,12 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void didReceivedNotification2(int id, int account, final Object... args) {
-        if (id == NotificationCenter.yumigramDeletedCached) {
+        if (id == NotificationCenter.yumigramDeletedCleared) {
+            yumigramHistoryGeneration++;
+            yumigramLoadingOlder = yumigramOlderExhausted = false;
+            yumigramOlderBoundary = 0;
+            hideYumigramDeleted();
+        } else if (id == NotificationCenter.yumigramDeletedCached) {
             yumigramOlderExhausted = false;
             insertYumigramDeleted((ArrayList<org.telegram.messenger.YumigramDeletedArchive.Entry>) args[0]);
         } else if (id == NotificationCenter.invalidateMotionBackground) {

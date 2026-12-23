@@ -15,4 +15,9 @@
     <string name="YumiConfirmRound">Подтверждать видеосообщения</string>
     <string name="YumiConfirmVoiceQuestion">Отправить голосовое сообщение?</string>
     <string name="YumiConfirmRoundQuestion">Отправить видеосообщение?</string>
+    <string name="YumiDeletedArchiveTitle">Копии удалённых сообщений</string>
+    <string name="YumiDeletedArchiveDescription">Показаны до 500 последних локальных копий; всего хранится до 5000. Медиа доступно в исходном чате, только если оно было сохранено на устройстве. Это не восстановление с сервера.</string>
+    <string name="YumiDeletedArchiveEmpty">Сохранённых удалённых сообщений нет.</string>
+    <string name="YumiDeletedMediaOnly">Медиа без текста</string>
+    <string name="YumiDeletedClearError">Не удалось удалить некоторые локальные копии или файлы. Попробуй очистить ещё раз.</string>
 </resources>

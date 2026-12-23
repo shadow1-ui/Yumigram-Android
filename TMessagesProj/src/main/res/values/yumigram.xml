@@ -16,4 +16,9 @@
     <string name="YumiConfirmRound">Confirm video messages</string>
     <string name="YumiConfirmVoiceQuestion">Send this voice message?</string>
     <string name="YumiConfirmRoundQuestion">Send this video message?</string>
+    <string name="YumiDeletedArchiveTitle">Deleted message copies</string>
+    <string name="YumiDeletedArchiveDescription">Up to 500 recent local copies are shown; up to 5,000 are kept. Media is available in its original chat only if already saved locally. This is not server recovery.</string>
+    <string name="YumiDeletedArchiveEmpty">No saved deleted messages.</string>
+    <string name="YumiDeletedMediaOnly">Media without text</string>
+    <string name="YumiDeletedClearError">Some local copies or files could not be removed. Try clearing again.</string>
 </resources>

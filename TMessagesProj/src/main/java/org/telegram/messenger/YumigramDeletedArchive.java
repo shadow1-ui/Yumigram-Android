@@ -145,9 +145,14 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
         }
         return result;
     }
-    public void clear() {
+    /** Returns false if any private media file could not be removed. */
+    public boolean clear() {
         getWritableDatabase().delete("deleted", null, null);
-        File[] files = mediaDirectory(userId).listFiles();
-        if (files != null) for (File file : files) file.delete();
+        File dir = mediaDirectory(userId);
+        File[] files = dir.listFiles();
+        if (files == null) return !dir.exists();
+        boolean allRemoved = true;
+        for (File file : files) if (!file.delete() && file.exists()) allRemoved = false;
+        return allRemoved;
     }
 }
