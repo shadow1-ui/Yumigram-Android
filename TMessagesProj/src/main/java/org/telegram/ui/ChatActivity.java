@@ -36691,7 +36691,7 @@ public class ChatActivity extends BaseFragment implements
                 if (forwardingMessage != null) {
                     forwardingMessage = null;
                     forwardingMessageGroup = null;
-                } else {
+                } else if (!getMessagesController().getMainSettings().getBoolean("yumigram_keep_selection_after_forward", false)) {
                     for (int a = 1; a >= 0; a--) {
                         selectedMessagesCanCopyIds[a].clear();
                         selectedMessagesCanStarIds[a].clear();

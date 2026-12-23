@@ -68,4 +68,6 @@
     <string name="YumiConfirmChannelJoin">Подтверждать вступление в каналы</string>
     <string name="YumiConfirmChannelJoinQuestion">Вступить в канал или отправить заявку?</string>
     <string name="YumiConfirmChannelJoinInfo">Спрашивать перед нажатием кнопки вступления внизу канала. В других местах могут действовать отдельные подтверждения.</string>
+    <string name="YumiKeepForwardSelection">Сохранять выделение после быстрой пересылки</string>
+    <string name="YumiKeepForwardSelectionInfo">Сохраняет выделение в этом чате после прямой отправки, например в «Избранное» или несколько чатов. При открытии предпросмотра в другом чате выделение снимается как обычно.</string>
 </resources>

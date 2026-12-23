@@ -30,6 +30,7 @@ final class YumigramSettingsBackup {
         "yumigram_hide_greeting_sticker",
         "yumigram_hide_premium_emoji_tabs",
         "yumigram_keep_chats_on_jump",
+        "yumigram_keep_selection_after_forward",
         "yumigram_keep_sticker_tabs",
         "yumigram_keep_emoji_tabs",
         "yumigram_loop_videos",

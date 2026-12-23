@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50, HOME_DIALOGS = 51, DIALOGS_THREE_LINES = 52, DIALOGS_FOLDERS = 53, HOME_CONTACTS = 54, CONTACT_AVATAR_PROFILE = 55, KEEP_EMOJI_TABS = 56, HIDE_PREMIUM_EMOJI_TABS = 57, CONFIRM_CHANNEL_JOIN = 58;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40, HOME_PROFILE = 41, EXPAND_PROFILE_BIO = 42, HOME_PHOTO_VIEWER = 43, LOOP_VIDEOS = 44, STICKER_SIZE = 45, HEART_CHECKS = 46, CONFIRM_LINKS = 47, HIDE_GREETING_STICKER = 48, HOME_BACKUP = 49, KEEP_STICKER_TABS = 50, HOME_DIALOGS = 51, DIALOGS_THREE_LINES = 52, DIALOGS_FOLDERS = 53, HOME_CONTACTS = 54, CONTACT_AVATAR_PROFILE = 55, KEEP_EMOJI_TABS = 56, HIDE_PREMIUM_EMOJI_TABS = 57, CONFIRM_CHANNEL_JOIN = 58, KEEP_FORWARD_SELECTION = 59;
 
     private enum Page { HOME, GENERAL, DIALOGS, MESSAGES, GHOST, PROFILE, CONTACTS, PHOTO_VIEWER }
     private final Page page;
@@ -121,6 +121,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YumiNoLinkPreviewsInfo)));
         items.add(UItem.asCheck(CONFIRM_LINKS, getString(R.string.YumiConfirmMessageLinks)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_confirm_message_links", false)));
         items.add(UItem.asShadow(getString(R.string.YumiConfirmMessageLinksInfo)));
+        items.add(UItem.asCheck(KEEP_FORWARD_SELECTION, getString(R.string.YumiKeepForwardSelection)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_keep_selection_after_forward", false)));
+        items.add(UItem.asShadow(getString(R.string.YumiKeepForwardSelectionInfo)));
         items.add(UItem.asCheck(FORWARD_HIDE_SENDER, getString(R.string.YumiForwardHideSender)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_forward_hide_sender", false)));
         items.add(UItem.asShadow(getString(R.string.YumiForwardHideSenderInfo)));
         items.add(UItem.asHeader(getString(R.string.YumiMenuHeader)));
@@ -217,6 +219,10 @@ public class YumigramSettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         } else if (item.id == OPEN_CHAT_APPEARANCE) {
             presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
+        } else if (item.id == KEEP_FORWARD_SELECTION) {
+            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_keep_selection_after_forward", false);
+            getMessagesController().getMainSettings().edit().putBoolean("yumigram_keep_selection_after_forward", !enabled).apply();
+            listView.adapter.update(true);
         } else if (item.id == CONFIRM_CHANNEL_JOIN) {
             boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_confirm_channel_join", false);
             getMessagesController().getMainSettings().edit().putBoolean("yumigram_confirm_channel_join", !enabled).apply();
