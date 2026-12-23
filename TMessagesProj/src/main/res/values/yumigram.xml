@@ -66,4 +66,7 @@
     <string name="YumiKeepEmojiTabsInfo">Keep the category bar visible while scrolling emoji. Search can still change its visibility. Reopen the emoji panel to apply.</string>
     <string name="YumiHidePremiumEmojiTabs">Hide premium emoji pack tabs</string>
     <string name="YumiHidePremiumEmojiTabsInfo">Hide pack tabs containing premium emoji, except group packs. Emoji remain available in the list and search. Reopen the emoji panel to apply.</string>
+    <string name="YumiConfirmChannelJoin">Confirm joining channels</string>
+    <string name="YumiConfirmChannelJoinQuestion">Join this channel or send a join request?</string>
+    <string name="YumiConfirmChannelJoinInfo">Ask before using the join button at the bottom of a channel. Other join paths may use their own confirmation.</string>
 </resources>

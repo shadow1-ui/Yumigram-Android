@@ -11,6 +11,7 @@ final class YumigramSettingsBackup {
     private static final String[] BOOLEAN_KEYS = {
         "yumigram_compact_menu",
         "yumigram_confirm_call",
+        "yumigram_confirm_channel_join",
         "yumigram_confirm_gif",
         "yumigram_confirm_message_links",
         "yumigram_confirm_round",

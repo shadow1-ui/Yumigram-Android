@@ -65,4 +65,7 @@
     <string name="YumiKeepEmojiTabsInfo">Показывать панель категорий при прокрутке эмодзи. Во время поиска её видимость может меняться. Переоткройте панель эмодзи.</string>
     <string name="YumiHidePremiumEmojiTabs">Скрыть вкладки премиум-эмодзи</string>
     <string name="YumiHidePremiumEmojiTabsInfo">Скрывает вкладки наборов с премиум-эмодзи, кроме наборов группы. Сами эмодзи остаются в списке и поиске. Переоткройте панель эмодзи.</string>
+    <string name="YumiConfirmChannelJoin">Подтверждать вступление в каналы</string>
+    <string name="YumiConfirmChannelJoinQuestion">Вступить в канал или отправить заявку?</string>
+    <string name="YumiConfirmChannelJoinInfo">Спрашивать перед нажатием кнопки вступления внизу канала. В других местах могут действовать отдельные подтверждения.</string>
 </resources>

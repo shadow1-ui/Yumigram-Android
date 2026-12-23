@@ -8970,57 +8970,73 @@ public class ChatActivity extends BaseFragment implements
                 if (ChatObject.isChannel(currentChat) && !(currentChat instanceof TLRPC.TL_channelForbidden)) {
                     if (channelMembershipRequest) return;
                     if (ChatObject.isNotInChat(currentChat) && !(isNewsChannel() && currentChat.in_news)) {
-                        if (currentChat.join_request) {
-//                            showDialog(new JoinGroupAlert(context, currentChat, null, this));
-                            showBottomOverlayProgress(true, true);
-                            MessagesController.getInstance(currentAccount).addUserToChat(
-                                currentChat.id,
-                                UserConfig.getInstance(currentAccount).getCurrentUser(),
-                                0,
-                                null,
-                                null,
-                                true,
-                                () -> {
-                                    showBottomOverlayProgress(false, true);
-                                },
-                                err -> {
-                                    SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-                                    preferences.edit().putLong("dialog_join_requested_time_" + dialog_id, System.currentTimeMillis()).commit();
-                                    if (err != null && "INVITE_REQUEST_SENT".equals(err.text)) {
-                                        JoinGroupAlert.showBulletin(context, this, ChatObject.isChannel(currentChat) && !currentChat.megagroup);
-                                    }
-                                    showBottomOverlayProgress(false, true);
-                                    return false;
-                                }, null, isNewsChannel()
-                            );
-                        } else {
-                            if (chatInviteRunnable != null) {
-                                AndroidUtilities.cancelRunOnUIThread(chatInviteRunnable);
-                                chatInviteRunnable = null;
-                            }
-                            final boolean addToNews = isNewsChannel();
-                            showBottomOverlayProgress(true, true);
-                            getMessagesController().addUserToChat(currentChat.id, getUserConfig().getCurrentUser(), 0, null, ChatActivity.this,
-                                    false, () -> {
-                                        currentChat = getMessagesController().getChat(currentChat.id);
-                                        if (isNewsChannel() && (currentChat.in_news || !ChatObject.isNotInChat(currentChat))) {
-                                            channelRemovedFromNews = false;
-                                            if (addToNews && !currentChat.in_news) {
-                                                changeChannelNews(true, false, true);
-                                                return;
-                                            }
-                                            showChannelMembershipBulletin(currentChat.in_news ? R.string.ChannelAddedToNewsToast : R.string.ChannelAddedToChatsToast);
-                                            if (addToNews && currentChat.in_news) startAddToChatsOffer(); // [NEWS-ADD-CHATS]
+                        final long joiningChannelId = currentChat.id;
+                        final long joiningUserId = getUserConfig().getClientUserId();
+                        Runnable joinChannelAction = () -> {
+                            if (isFinishing() || getParentActivity() == null || currentChat == null || currentChat.id != joiningChannelId
+                                    || getUserConfig().getClientUserId() != joiningUserId || !ChatObject.isNotInChat(currentChat)) return;
+                            if (currentChat.join_request) {
+    //                            showDialog(new JoinGroupAlert(context, currentChat, null, this));
+                                showBottomOverlayProgress(true, true);
+                                MessagesController.getInstance(currentAccount).addUserToChat(
+                                    currentChat.id,
+                                    UserConfig.getInstance(currentAccount).getCurrentUser(),
+                                    0,
+                                    null,
+                                    null,
+                                    true,
+                                    () -> {
+                                        showBottomOverlayProgress(false, true);
+                                    },
+                                    err -> {
+                                        SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
+                                        preferences.edit().putLong("dialog_join_requested_time_" + dialog_id, System.currentTimeMillis()).commit();
+                                        if (err != null && "INVITE_REQUEST_SENT".equals(err.text)) {
+                                            JoinGroupAlert.showBulletin(context, this, ChatObject.isChannel(currentChat) && !currentChat.megagroup);
                                         }
-                                        updateBottomOverlay(addToChatsOffer);
-                                    }, null, null, addToNews);
-                            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.closeSearchByActiveAction);
+                                        showBottomOverlayProgress(false, true);
+                                        return false;
+                                    }, null, isNewsChannel()
+                                );
+                            } else {
+                                if (chatInviteRunnable != null) {
+                                    AndroidUtilities.cancelRunOnUIThread(chatInviteRunnable);
+                                    chatInviteRunnable = null;
+                                }
+                                final boolean addToNews = isNewsChannel();
+                                showBottomOverlayProgress(true, true);
+                                getMessagesController().addUserToChat(currentChat.id, getUserConfig().getCurrentUser(), 0, null, ChatActivity.this,
+                                        false, () -> {
+                                            currentChat = getMessagesController().getChat(currentChat.id);
+                                            if (isNewsChannel() && (currentChat.in_news || !ChatObject.isNotInChat(currentChat))) {
+                                                channelRemovedFromNews = false;
+                                                if (addToNews && !currentChat.in_news) {
+                                                    changeChannelNews(true, false, true);
+                                                    return;
+                                                }
+                                                showChannelMembershipBulletin(currentChat.in_news ? R.string.ChannelAddedToNewsToast : R.string.ChannelAddedToChatsToast);
+                                                if (addToNews && currentChat.in_news) startAddToChatsOffer(); // [NEWS-ADD-CHATS]
+                                            }
+                                            updateBottomOverlay(addToChatsOffer);
+                                        }, null, null, addToNews);
+                                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.closeSearchByActiveAction);
 
-                            if (hasReportSpam() && reportSpamButton.getTag(R.id.object_tag) != null) {
-                                SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-                                preferences.edit().putInt("dialog_bar_vis3" + dialog_id, 3).commit();
-                                getNotificationCenter().postNotificationName(NotificationCenter.peerSettingsDidLoad, dialog_id);
+                                if (hasReportSpam() && reportSpamButton.getTag(R.id.object_tag) != null) {
+                                    SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
+                                    preferences.edit().putInt("dialog_bar_vis3" + dialog_id, 3).commit();
+                                    getNotificationCenter().postNotificationName(NotificationCenter.peerSettingsDidLoad, dialog_id);
+                                }
                             }
+                        };
+                        if (!currentChat.megagroup && getMessagesController().getMainSettings().getBoolean("yumigram_confirm_channel_join", false)) {
+                            AlertDialog.Builder confirm = new AlertDialog.Builder(getParentActivity(), themeDelegate);
+                            confirm.setTitle(getString(R.string.YumiConfirmChannelJoin));
+                            confirm.setMessage(getString(R.string.YumiConfirmChannelJoinQuestion));
+                            confirm.setNegativeButton(getString(R.string.Cancel), null);
+                            confirm.setPositiveButton(getString(R.string.OK), (dialog, which) -> joinChannelAction.run());
+                            showDialog(confirm.create());
+                        } else {
+                            joinChannelAction.run();
                         }
                     } else if (isNewsChannel() && addToChatsOffer && currentChat.in_news) {
                         // [NEWS-ADD-CHATS] the offer's tap (channels.editChannelNews, news = false)
