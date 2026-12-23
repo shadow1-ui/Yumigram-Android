@@ -27,4 +27,6 @@
     <string name="YumiKeepJumpedChatsInfo">Keep the current channel or topic in the back stack when jumping to the next one.</string>
     <string name="YumiChatAppearance">Bubble radius and chat appearance</string>
     <string name="YumiChatAppearanceInfo">Opens the standard chat appearance settings.</string>
+    <string name="YumiForwardHideSender">Hide sender by default in chat forwards</string>
+    <string name="YumiForwardHideSenderInfo">Sets the initial choice in the chat composer. You can change it for each forward. Some message types and other sharing routes are excluded.</string>
 </resources>

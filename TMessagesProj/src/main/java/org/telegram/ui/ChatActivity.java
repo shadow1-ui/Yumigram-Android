@@ -16223,6 +16223,22 @@ public class ChatActivity extends BaseFragment implements
                     messagePreviewParams = new MessagePreviewParams(currentEncryptedChat != null, isPeerNoForwards(), ChatObject.isMonoForum(currentChat));
                     messagePreviewParams.attach(forwardingPreviewView);
                 }
+                if (messagePreviewParams.forwardMessages == null) {
+                    // A fresh composer forward gets the configured default. Subsequent
+                    // preview edits keep the user's explicit choice for this forward.
+                    boolean hideSender = getMessagesController().getMainSettings().getBoolean("yumigram_forward_hide_sender", false)
+                            && currentEncryptedChat == null;
+                    for (MessageObject forward : messageObjectsToForward) {
+                        if (forward == null || forward.messageOwner == null
+                                || forward.messageOwner.media instanceof TLRPC.TL_messageMediaWidget
+                                || !getUserConfig().isPremium() && forward.type == MessageObject.TYPE_ARTICLE) {
+                            hideSender = false;
+                            break;
+                        }
+                    }
+                    messagePreviewParams.hideForwardSendersName = hideSender;
+                    messagePreviewParams.hideCaption = false;
+                }
                 messagePreviewParams.updateForward(messageObjectsToForward, dialog_id);
                 if (messagePreviewParams.isEmpty() && editingMessageObject == null) {
                     messagePreviewParams = null;

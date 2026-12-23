@@ -26,4 +26,6 @@
     <string name="YumiKeepJumpedChatsInfo">Сохранять текущий канал или тему в истории переходов при переходе к следующему.</string>
     <string name="YumiChatAppearance">Форма пузырей и оформление чата</string>
     <string name="YumiChatAppearanceInfo">Открывает стандартные настройки оформления чатов.</string>
+    <string name="YumiForwardHideSender">Скрывать автора при пересылке из чата</string>
+    <string name="YumiForwardHideSenderInfo">Начальный выбор в поле пересылки: его можно изменить перед отправкой. Некоторые типы сообщений и другие способы отправки исключены.</string>
 </resources>

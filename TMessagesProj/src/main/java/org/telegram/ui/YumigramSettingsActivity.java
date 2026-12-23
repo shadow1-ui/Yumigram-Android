@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 /** Settings that belong to this client; the switch is stored per Telegram account. */
 public class YumigramSettingsActivity extends UniversalFragment {
-    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39;
+    private static final int GHOST = 1, ARCHIVE = 2, OPEN_ARCHIVE = 3, EDITOR_SIZE = 4, STORY_STEALTH = 5, LARGE_EMOJI = 6, PAUSE_MUSIC = 7, HIDE_CAMERA = 8, ROUND_BACK = 9, EXACT_VIEWS = 10, DOUBLE_TAP = 11, NO_LINK_PREVIEWS = 12, CONFIRM_STICKER = 13, CONFIRM_GIF = 14, PERFORMANCE = 15, COPY_SENDER = 16, EXACT_SUBSCRIBERS = 17, SWIPE_REPLY = 18, SWIPE_VOICE = 19, SWIPE_VIBRATION = 20, SYSTEM_EMOJI = 21, EDIT_PENCIL = 22, NEXT_CHANNEL = 23, HIDE_RECEIVED_PREVIEWS = 24, MENU_OPTIONS = 25, REACTIONS_MENU = 26, REACTION_EFFECTS = 27, COMPACT_MENU = 28, HOME_MESSAGES = 29, HOME_GHOST = 30, HOME_GENERAL = 31, OPEN_LANGUAGE = 32, CLOCK_24 = 33, AVATAR_ACTION = 34, CONFIRM_CALL = 35, CONFIRM_VOICE = 36, CONFIRM_ROUND = 37, KEEP_JUMPED_CHATS = 38, OPEN_CHAT_APPEARANCE = 39, FORWARD_HIDE_SENDER = 40;
 
     private enum Page { HOME, GENERAL, MESSAGES, GHOST }
     private final Page page;
@@ -86,6 +86,8 @@ public class YumigramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YumiHideDisplayedPreviewsInfo)));
         items.add(UItem.asCheck(NO_LINK_PREVIEWS, getString(R.string.YumiNoLinkPreviews)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_no_sent_previews", false)));
         items.add(UItem.asShadow(getString(R.string.YumiNoLinkPreviewsInfo)));
+        items.add(UItem.asCheck(FORWARD_HIDE_SENDER, getString(R.string.YumiForwardHideSender)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_forward_hide_sender", false)));
+        items.add(UItem.asShadow(getString(R.string.YumiForwardHideSenderInfo)));
         items.add(UItem.asHeader(getString(R.string.YumiMenuHeader)));
         items.add(UItem.asButton(MENU_OPTIONS, getString(R.string.YumiMenuOptions)));
         items.add(UItem.asCheck(COMPACT_MENU, getString(R.string.YumiCompactMenu)).setChecked(getMessagesController().getMainSettings().getBoolean("yumigram_compact_menu", false)));
@@ -140,6 +142,10 @@ public class YumigramSettingsActivity extends UniversalFragment {
             listView.adapter.update(true);
         } else if (item.id == OPEN_CHAT_APPEARANCE) {
             presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
+        } else if (item.id == FORWARD_HIDE_SENDER) {
+            boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_forward_hide_sender", false);
+            getMessagesController().getMainSettings().edit().putBoolean("yumigram_forward_hide_sender", !enabled).apply();
+            listView.adapter.update(true);
         } else if (item.id == KEEP_JUMPED_CHATS) {
             boolean enabled = getMessagesController().getMainSettings().getBoolean("yumigram_keep_chats_on_jump", false);
             getMessagesController().getMainSettings().edit().putBoolean("yumigram_keep_chats_on_jump", !enabled).apply();
