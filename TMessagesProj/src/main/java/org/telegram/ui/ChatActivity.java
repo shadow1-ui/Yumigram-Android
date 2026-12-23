@@ -1974,6 +1974,10 @@ public class ChatActivity extends BaseFragment implements
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).getPrimaryMessageObject() != null
                     && ((ChatMessageCell) view).getPrimaryMessageObject().yumigramDeleted) return false;
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 9) {
+                if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
+                return canYumigramReply(((ChatMessageCell) view).getPrimaryMessageObject());
+            }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 8) {
                 if (!(view instanceof ChatMessageCell) || isSecretChat() || isInScheduleMode() || isInPreviewMode() || actionBar.isActionModeShowed() || isReport()) return false;
                 return canYumigramForwardMessage(((ChatMessageCell) view).getPrimaryMessageObject());
@@ -2053,6 +2057,12 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             } else {
+                return;
+            }
+            if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 9) {
+                if (!actionBar.isActionModeShowed() && !isReport() && canYumigramReply(messageObject)) {
+                    showFieldPanelForReply(messageObject);
+                }
                 return;
             }
             if (getMessagesController().getMainSettings().getInt("yumigram_double_tap", 0) == 8) {
@@ -2167,6 +2177,22 @@ public class ChatActivity extends BaseFragment implements
             }
         }
     };
+
+    // Only offer a direct reply where the regular composer can actually send it.
+    private boolean canYumigramReply(MessageObject message) {
+        if (message == null || message.messageOwner == null || message.yumigramDeleted || message.isSponsored()
+                || message.isSending() || message.isEditing() || message.isEphemeral() || message.isExpiredStory()
+                || message.getId() <= 0 || message.getDialogId() == mergeDialogId || message.isWelcomeMessage()
+                || message.needDrawBluredPreview() || message.isHiddenSensitive() && !message.isMediaSpoilersRevealed
+                || isInsideContainer || chatActivityEnterView == null
+                || (threadMessageObjects != null && threadMessageObjects.contains(message))
+                || (bottomChannelButtonsLayout != null && bottomChannelButtonsLayout.getVisibility() == View.VISIBLE)) return false;
+        if (currentChat != null && (ChatObject.isNotInChat(currentChat) && !ChatObject.isMonoForum(currentChat) && !isThreadChat()
+                || ChatObject.isChannel(currentChat) && !ChatObject.canPost(currentChat) && !currentChat.megagroup
+                || !ChatObject.canSendMessages(currentChat)
+                || ChatObject.isForum(currentChat) && !canSendMessageToTopic(message))) return false;
+        return getMessageType(message) >= 1;
+    }
 
     // Translate ordinary, already-sent text through Telegram's standard translation dialog.
     private boolean canYumigramTranslateText(MessageObject message) {

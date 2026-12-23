@@ -19,7 +19,10 @@ public class YumigramMessageMenuActivity extends UniversalFragment {
         ChatActivity.OPTION_ADD_TO_GIFS, ChatActivity.OPTION_ADD_TO_STICKERS_OR_MASKS,
         ChatActivity.OPTION_ADD_STICKER_TO_FAVORITES, ChatActivity.OPTION_DELETE_STICKER_FROM_FAVORITES,
         ChatActivity.OPTION_VIEW_REPLIES_OR_THREAD, ChatActivity.OPTION_VIEW_IN_TOPIC,
-        ChatActivity.OPTION_REPORT_CHAT, ChatActivity.OPTION_DELETE
+        ChatActivity.OPTION_REPORT_CHAT, ChatActivity.OPTION_DELETE,
+        ChatActivity.OPTION_RETRY, ChatActivity.OPTION_CANCEL_SENDING,
+        ChatActivity.OPTION_UNVOTE, ChatActivity.OPTION_STOP_POLL_OR_QUIZ, ChatActivity.OPTION_VIEW_STATISTICS,
+        ChatActivity.OPTION_ADD_CONTACT, ChatActivity.OPTION_COPY_PHONE_NUMBER, ChatActivity.OPTION_CALL, ChatActivity.OPTION_CALL_AGAIN
     };
     private static final int[] LABELS = {
         R.string.Copy, R.string.CopyLink, R.string.Forward,
@@ -29,7 +32,10 @@ public class YumigramMessageMenuActivity extends UniversalFragment {
         R.string.SaveToGIFs, R.string.YumiMenuSaveStickers,
         R.string.AddToFavorites, R.string.DeleteFromFavorites,
         R.string.YumiMenuViewThread, R.string.ViewInTopic,
-        R.string.ReportChat, R.string.Delete
+        R.string.ReportChat, R.string.Delete,
+        R.string.Retry, R.string.CancelSending,
+        R.string.Unvote, R.string.YumiMenuStopPoll, R.string.PollV2MenuViewStats,
+        R.string.AddContactTitle, R.string.YumiMenuCopyPhone, R.string.Call, R.string.CallAgain
     };
 
     static String keyForOption(int option) {
@@ -54,6 +60,15 @@ public class YumigramMessageMenuActivity extends UniversalFragment {
             case ChatActivity.OPTION_VIEW_IN_TOPIC: return "yumigram_menu_view_topic";
             case ChatActivity.OPTION_REPORT_CHAT: return "yumigram_menu_report";
             case ChatActivity.OPTION_DELETE: return "yumigram_menu_delete";
+            case ChatActivity.OPTION_RETRY: return "yumigram_menu_retry";
+            case ChatActivity.OPTION_CANCEL_SENDING: return "yumigram_menu_cancel_sending";
+            case ChatActivity.OPTION_UNVOTE: return "yumigram_menu_unvote";
+            case ChatActivity.OPTION_STOP_POLL_OR_QUIZ: return "yumigram_menu_stop_poll";
+            case ChatActivity.OPTION_VIEW_STATISTICS: return "yumigram_menu_poll_stats";
+            case ChatActivity.OPTION_ADD_CONTACT: return "yumigram_menu_add_contact";
+            case ChatActivity.OPTION_COPY_PHONE_NUMBER: return "yumigram_menu_copy_phone";
+            case ChatActivity.OPTION_CALL: return "yumigram_menu_call_contact";
+            case ChatActivity.OPTION_CALL_AGAIN: return "yumigram_menu_call_again";
             default: return null;
         }
     }

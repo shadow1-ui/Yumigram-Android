@@ -21,4 +21,6 @@
     <string name="YumiDeletedArchiveEmpty">No saved deleted messages.</string>
     <string name="YumiDeletedMediaOnly">Media without text</string>
     <string name="YumiDeletedClearError">Some local copies or files could not be removed. Try clearing again.</string>
+    <string name="YumiMenuStopPoll">Stop poll or quiz</string>
+    <string name="YumiMenuCopyPhone">Copy phone number</string>
 </resources>

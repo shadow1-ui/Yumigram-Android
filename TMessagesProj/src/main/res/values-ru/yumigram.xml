@@ -20,4 +20,6 @@
     <string name="YumiDeletedArchiveEmpty">Сохранённых удалённых сообщений нет.</string>
     <string name="YumiDeletedMediaOnly">Медиа без текста</string>
     <string name="YumiDeletedClearError">Не удалось удалить некоторые локальные копии или файлы. Попробуй очистить ещё раз.</string>
+    <string name="YumiMenuStopPoll">Остановить опрос или викторину</string>
+    <string name="YumiMenuCopyPhone">Копировать номер телефона</string>
 </resources>
