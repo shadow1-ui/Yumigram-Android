@@ -5701,8 +5701,16 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
+    private boolean yumigramHideDisplayedPreview(MessageObject message) {
+        return message != null && message.messageOwner != null && message.type == MessageObject.TYPE_TEXT
+            && !message.isSponsored() && !message.isStoryMention()
+            && MessageObject.getMedia(message.messageOwner) instanceof TLRPC.TL_messageMediaWebPage
+            && MessagesController.getMainSettings(currentAccount).getBoolean("yumigram_hide_displayed_previews", false);
+    }
+
     private boolean isUserDataChanged() {
-        if (currentMessageObject != null && (!hasLinkPreview && !currentMessageObject.linksHidden && MessageObject.getMedia(currentMessageObject.messageOwner) != null && MessageObject.getMedia(currentMessageObject.messageOwner).webpage instanceof TLRPC.TL_webPage)) {
+        if (yumigramHideDisplayedPreview(currentMessageObject) && hasLinkPreview) return true;
+        if (currentMessageObject != null && (!hasLinkPreview && !currentMessageObject.linksHidden && !yumigramHideDisplayedPreview(currentMessageObject) && MessageObject.getMedia(currentMessageObject.messageOwner) != null && MessageObject.getMedia(currentMessageObject.messageOwner).webpage instanceof TLRPC.TL_webPage)) {
             return true;
         }
         if (currentMessageObject == null || currentUser == null && currentChat == null) {
@@ -6962,7 +6970,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         hasInvoicePrice = false;
                     }
                 }
-                hasLinkPreview = !messageObject.isRestrictedMessage && !messageObject.linksHidden && MessageObject.getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaWebPage && MessageObject.getMedia(messageObject.messageOwner).webpage instanceof TLRPC.TL_webPage;
+                hasLinkPreview = !messageObject.isRestrictedMessage && !messageObject.linksHidden && !yumigramHideDisplayedPreview(messageObject) && MessageObject.getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaWebPage && MessageObject.getMedia(messageObject.messageOwner).webpage instanceof TLRPC.TL_webPage;
                 TLRPC.WebPage webpage = hasLinkPreview ? MessageObject.getMedia(messageObject.messageOwner).webpage : null;
                 if (messageObject.isStoryMention()) {
                     hasLinkPreview = true;
