@@ -14,6 +14,29 @@ class AlgorithmChecks(unittest.TestCase):
             self.assertEqual([row[0] for row in db.execute('SELECT mid FROM deleted ORDER BY rowid')], list(range(max(0, i-4), i+1)))
         db.close()
 
+    def test_reconcile_runs_for_pruning_or_media_writes(self):
+        db = sqlite3.connect(':memory:')
+        db.execute('CREATE TABLE deleted(uid INTEGER, mid INTEGER, photo TEXT, PRIMARY KEY(uid,mid))')
+        def add(mid, photo):
+            db.execute('INSERT OR IGNORE INTO deleted VALUES(1,?,?)', (mid, photo))
+            db.execute('DELETE FROM deleted WHERE rowid < (SELECT rowid FROM deleted ORDER BY rowid DESC LIMIT 1 OFFSET 2)')
+            pruned = db.execute('SELECT changes()').fetchone()[0] > 0
+            return bool(photo) or pruned
+        self.assertFalse(add(1, None))
+        self.assertTrue(add(2, '1_2.mp4'))
+        self.assertFalse(add(3, None))
+        self.assertTrue(add(4, None))  # retention can orphan a file
+        self.assertTrue(add(2, '1_2.mp4'))  # ignored duplicates can orphan a new copy
+        db.close()
+
+    def test_media_copy_filename_is_confined_to_private_directory(self):
+        import re
+        pattern = re.compile(r'-?[0-9]+_[0-9]+\.[a-z0-9]{1,8}\Z')
+        for name in ('12_34.jpg', '-123_456.mp4', '3_8.bin'):
+            self.assertIsNotNone(pattern.fullmatch(name))
+        for name in ('../3_4.jpg', '3_4.jpg/../../x', '3_4.tmp.exe', '3_4.MP4', '3_4.'):
+            self.assertIsNone(pattern.fullmatch(name))
+
     def test_deleted_lookup_is_dialog_scoped_and_bounded(self):
         db = sqlite3.connect(':memory:')
         db.execute('CREATE TABLE deleted(uid INTEGER,mid INTEGER,body TEXT,PRIMARY KEY(uid,mid))')

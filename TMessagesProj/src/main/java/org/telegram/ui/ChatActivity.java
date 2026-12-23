@@ -27982,7 +27982,11 @@ public class ChatActivity extends BaseFragment implements
         for (org.telegram.messenger.YumigramDeletedArchive.Entry entry : entries) {
             if (entry.dialogId != dialog_id || entry.messageId <= 0 || (TextUtils.isEmpty(entry.text) && entry.localFile == null)) continue;
             File localMedia = entry.localFile == null ? null : org.telegram.messenger.YumigramDeletedArchive.mediaFile(getUserConfig().getClientUserId(), entry.localFile);
-            if (entry.localFile != null && (localMedia == null || !localMedia.isFile())) continue;
+            boolean missingMedia = entry.localFile != null && (localMedia == null || !localMedia.isFile());
+            if (missingMedia) {
+                if (TextUtils.isEmpty(entry.text)) continue;
+                localMedia = null; // Still show the caption if the local file was removed.
+            }
             MessageObject old = messagesDict[0].get(entry.messageId);
             if (old != null && old.yumigramDeleted) continue;
             int min = Integer.MAX_VALUE, max = 0;
@@ -27994,7 +27998,7 @@ public class ChatActivity extends BaseFragment implements
             if (max > 0 && ((entry.messageId < min && !endReached[0]) || (entry.messageId > max && !forwardEndReached[0]))) continue;
 
             TLRPC.Message raw = null;
-            if (entry.payload != null && entry.payload.length > 4 && entry.payload.length <= 262144) {
+            if (!missingMedia && entry.payload != null && entry.payload.length > 4 && entry.payload.length <= 262144) {
                 org.telegram.tgnet.NativeByteBuffer data = null;
                 try {
                     data = new org.telegram.tgnet.NativeByteBuffer(entry.payload.length);

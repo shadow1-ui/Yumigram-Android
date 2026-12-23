@@ -16329,7 +16329,12 @@ public class MessagesStorage extends BaseController {
                     }
                     try { e.localFile = YumigramDeletedArchive.copyCachedMedia(selfId, did, e.messageId, best); }
                     catch (Exception exception) { FileLog.e(exception); }
-                    if (e.localFile == null) continue;
+                    if (e.localFile == null) {
+                        // Keep an available caption as plain text even if the media
+                        // is missing or over the local storage limit.
+                        if (TextUtils.isEmpty(e.text)) continue;
+                        e.payload = null;
+                    }
                 }
                 entries.add(e);
             }

@@ -84,6 +84,9 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
     public void addAll(ArrayList<Entry> entries) {
         if (entries.isEmpty()) return;
         SQLiteDatabase db = getWritableDatabase();
+        boolean hasMedia = false;
+        for (Entry entry : entries) hasMedia |= entry.localFile != null;
+        boolean pruned = false;
         db.beginTransaction();
         try {
             for (Entry entry : entries) {
@@ -100,11 +103,16 @@ public final class YumigramDeletedArchive extends SQLiteOpenHelper {
             // Delete by indexed rowid range instead of scanning every retained row.
             // The scalar subquery is NULL below the limit, so nothing is removed.
             db.execSQL("DELETE FROM deleted WHERE rowid < (SELECT rowid FROM deleted ORDER BY rowid DESC LIMIT 1 OFFSET " + (LIMIT - 1) + ")");
+            try (Cursor c = db.rawQuery("SELECT changes()", null)) {
+                pruned = c.moveToFirst() && c.getInt(0) > 0;
+            }
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
         }
-        // Reconcile files after retention pruning and interrupted writes.
+        // Plain-text deletions need no directory scan unless retention pruned rows.
+        // Media writes also reconcile failed/duplicate writes from this batch.
+        if (!hasMedia && !pruned) return;
         HashSet<String> referenced = new HashSet<>();
         try (Cursor c = db.rawQuery("SELECT photo FROM deleted WHERE photo IS NOT NULL", null)) {
             while (c.moveToNext()) referenced.add(c.getString(0));
