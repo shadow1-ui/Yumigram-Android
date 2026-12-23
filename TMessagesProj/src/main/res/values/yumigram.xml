@@ -6,4 +6,10 @@
     <string name="YumiMenuSaveFiles">Save to downloads or music</string>
     <string name="YumiMenuSaveStickers">Add stickers or masks</string>
     <string name="YumiMenuViewThread">View replies or thread</string>
+    <string name="YumiConfirmCall">Confirm calls</string>
+    <string name="YumiConfirmCallInfo">Ask before starting a private call or joining a group call from the app. Other call paths may not show a confirmation.</string>
+    <string name="YumiConfirmGroupCall">Group call</string>
+    <string name="YumiConfirmGroupCallQuestion">Start or join this group call?</string>
+    <string name="YumiConfirmVideoCallQuestion">Start this video call?</string>
+    <string name="YumiConfirmVoiceCallQuestion">Start this voice call?</string>
 </resources>
