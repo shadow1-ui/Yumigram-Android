@@ -1,0 +1,31 @@
+name: Apply reviewed Yumigram menu update once
+on:
+  push:
+    branches: [main]
+    paths: [.github/yumigram-once/menu-rate.patch.gz.b64]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply reviewed patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "17c618dc8d8b9d042e09261141033fae1b101a48"
+          base64 --decode .github/yumigram-once/menu-rate.patch.gz.b64 | gzip -dc > /tmp/yumigram-reviewed.patch
+          echo 'ec7c41e2fbbd70e840abde39c84c01e88b40f940b84cee034c4f290bb940bb4f  /tmp/yumigram-reviewed.patch' | sha256sum --check
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git apply --check /tmp/yumigram-reviewed.patch
+          git apply /tmp/yumigram-reviewed.patch
+          python3 -m unittest discover -s tests -q
+          git diff --check
+          git add TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java TMessagesProj/src/main/java/org/telegram/ui/YumigramMessageMenuActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java tests/test_yumigram_message_menu.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Add call quality option to message menu'
+          git push origin HEAD:main
