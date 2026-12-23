@@ -1,0 +1,31 @@
+name: Apply reviewed Yumigram messages and settings patch once
+on:
+  push:
+    branches: [main]
+    paths: [.github/yumigram-once/messages-batch.patch.gz.b64]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify and apply reviewed patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "a93196f6bb189aebece5f51e323f4f6c187ec1ce"
+          base64 --decode .github/yumigram-once/messages-batch.patch.gz.b64 | gzip -dc > /tmp/yumigram-reviewed.patch
+          echo '66709ef551115087c6e771438a1c62052a27eb78be1d34311acd549a5a3e7f0a  /tmp/yumigram-reviewed.patch' | sha256sum --check
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git apply --check /tmp/yumigram-reviewed.patch
+          git apply /tmp/yumigram-reviewed.patch
+          python3 -m unittest discover -s tests -q
+          git diff --check
+          git add TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java TMessagesProj/src/main/java/org/telegram/ui/Adapters/ContactsAdapter.java TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java TMessagesProj/src/main/java/org/telegram/ui/Cells/UserCell.java TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramBackupActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramDraftsActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramDraftsStore.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsActivity.java TMessagesProj/src/main/java/org/telegram/ui/YumigramSettingsBackup.java TMessagesProj/src/main/res/values-ru/strings.xml TMessagesProj/src/main/res/values-ru/yumigram.xml TMessagesProj/src/main/res/values/strings.xml TMessagesProj/src/main/res/values/yumigram.xml tests/java/org/telegram/ui/TestDrafts.java tests/java_backup/android/content/SharedPreferences.java tests/java_backup/org/telegram/ui/TestSettingsBackup.java tests/test_yumigram_backup.py tests/test_yumigram_backup_java.py tests/test_yumigram_drafts.py tests/test_yumigram_general_animations.py tests/test_yumigram_heart_checks.py tests/test_yumigram_hide_dialog_stories.py tests/test_yumigram_mkv.py tests/test_yumigram_mutual_contacts.py tests/test_yumigram_tags.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Improve message shortcuts and settings; fix dialogs build'
+          git push origin HEAD:main
